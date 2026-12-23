@@ -2,8 +2,10 @@ import { loadContent } from './content/content';
 import { translateSafariPinch } from './input/safari-pinch';
 import { computeLayout, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
+import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
 import { buildControls, loadFeel } from './view/controls';
+import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
 import { Stage } from './view/stage';
 import './view/style.css';
@@ -33,7 +35,9 @@ const host = byId('stage');
 const trail = byId('trail');
 const status = byId('status');
 const nav = new Navigator(root);
+const journey = new Journey(nav);
 const stage = new Stage(host, root);
+const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
 const feel = loadFeel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -73,8 +77,10 @@ function aim(): void {
   if (trail.textContent !== names.join('  /  ')) trail.textContent = names.join('  /  ');
   const focused = path.at(-1);
   const child = focused?.children[nav.focusOf(focused.id) ?? -1];
-  const announcement = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
-  if (status.textContent !== announcement) status.textContent = announcement;
+  const place = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
+  const announcement = place + links.describe(nav.place().id, journey.returnsTo);
+  // On the way along a link nothing is read out, only where it ends.
+  if (!journey.current && status.textContent !== announcement) status.textContent = announcement;
   if (!frame) {
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
@@ -90,13 +96,31 @@ function tick(now: number): void {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
   draw();
+  if (journey.current && journey.advance(distanceLeft())) {
+    aim();
+    moving = true;
+  }
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
 
 function draw(): void {
   boxes = layoutAt(zoom.value, (s) => s.value);
-  const current = nav.current();
-  stage.draw(boxes, current.children[nav.focusOf(current.id) ?? -1]?.id ?? current.id);
+  const { id } = nav.place();
+  stage.draw(boxes, id);
+  links.draw(boxes, stage.visible(), id, journey.current);
+}
+
+/** The most any part still has to move. */
+function distanceLeft(): number {
+  const all = [zoom, ...[...attention.values()].flat()];
+  return Math.max(...all.map((s) => Math.abs(s.target - s.value)));
+}
+
+/** Starts a journey along a link and moves. */
+function travel(start: () => void): void {
+  clearTimeout(releaseTimer);
+  start();
+  aim();
 }
 
 /** The child of `card` at a height on the stage, or the nearest one when `nearest` is set. */
@@ -122,6 +146,7 @@ function zoomBy(levels: number, y: number): void {
     const depth = card.id.split('.').length - 1;
     return childAt(card, y, layoutAt(depth, (s) => s.target), true);
   });
+  journey.interrupt();
   aim();
 }
 
@@ -142,12 +167,15 @@ measure();
 new ResizeObserver(measure).observe(host);
 
 host.addEventListener('pointermove', (event) => {
+  // Cards passing under the pointer during a journey were not chosen by it.
+  if (journey.current) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
   aim();
 });
 
-translateSafariPinch(host);
-host.addEventListener(
+// On the whole page, because clicking a link leaves the pointer beside the cards.
+translateSafariPinch(document.body);
+document.body.addEventListener(
   'wheel',
   (event) => {
     // Chrome, Edge and Firefox report a trackpad pinch as a wheel event with Ctrl held.
@@ -171,13 +199,16 @@ host.addEventListener('click', (event) => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.target instanceof Element && event.target.closest('input, button, select, summary')) return;
+  const control = event.target instanceof Element && event.target.closest('input, button, select, summary');
+  // A link only needs Enter for itself; the other keys keep moving between cards.
+  if (control && (event.key === 'Enter' || !control.matches('.link'))) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const middle = size.height / 2;
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
+      journey.interrupt();
       aim();
       break;
     case 'Enter':
@@ -188,6 +219,10 @@ window.addEventListener('keydown', (event) => {
     case 'Escape':
     case 'ArrowLeft':
       nav.settle();
+      if (event.key === 'Escape' && journey.returnsTo !== undefined) {
+        travel(() => journey.back(reducedMotion.matches));
+        break;
+      }
       zoomBy(-1, middle);
       break;
     default:

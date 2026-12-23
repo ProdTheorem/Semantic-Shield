@@ -2,6 +2,28 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Linked cards: from a tree to a graph (Oscar)
+A card can point to any other card in the same topic. The cards still sit inside each other as a **tree**, which decides the layout; links add a **graph** on top, which only decides where you can travel.
+Decided by Oscar:
+- **Lines** are drawn only for the card in focus, along the right side. If the target is inside a closed card, the line ends at the closest visible card around it. If it is out of view, its name is shown so it can still be followed.
+- **Escape** returns to the card you came from. After that it goes up one level as before.
+
+How it is built:
+- **Naming targets:** a card that is linked to gets a `key` written by the author, and others list it in `links`. Position would break when cards are reordered, and titles change. Mistakes stop the content from loading, with a message naming the card.
+- **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back skips the stages that are already done, so it answers at once.
+- **Going deeper after a link:** Escape first comes back up to where you arrived, then returns. Zooming out past that point forgets the way back. The left arrow always goes up one level.
+
+Suggested while building and kept by Oscar:
+- **Backlinks:** a card also shows which cards point to it, dashed and worked out automatically.
+- **At most three outgoing links** per card, so the lines stay readable.
+- **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
+- **You arrive in the list around the target,** with the target in focus, instead of inside it.
+- **In windows narrower than 1232 px** the cards move left to leave room for the names. Below about 1000 px the names cover the right edge of the cards.
+- **One extra link** in the recipe, from "If you already have lumps" to "Let it rest".
+
+Changed while building, not discussed with Oscar yet:
+- **Pinching works anywhere on the page,** not only over the cards. Clicking a name leaves the pointer beside the cards, where a pinch used to zoom the whole page.
+
 ## 2026-12-23 · Safari's pinch is translated, not handled separately
 Safari reports a pinch with its own gesture events. `src/input/safari-pinch.ts` converts them to the Ctrl+wheel events Chrome sends, using Chrome's formula (`deltaY = -100 × ln(scale)`), so there is one code path and one feel to tune. This is the adapter pattern.
 WebKit's own test shows that Safari also sends a Ctrl+wheel copy when a gesture event is not cancelled. We cancel it, and drop any copy that still arrives, so a pinch never counts twice.

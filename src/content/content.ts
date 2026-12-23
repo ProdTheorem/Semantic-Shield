@@ -1,3 +1,5 @@
+import { connect, readLinks, type Wanted } from './links';
+
 /** One card. Cards can hold more cards, to any depth. */
 export interface Card {
   id: string;
@@ -8,14 +10,25 @@ export interface Card {
   detail: string;
   /** Size relative to the whole topic, from 0 to 1, drawn as a bar. */
   share?: number;
+  /** Ids of the cards this one points to. Content files name them by `key`. */
+  links: string[];
+  /** Ids of the cards that point here, leaving out those already in `links`. */
+  backlinks: string[];
   children: Card[];
 }
 
 /** Limits that keep text inside the space the layout reserves for it. */
 const MAX_LENGTH = { title: 40, label: 14, summary: 90, detail: 220 };
 
-/** Checks raw content and gives every card an id based on its position. */
-export function loadContent(raw: unknown, id = '0'): Card {
+/** Checks raw content, gives every card an id based on its position, and connects linked cards. */
+export function loadContent(raw: unknown): Card {
+  const wanted: Wanted[] = [];
+  const root = readCard(raw, '0', wanted);
+  connect(wanted);
+  return root;
+}
+
+function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
   if (typeof raw !== 'object' || raw === null) throw new Error(`Card ${id} is not an object`);
   const source = raw as Record<string, unknown>;
 
@@ -34,13 +47,17 @@ export function loadContent(raw: unknown, id = '0'): Card {
   }
   if (!Array.isArray(children)) throw new Error(`Card ${id}: children must be a list`);
 
-  return {
+  const card: Card = {
     id,
     title: text('title'),
     summary: text('summary'),
     detail: text('detail'),
     ...(source.label === undefined ? {} : { label: text('label') }),
     ...(share === undefined ? {} : { share }),
-    children: children.map((child, index) => loadContent(child, `${id}.${index}`)),
+    links: [],
+    backlinks: [],
+    children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted)),
   };
+  wanted.push(readLinks(source, card));
+  return card;
 }

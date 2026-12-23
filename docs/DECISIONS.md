@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Review step, licence and release (Oscar)
+- **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before Oscar sees it, because reviewers can be wrong.
+- **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.
+- **The repository stays private for now.** The README and the links in One second come first; going public and a live demo are decided after that.
+
 ## 2026-12-23 · Four navigation fixes from the expert review
 Five reviewers, each from one field, looked at the project after the linked cards phase (Oscar's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
 - **Ctrl+scroll always moves on.** A small pinch still falls back to the nearest level, but a step of real scrolling now settles on the next level in its direction. Browsers report both the same way, so `src/input/ctrl-key.ts` watches whether the Ctrl key is really held.

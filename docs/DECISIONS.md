@@ -19,6 +19,11 @@ Not approved by Oscar yet, open to change:
 - **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
 - **You arrive in the list around the target,** with the target in focus, instead of inside it.
 - **In windows narrower than 1232 px** the cards move left to leave room for the names.
+- **Pinching works anywhere on the page,** not only over the cards. Clicking a name leaves the pointer beside the cards, where a pinch used to zoom the whole page.
+
+## 2026-12-23 · Safari's pinch is translated, not handled separately
+Safari reports a pinch with its own gesture events. `src/input/safari-pinch.ts` converts them to the Ctrl+wheel events Chrome sends, using Chrome's formula (`deltaY = -100 × ln(scale)`), so there is one code path and one feel to tune. This is the adapter pattern.
+WebKit's own test shows that Safari also sends a Ctrl+wheel copy when a gesture event is not cancelled. We cancel it, and drop any copy that still arrives, so a pinch never counts twice.
 
 ## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
 Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.

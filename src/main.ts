@@ -1,4 +1,5 @@
 import { loadContent } from './content/content';
+import { translateSafariPinch } from './input/safari-pinch';
 import { computeLayout, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
@@ -172,7 +173,9 @@ host.addEventListener('pointermove', (event) => {
   aim();
 });
 
-host.addEventListener(
+// On the whole page, because clicking a link leaves the pointer beside the cards.
+translateSafariPinch(document.body);
+document.body.addEventListener(
   'wheel',
   (event) => {
     // Chrome, Edge and Firefox report a trackpad pinch as a wheel event with Ctrl held.

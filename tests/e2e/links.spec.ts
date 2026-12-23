@@ -124,6 +124,47 @@ test('pinching during a journey takes over', async ({ page }) => {
   await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
 });
 
+for (const browser of ['Chrome', 'Safari']) {
+  test(`${browser}: a pinch beside the cards takes over a journey without a jump`, async ({ page }) => {
+    await toButter(page);
+    const start = await boxes(page);
+    const recording = record(page, 2000);
+    // Follow the link and, a few frames later, pinch back in from where the pointer is: on the name.
+    const prevented = await page.evaluate(async (safari) => {
+      const name = document.querySelector('.link-tags[data-shown="true"] .link') as HTMLElement;
+      const { x, y } = name.getBoundingClientRect();
+      const at = { clientX: x + 5, clientY: y + 5 };
+      const options = { bubbles: true, cancelable: true };
+      const seen: boolean[] = [];
+      const send = (event: Event): void => {
+        (document.elementFromPoint(at.clientX, at.clientY) ?? document.body).dispatchEvent(event);
+        seen.push(event.defaultPrevented);
+      };
+      const gesture = (type: string, scale: number): void =>
+        send(Object.assign(new Event(type, options), { scale, ...at }));
+      name.click();
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      if (safari) gesture('gesturestart', 1);
+      for (let i = 1; i <= 14; i++) {
+        if (safari) gesture('gesturechange', Math.exp((5 * i) / 100));
+        else send(new WheelEvent('wheel', { ...options, ...at, ctrlKey: true, deltaY: -5 }));
+        await new Promise(requestAnimationFrame);
+      }
+      if (safari) gesture('gestureend', Math.exp(70 / 100));
+      return seen;
+    }, browser === 'Safari');
+    expect(prevented.every(Boolean), 'the page itself does not zoom').toBe(true);
+    const heights = (await recording).heights.map((both) => both[0] ?? 0);
+    const range = Math.max(...heights) - Math.min(...heights);
+    const biggest = Math.max(...heights.slice(1).map((h, i) => Math.abs(h - (heights[i] ?? h))));
+    expect(range).toBeGreaterThan(50);
+    expect(biggest).toBeLessThan(range * 0.35);
+    await arrived(page);
+    expect(await boxes(page), 'back among the ingredients').toEqual(start);
+    await expect(page.locator('#status')).not.toHaveText(/Escape returns/);
+  });
+}
+
 test('with reduced motion the journey skips the way there', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toButter(page);

@@ -1,4 +1,4 @@
-import { loadContent } from './content/content';
+import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { computeLayout, heightForInner, type Box, type Shape } from './layout/layout';
@@ -9,6 +9,7 @@ import { buildControls, loadFeel } from './view/controls';
 import { DebugOverlay } from './view/debug';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
+import { showProblems } from './content/problems';
 import { Stage } from './view/stage';
 import { buildTrail } from './view/trail';
 import './view/style.css';
@@ -24,16 +25,16 @@ const byId = (id: string): HTMLElement => {
   return element;
 };
 
-// Every file in content/ becomes a topic, named after the file.
-const files = import.meta.glob<unknown>('../content/*.json', { eager: true, import: 'default' });
-const topics = new Map(
-  Object.entries(files).map(([path, raw]) => [path.replace(/^.*\/|\.json$/g, ''), loadContent(raw)]),
-);
+// Every file in content/ becomes a topic, named after the file. The files are loaded as plain text
+// and parsed here, so that a broken one is reported instead of stopping the whole app.
+const files = import.meta.glob<string>('../content/*.json', { eager: true, query: '?raw', import: 'default' });
+const loaded = loadTopics(files);
+const { topics, broken } = loaded;
 const FIRST_TOPIC = 'one-second';
-const asked = new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC;
-const topic = topics.has(asked) ? asked : FIRST_TOPIC;
-const root = topics.get(topic);
-if (!root) throw new Error(`Missing content/${FIRST_TOPIC}.json`);
+const chosen = chooseTopic(loaded, new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC, FIRST_TOPIC);
+showProblems(byId('problems'), [...(chosen?.notice ? [chosen.notice] : []), ...broken.map((file) => file.problem)]);
+if (!chosen) throw new Error('No file in content/ could be loaded');
+const { name: topic, card: root } = chosen;
 const host = byId('stage');
 const status = byId('status');
 const nav = new Navigator(root);

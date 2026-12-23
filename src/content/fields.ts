@@ -1,0 +1,46 @@
+/** Every field a content file may use. A new field has to be added here too. */
+export const FIELDS = ['title', 'label', 'summary', 'detail', 'share', 'children', 'key', 'links'] as const;
+
+/** A misspelling further than this from every field gets no suggestion. */
+const CLOSE = 2;
+
+/** How many letters have to be added, removed or changed to turn one word into the other. */
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const change = Number(a[i - 1] !== b[j - 1]);
+      next.push(Math.min((row[j] ?? 0) + 1, (next[j - 1] ?? 0) + 1, (row[j - 1] ?? 0) + change));
+    }
+    row = next;
+  }
+  return row[b.length] ?? 0;
+}
+
+/** The field a misspelled name was probably meant to be, if one is close. */
+function meant(wrong: string): string | undefined {
+  const written = wrong.toLowerCase();
+  const [best] = FIELDS.map((field) => ({ field, far: distance(written, field) })).sort((a, b) => a.far - b.far);
+  return best && best.far <= CLOSE && best.far < written.length ? best.field : undefined;
+}
+
+/** Stops at fields the engine does not know, which it would otherwise silently leave out. */
+export function checkFields(source: Record<string, unknown>, name: string): void {
+  const unknown = Object.keys(source).filter((field) => !(FIELDS as readonly string[]).includes(field));
+  if (unknown.length === 0) return;
+  const said = unknown.map((field) => {
+    const guess = meant(field);
+    return `unknown field "${field}"${guess ? ` (did you mean ${guess}?)` : ''}`;
+  });
+  throw new Error(`${name}: ${said.join(', ')}`);
+}
+
+/** What a value is, in the words an error message uses. */
+export function kind(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return 'a list';
+  if (typeof value === 'object') return 'an object';
+  if (typeof value === 'string') return 'text';
+  return typeof value === 'number' ? 'a number' : 'true or false';
+}

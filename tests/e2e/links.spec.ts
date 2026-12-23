@@ -199,6 +199,18 @@ test('pinching during a journey takes over', async ({ page }) => {
   await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
 });
 
+test('an arrow key during a journey keeps the way back', async ({ page }) => {
+  await toButter(page);
+  await link(page, 'Go to Eggs and melted butter').click();
+  await page.waitForTimeout(100);
+  await press(page, 'ArrowDown');
+  await arrived(page);
+  await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
+  await press(page, 'Escape');
+  await arrived(page);
+  await expect(focused(page)).toHaveText('Butter');
+});
+
 test('with reduced motion the journey skips the way there', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toButter(page);

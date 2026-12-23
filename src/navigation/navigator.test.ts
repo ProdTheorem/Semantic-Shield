@@ -53,3 +53,15 @@ it('moves with the arrow keys and stops at the ends', () => {
   nav.moveFocus(1);
   expect(nav.focusOf('0')).toBe(1);
 });
+
+it.each([
+  [0.05, 1, 1],
+  [1.3, 1, 2],
+  [1, 1, 1],
+  [1.95, -1, 1],
+  [1, -1, 1],
+])('at %d, scrolling in direction %d settles on level %d', (at, direction, level) => {
+  nav.zoomBy(at, second);
+  nav.settle(direction);
+  expect(nav.target(1)).toBe(level);
+});

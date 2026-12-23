@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Four navigation fixes from the expert review
+Five reviewers, each from one field, looked at the project after the linked cards phase (Oscar's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
+- **Ctrl+scroll always moves on.** A small pinch still falls back to the nearest level, but a step of real scrolling now settles on the next level in its direction. Browsers report both the same way, so `src/input/ctrl-key.ts` watches whether the Ctrl key is really held.
+- **The trail is a way out.** Each card in it can be clicked, so a mouse can leave as well as enter (breadcrumb navigation).
+- **Short windows scroll.** The cards never get lower than what a topic's inner cards need to show their titles.
+- **An arrow key during a journey** stops it in the overview and keeps the way back. Pinching still takes over completely.
+
 ## 2026-12-23 · Linked cards: from a tree to a graph (Oscar)
 A card can point to any other card in the same topic. The cards still sit inside each other as a **tree**, which decides the layout; links add a **graph** on top, which only decides where you can travel.
 Decided by Oscar:

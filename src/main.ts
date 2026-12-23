@@ -1,6 +1,7 @@
 import { loadContent } from './content/content';
+import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
-import { computeLayout, type Box, type Shape } from './layout/layout';
+import { computeLayout, heightForInner, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
@@ -8,6 +9,7 @@ import { buildControls, loadFeel } from './view/controls';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
 import { Stage } from './view/stage';
+import { buildTrail } from './view/trail';
 import './view/style.css';
 
 const PINCH_PER_LEVEL = 110;
@@ -32,12 +34,16 @@ const topic = topics.has(asked) ? asked : FIRST_TOPIC;
 const root = topics.get(topic);
 if (!root) throw new Error(`Missing content/${FIRST_TOPIC}.json`);
 const host = byId('stage');
-const trail = byId('trail');
 const status = byId('status');
 const nav = new Navigator(root);
 const journey = new Journey(nav);
 const stage = new Stage(host, root);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
+const showTrail = buildTrail(byId('trail'), (level) => {
+  nav.zoomTo(level);
+  journey.interrupt();
+  aim();
+});
 const feel = loadFeel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -74,7 +80,7 @@ function aim(): void {
   }
   const path = nav.path();
   const names = path.map((shape) => titles.get(shape.id) ?? '');
-  if (trail.textContent !== names.join('  /  ')) trail.textContent = names.join('  /  ');
+  showTrail(path.map(({ id }, index) => ({ id, title: names[index] ?? '' })));
   const focused = path.at(-1);
   const child = focused?.children[nav.focusOf(focused.id) ?? -1];
   const place = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
@@ -157,6 +163,10 @@ const collect = (card: typeof root): void => {
 };
 collect(root);
 
+// In a short window the page scrolls, so the cards inside a card always have room for their titles.
+const mostInner = (card: Shape): number => Math.max(card.children.length, ...card.children.map(mostInner));
+host.style.minHeight = `${heightForInner(mostInner(root)) + 12}px`;
+
 function measure(): void {
   size = { width: host.clientWidth, height: host.clientHeight };
   draw();
@@ -175,6 +185,7 @@ host.addEventListener('pointermove', (event) => {
 
 // On the whole page, because clicking a link leaves the pointer beside the cards.
 translateSafariPinch(document.body);
+const ctrlHeld = watchCtrlKey();
 document.body.addEventListener(
   'wheel',
   (event) => {
@@ -182,10 +193,12 @@ document.body.addEventListener(
     if (!event.ctrlKey) return;
     event.preventDefault();
     const levels = (-event.deltaY / PINCH_PER_LEVEL) * feel.pinch;
+    const scrolling = ctrlHeld();
     zoomBy(Math.max(-LARGEST_STEP, Math.min(LARGEST_STEP, levels)), stageY(event));
     clearTimeout(releaseTimer);
     releaseTimer = window.setTimeout(() => {
-      if (feel.pull > 0) nav.settle();
+      // A step of real scrolling is meant, however small. A small pinch falls back.
+      if (feel.pull > 0) nav.settle(scrolling ? levels : 0);
       aim();
     }, RELEASE_MS);
   },
@@ -200,15 +213,15 @@ host.addEventListener('click', (event) => {
 
 window.addEventListener('keydown', (event) => {
   const control = event.target instanceof Element && event.target.closest('input, button, select, summary');
-  // A link only needs Enter for itself; the other keys keep moving between cards.
-  if (control && (event.key === 'Enter' || !control.matches('.link'))) return;
+  // A link or a place in the trail only needs Enter for itself; the other keys keep moving between cards.
+  if (control && (event.key === 'Enter' || !control.matches('.link, #trail button'))) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const middle = size.height / 2;
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
-      journey.interrupt();
+      journey.stop();
       aim();
       break;
     case 'Enter':

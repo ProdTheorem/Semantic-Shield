@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-There are two topics, both with linked cards: **One second** (what fits inside a second) and **Swedish pancakes** (a recipe). It is made for a computer, not for phones.
+There are three topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe) and **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)). It is made for a computer, not for phones.
 
 | To | Do this |
 |---|---|
@@ -29,7 +29,7 @@ There are two topics, both with linked cards: **One second** (what fits inside a
 
 ## Add your own topic
 
-Put a JSON file in `content/`. It appears in the topic list, with no change to the code. This is a complete one:
+Put a JSON file in `content/`. It appears in the topic list, with no change to the code. To have Claude write one, use [this prompt](docs/prompts/new-topic.md). This is a complete one:
 
 ```json
 {

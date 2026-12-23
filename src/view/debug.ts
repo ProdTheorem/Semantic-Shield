@@ -12,6 +12,8 @@ const LIMIT_MS = 20;
 const PANEL = 232;
 const RULERS = 244;
 const EDGE = 12;
+/** The least room the names of linked cards need, see `links.ts`. */
+const NAMES = 178;
 const FOOTER = 40;
 const LEVELS = [1, 2, 3] as const;
 
@@ -100,24 +102,36 @@ export class DebugOverlay {
     if (this.on) {
       document.body.append(this.canvas);
       window.addEventListener('resize', this.refresh);
+      window.addEventListener('scroll', this.scrolled, { passive: true });
       this.paletteChanged.observe(document.documentElement, { attributeFilter: ['data-palette'] });
       this.refresh();
     } else {
       this.canvas.remove();
       this.canvas.width = this.canvas.height = 0;
       window.removeEventListener('resize', this.refresh);
+      window.removeEventListener('scroll', this.scrolled);
       this.paletteChanged.disconnect();
       this.samples = [];
       this.resting = true;
     }
   }
 
+  private locate(): void {
+    const { x, y, width, height } = this.host.getBoundingClientRect();
+    this.cards = { x, y, width, height };
+  }
+
+  /** In a short window the page scrolls, and the layer stays put while the cards move. */
+  private readonly scrolled = (): void => {
+    this.locate();
+    this.redraw();
+  };
+
   /** Reads sizes and colours. This is slow, so it only happens when one of them changes. */
   private readonly refresh = (): void => {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
-    const { x, y, width: across, height: down } = this.host.getBoundingClientRect();
     this.page = { width, height };
-    this.cards = { x, y, width: across, height: down };
+    this.locate();
     this.canvas.width = Math.round(width * devicePixelRatio);
     this.canvas.height = Math.round(height * devicePixelRatio);
     this.pen?.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
@@ -134,18 +148,17 @@ export class DebugOverlay {
     this.redraw();
   };
 
-  /** Next to every card: its share, its height, its detail and where that switches. */
+  /** On every card: its share, its height, its detail and where that switches. */
   private drawRulers(pen: CanvasRenderingContext2D): void {
     const { cards, ink, page } = this;
     const boxes = this.boxes();
-    const left = Math.min(cards.x + cards.width + EDGE, page.width - RULERS);
-    // In a narrow window the rulers lie over the cards, so those are dimmed underneath.
-    if (left < cards.x + cards.width) {
-      this.dim(pen, { x: left - 6, y: cards.y, width: page.width - left + 6, height: cards.height }, 0.8);
-    }
+    // Over the cards, because the names of linked cards stand beside them. In a small window those
+    // names lie over the edge of the cards, and the rulers make room for them.
+    const left = Math.min(cards.x + cards.width, page.width - NAMES) - RULERS;
+    this.dim(pen, { x: left - 6, y: cards.y, width: RULERS + 6, height: cards.height }, 0.8);
     pen.save();
     pen.beginPath();
-    pen.rect(left - 6, cards.y, page.width - left + 6, cards.height);
+    pen.rect(left - 6, cards.y, RULERS + 6, cards.height);
     pen.clip();
     for (const view of this.stage.onScreen()) {
       const box = boxes.get(view.card.id);

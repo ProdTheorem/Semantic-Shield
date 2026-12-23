@@ -105,3 +105,23 @@ for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) 
     await expect(page.locator('#trail')).toContainText('/');
   });
 }
+
+for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) {
+  test(`a link can be followed and returned from with the debug overlay on at ${size.width} px`, async ({ page }) => {
+    const focused = page.locator('.card[data-focus="true"] .card-title');
+    await page.setViewportSize(size);
+    await page.goto('/?topic=swedish-pancakes');
+    await page.keyboard.press('d');
+    await expect(overlay(page)).toBeVisible();
+    for (const key of ['ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown')]) await page.keyboard.press(key);
+    await expect(focused).toHaveText('Butter');
+    // A real click, so it fails when the overlay covers the name.
+    await page.getByRole('button', { name: 'Go to Eggs and melted butter' }).click();
+    await expect(focused).toHaveText('Eggs and melted butter');
+    await expect(page.locator('#status')).toHaveText(/Escape returns to Butter$/);
+    await page.keyboard.press('Escape');
+    await expect(focused).toHaveText('Butter');
+    await expect(page.locator('#status')).toHaveText(/^Ingredients: Butter/);
+    await expect(overlay(page)).toBeVisible();
+  });
+}

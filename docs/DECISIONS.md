@@ -7,6 +7,40 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - **The engine calls it after drawing the cards**, so it never runs a frame behind them. It only reads state.
 - **The switching heights come from `detail.ts`**, the same place the engine gets them, so the overlay cannot show something else than what happens.
 - **"Share" is a card's part of the height it divides with the cards beside it**, so those always add up to 100%. It is not the share in the content file.
+- **The rulers lie over the right side of the cards** (Oscar), dimmed underneath. The names of linked cards use the space beside the cards, and must stay readable and clickable. The alternative was the left margin, with the graphs and no legend along the bottom.
+
+## 2026-12-23 · Four navigation fixes from the expert review
+Five reviewers, each from one field, looked at the project after the linked cards phase (Oscar's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
+- **Ctrl+scroll always moves on.** A small pinch still falls back to the nearest level, but a step of real scrolling now settles on the next level in its direction. Browsers report both the same way, so `src/input/ctrl-key.ts` watches whether the Ctrl key is really held.
+- **The trail is a way out.** Each card in it can be clicked, so a mouse can leave as well as enter (breadcrumb navigation).
+- **Short windows scroll.** The cards never get lower than what a topic's inner cards need to show their titles.
+- **An arrow key during a journey** stops it in the overview and keeps the way back. Pinching still takes over completely.
+
+## 2026-12-23 · Linked cards: from a tree to a graph (Oscar)
+A card can point to any other card in the same topic. The cards still sit inside each other as a **tree**, which decides the layout; links add a **graph** on top, which only decides where you can travel.
+Decided by Oscar:
+- **Lines** are drawn only for the card in focus, along the right side. If the target is inside a closed card, the line ends at the closest visible card around it. If it is out of view, its name is shown so it can still be followed.
+- **Escape** returns to the card you came from. After that it goes up one level as before.
+
+How it is built:
+- **Naming targets:** a card that is linked to gets a `key` written by the author, and others list it in `links`. Position would break when cards are reordered, and titles change. Mistakes stop the content from loading, with a message naming the card.
+- **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back skips the stages that are already done, so it answers at once.
+- **Going deeper after a link:** Escape first comes back up to where you arrived, then returns. Zooming out past that point forgets the way back. The left arrow always goes up one level.
+
+Suggested while building and kept by Oscar:
+- **Backlinks:** a card also shows which cards point to it, dashed and worked out automatically.
+- **At most three outgoing links** per card, so the lines stay readable.
+- **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
+- **You arrive in the list around the target,** with the target in focus, instead of inside it.
+- **In windows narrower than 1232 px** the cards move left to leave room for the names. Below about 1000 px the names cover the right edge of the cards.
+- **One extra link** in the recipe, from "If you already have lumps" to "Let it rest".
+
+Changed while building, not discussed with Oscar yet:
+- **Pinching works anywhere on the page,** not only over the cards. Clicking a name leaves the pointer beside the cards, where a pinch used to zoom the whole page.
+
+## 2026-12-23 · Safari's pinch is translated, not handled separately
+Safari reports a pinch with its own gesture events. `src/input/safari-pinch.ts` converts them to the Ctrl+wheel events Chrome sends, using Chrome's formula (`deltaY = -100 × ln(scale)`), so there is one code path and one feel to tune. This is the adapter pattern.
+WebKit's own test shows that Safari also sends a Ctrl+wheel copy when a gesture event is not cancelled. We cancel it, and drop any copy that still arrives, so a pinch never counts twice.
 
 ## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
 Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.

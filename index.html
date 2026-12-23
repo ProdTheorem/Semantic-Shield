@@ -7,8 +7,10 @@
   </head>
   <body>
     <main id="app">
+      <!-- First, so one press of Tab reaches the links of the card in focus. -->
+      <nav id="links" aria-label="Linked cards"></nav>
       <header>
-        <div id="trail"></div>
+        <nav id="trail" aria-label="Where you are"></nav>
         <select id="topic" aria-label="Topic"></select>
         <div id="palette" role="radiogroup" aria-label="Colours"></div>
         <details>
@@ -19,8 +21,8 @@
       </header>
       <div id="stage"></div>
       <footer>
-        <span>Pinch or click to move closer</span>
-        <span>Arrow keys · Enter · Esc</span>
+        <span>Pinch or click to move closer · path above to go back</span>
+        <span>Arrow keys · Enter · Esc · Tab for links</span>
       </footer>
       <div id="status" class="sr-only" aria-live="polite"></div>
     </main>

@@ -53,9 +53,14 @@ export class Stage {
     }
   }
 
-  /** The cards on screen now, for the debug overlay to read. */
+  /** The cards on screen, as of the last `draw`, for the debug overlay to read. */
   onScreen(): readonly Readonly<CardView>[] {
     return this.views.filter((view) => view.shown);
+  }
+
+  /** The cards that can be seen, as of the last `draw`. */
+  visible(): Set<string> {
+    return new Set(this.onScreen().map((view) => view.card.id));
   }
 
   private add(card: Card, parent: CardView | undefined, depth: number): void {

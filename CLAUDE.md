@@ -9,6 +9,7 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 - `src/layout/` shares space between cards; never reads their text
 - `src/motion/` smooths movement; knows nothing about cards
 - `src/navigation/` knows where you are heading: depth and focus · `src/main.ts` connects the parts
+- `src/input/` turns Safari's pinch into the events other browsers send
 - `src/view/` draws to the page
 
 ## Rules

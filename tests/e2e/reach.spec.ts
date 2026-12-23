@@ -30,9 +30,10 @@ const cutOff = (page: Page) =>
   );
 
 for (const topic of topics) {
-  for (const height of [700, 800, 1000]) {
-    test(`every card in ${topic} can be reached and read at ${height} px`, async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height });
+  // The last one is a 1280 x 800 window with the browser zoomed to 200%.
+  for (const [width, height] of [[1280, 700], [1280, 800], [1280, 1000], [1280, 430], [640, 400]] as const) {
+    test(`every card in ${topic} can be reached and read at ${width} x ${height} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
       await page.goto(`/?topic=${topic}`);
       const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));
       const problems: string[] = [];
@@ -49,6 +50,7 @@ for (const topic of topics) {
         for (const child of ids.filter((other) => other.replace(/\.\d+$/, '') === id && other !== id)) {
           await press('ArrowDown', child);
           expect(await page.locator('[data-focus="true"]').getAttribute('data-id')).toBe(child);
+          await expect(page.locator(`[data-id="${child}"]`)).toHaveAttribute('data-shown', 'true');
           seen.push(child);
           await press('Enter', `inside ${child}`);
           await visit(child);

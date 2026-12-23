@@ -88,8 +88,6 @@ async function expectSmooth(page: Page, info: TestInfo): Promise<void> {
 }
 
 test.describe('criterion 1: smooth, at least 95% of frames take 20 ms or less', () => {
-  // One after the other, because two at once would slow each other down.
-  test.describe.configure({ mode: 'default' });
   test.skip(Boolean(process.env.CI), 'The brief sets this target for a real laptop, not a CI machine');
 
   test('as people see it', ({ page }, info) => expectSmooth(page, info));

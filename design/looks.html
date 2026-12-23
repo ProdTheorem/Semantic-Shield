@@ -111,11 +111,35 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .facts dt i { width: 14px; height: 14px; background: var(--c); border: 1px solid #ffffff40; }
 .facts dd { color: var(--ui-dim); }
 .facts .bad { color: #ff9a8a; font-weight: 600; }
+/* Customize: a colour field to drag in, a hue strip, and one row per property */
+.editor { padding: 12px 8px 0; margin-top: 10px; border-top: 1px solid var(--ui-line); display: grid; gap: 10px; }
+.side { display: flex; flex-direction: column; }
+.side > * { flex: none; }
+.side.custom .facts { order: 1; min-height: 92px; padding-bottom: 0; } .side.custom .editor { order: 2; border: 0; margin: 0; padding-top: 6px; }
+.field { position: relative; height: 110px; border-radius: 4px; cursor: crosshair; touch-action: none;
+  background: linear-gradient(transparent, #000), linear-gradient(90deg, #fff, transparent), hsl(var(--h) 100% 50%); }
+.field i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #000; background: var(--c); pointer-events: none; }
+.hue { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 0; border-radius: 4px; cursor: ew-resize;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.hue::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 22px; border-radius: 3px; background: #fff; border: 1px solid #000; }
+.hue::-moz-range-thumb { width: 8px; height: 20px; border-radius: 3px; background: #fff; border: 1px solid #000; }
+.token { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 3px 5px; border-radius: 4px; font: 11.5px/1.4 var(--mono); }
+.token i { width: 16px; height: 16px; background: var(--c); border: 1px solid #ffffff40; }
+.token span:last-child { color: var(--ui-dim); }
+.token:hover { background: var(--ui-raise); }
+.token[aria-pressed="true"] { background: var(--ui-raise); box-shadow: inset 0 0 0 1px var(--ui-dim); }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button { padding: 5px 9px; border: 1px solid var(--ui-line); border-radius: 6px; }
+.acts button:hover { background: var(--ui-raise); }
 .stage { min-width: 0; min-height: 0; }
 .stage .screen { height: 100%; }
 @media (max-width: 760px) {
   #large { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .side { display: flex; border-right: 0; border-bottom: 1px solid var(--ui-line); }
+  .side { border-right: 0; border-bottom: 1px solid var(--ui-line); max-height: 46vh; }
+  #picks { display: flex; overflow: auto; padding: 2px; }
+  .editor { grid-template-columns: 1fr 1fr; margin-top: 6px; }
+  .editor .tokens { grid-column: 2; grid-row: 1 / 4; }
+  .side.custom .facts { display: block; min-height: 0; }
   .pick { width: auto; flex: none; gap: 8px; }
   .facts { display: none; }
 }
@@ -222,7 +246,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 </header>
 <main id="overview"></main>
 <main id="large" hidden>
-  <nav class="side" aria-label="Palettes"><div id="picks" style="display:contents"></div><div class="facts" id="facts"></div></nav>
+  <nav class="side" aria-label="Palettes"><div id="picks"></div><div class="editor" id="editor" hidden></div><div class="facts" id="facts"></div></nav>
   <div class="stage" id="stage"></div>
 </main>
 
@@ -424,10 +448,70 @@ const report = PALETTES.map(([id, name]) => { const values = readPalette(id); re
 window.looksReport = report;
 for (const r of report) for (const f of r.fails) console.error(`${r.name}: ${f.fg} on ${f.bg} is ${f.ratio.toFixed(2)}:1, needs 4.5:1`);
 
+/* ---------- Customize: your own palette, kept in the address with everything else ---------- */
+function toHsv(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), v = Math.max(r, g, b), d = v - Math.min(r, g, b);
+  const h = !d ? 0 : v === r ? ((g - b) / d + 6) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: v ? d / v : 0, v };
+}
+function toHex({ h, s, v }) {
+  return "#" + [5, 3, 1].map((n) => { const k = (n + h / 60) % 6; return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, "0"); }).join("");
+}
+let custom = null, base = "amber", token = "accent", hsv = null;
+function setCustom(values) {
+  custom = values;
+  const i = report.findIndex((r) => r.id === "custom"), entry = { id: "custom", name: "Custom", values, ...checkPalette(values) };
+  if (i < 0) report.push(entry); else report[i] = entry;
+}
+function customize(fresh) {
+  if (!custom || fresh) setCustom({ ...report.find((r) => r.id === base).values });
+  pickToken(token); set({ palette: "custom" });
+}
+function pickToken(t) { token = t; hsv = toHsv(custom[t]); }
+function editColour(change, done) {
+  Object.assign(hsv, change); setCustom({ ...custom, [token]: toHex(hsv) });
+  if (done) set({}); else apply();
+}
+function buildEditor() {
+  const field = el("div", "field"), dot = el("i"), hue = el("input", "hue"), tokens = el("div", "tokens"), acts = el("div", "acts");
+  field.tabIndex = 0; field.setAttribute("role", "group"); field.append(dot);
+  hue.type = "range"; hue.min = 0; hue.max = 359; hue.setAttribute("aria-label", "Hue");
+  const drag = (ev) => { const b = field.getBoundingClientRect(), c = (x) => Math.min(1, Math.max(0, x)); editColour({ s: c((ev.clientX - b.left) / b.width), v: 1 - c((ev.clientY - b.top) / b.height) }); };
+  field.onpointerdown = (ev) => { if (ev.button) return; field.setPointerCapture(ev.pointerId); drag(ev); };
+  field.onpointermove = (ev) => { if (field.hasPointerCapture(ev.pointerId)) drag(ev); };
+  field.onlostpointercapture = () => set({});
+  field.onkeydown = (ev) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key]; if (!d) return;
+    ev.preventDefault(); const c = (x) => Math.min(1, Math.max(0, x)); editColour({ s: c(hsv.s + d[0] * 0.02), v: c(hsv.v + d[1] * 0.02) }, true);
+  };
+  hue.oninput = () => editColour({ h: +hue.value }); hue.onchange = () => set({});
+  const rows = TOKENS.map((t) => { const b = el("button", "token"), hex = el("span"); b.append(el("i"), el("span", "", t), hex); b.onclick = () => { pickToken(t); apply(); }; tokens.append(b); return { t, b, hex }; });
+  const copy = el("button", "", "Copy CSS"), restart = el("button");
+  copy.onclick = async () => {
+    const css = TOKENS.map((t) => `--${t}: ${custom[t]};`).join("\n");
+    try { await navigator.clipboard.writeText(css); copy.textContent = "Copied"; } catch { copy.textContent = "Copy failed"; }
+    setTimeout(() => { copy.textContent = "Copy CSS"; }, 1500);
+  };
+  restart.onclick = () => customize(true); acts.append(copy, restart);
+  $("editor").append(field, hue, acts, tokens);
+  return () => {
+    field.style.setProperty("--h", hsv.h); dot.style.setProperty("--c", custom[token]);
+    dot.style.left = hsv.s * 100 + "%"; dot.style.top = (1 - hsv.v) * 100 + "%"; hue.value = hsv.h;
+    field.setAttribute("aria-label", `Colour field for ${token}, now ${custom[token]}. Arrow keys change it.`);
+    for (const { t, b, hex } of rows) { b.style.setProperty("--c", custom[t]); hex.textContent = custom[t]; b.setAttribute("aria-pressed", String(t === token)); }
+    restart.textContent = "Restart from " + report.find((r) => r.id === base).name;
+  };
+}
+const drawEditor = buildEditor();
+
 /* ---------- Page state, kept in the address so a look can be linked ---------- */
 const state = { view: "overview", palette: "amber", style: "hairline", screen: "list" };
-for (const [k, val] of new URLSearchParams(location.hash.slice(1))) {
-  const ok = { view: ["overview", "large"], palette: PALETTES.map((p) => p[0]), style: Object.keys(STYLES), screen: ["list", "full"] }[k];
+const params = new URLSearchParams(location.hash.slice(1));
+if (/^[0-9a-f]{6}(-[0-9a-f]{6}){8}$/.test(params.get("custom") ?? "")) {
+  setCustom(Object.fromEntries(params.get("custom").split("-").map((h, i) => [TOKENS[i], "#" + h]))); pickToken(token);
+}
+for (const [k, val] of params) {
+  const ok = { view: ["overview", "large"], palette: [...PALETTES.map((p) => p[0]), ...(custom ? ["custom"] : [])], style: Object.keys(STYLES), screen: ["list", "full"] }[k];
   if (ok?.includes(val)) state[k] = val;
 }
 const big = new Screen({ mini: false, onFull: (v) => set({ screen: v ? "full" : "list" }) });
@@ -450,22 +534,30 @@ for (const [id, name] of PALETTES) {
   for (const t of ["line-active", "text", "accent", "warn"]) { const i = el("i"); i.style.setProperty("--c", `var(--${t})`); chips.append(i); }
   b.append(el("span", "", name), chips); b.onclick = () => set({ palette: id }); $("picks").append(b); buttons.push([b, "palette", id]);
 }
+{
+  const b = el("button", "pick"); b.append(el("span", "", "Customize"), el("span", "", "drag colours")); b.lastChild.style.color = "var(--ui-dim)";
+  b.onclick = () => customize(false); $("picks").append(b); buttons.push([b, "palette", "custom"]);
+}
 function set(change) {
   const styleChanged = change.style && change.style !== state.style;
   Object.assign(state, change);
-  history.replaceState(null, "", "#" + new URLSearchParams(state));
+  history.replaceState(null, "", "#" + new URLSearchParams({ ...state, ...(custom && { custom: TOKENS.map((t) => custom[t].slice(1)).join("-") }) }));
   apply(styleChanged);
 }
 function apply(remeasure) {
   document.body.dataset.style = state.style;
   big.root.dataset.palette = state.palette;
+  const own = state.palette === "custom"; if (!own) base = state.palette;
+  for (const t of TOKENS) if (own) big.root.style.setProperty("--" + t, custom[t]); else big.root.style.removeProperty("--" + t);
+  $("editor").hidden = !own; document.querySelector(".side").classList.toggle("custom", own); if (own) drawEditor();
   $("overview").hidden = state.view !== "overview"; $("large").hidden = state.view !== "large";
   for (const [b, k, val] of buttons) b.setAttribute("aria-pressed", String(state[k] === val));
   const full = state.screen === "full" ? 1 : 0;
   for (const s of [big, ...minis]) { if (remeasure) s.measure(); if (s.fullTarget !== full) { s.fullTarget = full; s.run(); } }
   const r = report.find((x) => x.id === state.palette), facts = $("facts");
-  facts.replaceChildren(el("p", "", PALETTES.find((p) => p[0] === r.id)[2]));
-  const c = el("p", r.fails.length ? "bad" : "", `Lowest text contrast ${(Math.floor(r.min.ratio * 10) / 10).toFixed(1)}:1 (${r.fails.length ? "fails" : "passes"} 4.5:1)`); c.style.marginTop = "6px"; facts.append(c);
+  facts.replaceChildren(el("p", "", own ? "Pick a property, then drag in the colour field." : PALETTES.find((p) => p[0] === r.id)[2]));
+  const c = el("p", r.fails.length ? "bad" : "", `Lowest text contrast ${(Math.floor(r.min.ratio * 10) / 10).toFixed(1)}:1 (${r.fails.length ? "fails" : "passes"} 4.5:1)${own ? `, ${r.min.fg} on ${r.min.bg}` : ""}`); c.style.marginTop = "6px"; facts.append(c);
+  if (own) return;
   const dl = el("dl"); for (const t of TOKENS) { const dt = el("dt"), i = el("i"); i.style.setProperty("--c", r.values[t]); dt.append(i, el("span", "", t)); dl.append(dt, el("dd", "", r.values[t])); }
   facts.append(dl);
 }

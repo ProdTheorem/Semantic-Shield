@@ -7,6 +7,10 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.
 - **The repository stays private for now.** The README and the links in One second come first; going public and a live demo are decided after that.
 
+## 2026-12-23 · A pinch belongs to the cards only where the cards are (Oscar)
+Pinching worked anywhere on the page, which also blocked trackpad magnification, something people with low vision may rely on. Now a pinch or Ctrl+scroll controls the cards only on the cards, the link names and the space beside them, up to where the names end. Everywhere else, such as the header, the footer and the left margin, it belongs to the browser. The area is the same whether or not names are showing, so it never changes under the pointer.
+Replaces "Pinching works anywhere on the page" under linked cards.
+
 ## 2026-12-23 · Four navigation fixes from the expert review
 Five reviewers, each from one field, looked at the project after the linked cards phase (Oscar's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
 - **Ctrl+scroll always moves on.** A small pinch still falls back to the nearest level, but a step of real scrolling now settles on the next level in its direction. Browsers report both the same way, so `src/input/ctrl-key.ts` watches whether the Ctrl key is really held.

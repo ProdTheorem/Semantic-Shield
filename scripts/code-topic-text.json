@@ -8,7 +8,6 @@
     "summary": "Connects the parts, turns input into intentions and runs the frames.",
     "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves."
   },
-
   "src/content/": {
     "summary": "Loads a topic file and checks it before anything is drawn.",
     "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view."
@@ -41,7 +40,6 @@
     "summary": "Turns keys into card ids and adds the backlinks.",
     "detail": "A link to a card that does not exist stops loading. Two cards that point at each other get one connection, not two."
   },
-
   "src/input/": {
     "summary": "Makes pinches from different browsers look the same.",
     "detail": "Browsers disagree about what a pinch is. Sorting that out here means the rest of the app has one code path and one feel."
@@ -66,7 +64,6 @@
     "summary": "Sends a wheel event for every Safari pinch on the cards.",
     "detail": "Cancelling the gesture stops the page from zooming too. A pinch elsewhere is left alone, so people can still magnify the page."
   },
-
   "src/layout/": {
     "summary": "Shares the space between cards, without reading their text.",
     "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show."
@@ -115,7 +112,6 @@
     "summary": "Places the whole tree, from the topic down to the last card.",
     "detail": "As the zoom passes a level, the focused card takes over its parent's space, header and margins included."
   },
-
   "src/motion/": {
     "summary": "Smooths every movement, without knowing what a card is.",
     "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it."
@@ -136,7 +132,6 @@
     "summary": "Moves a spring forward in time and says if it still moves.",
     "detail": "It uses the exact solution, so the path is the same at 60 and 120 frames per second."
   },
-
   "src/navigation/": {
     "summary": "Knows where you are heading: how deep, and into which card.",
     "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test."
@@ -161,7 +156,6 @@
     "summary": "Turns pinches and keys into a zoom to glide to.",
     "detail": "Levels pull gently: movement slows near a clear level and is quicker in between, so a card seems to draw you in."
   },
-
   "src/view/": {
     "summary": "Draws the page: cards, links, path and controls.",
     "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go."
@@ -233,5 +227,93 @@
   "src/view/trail.ts#buildTrail": {
     "summary": "Builds the path and returns a way to update it.",
     "detail": "It redraws only when the path changes, so a button does not vanish under your pointer."
+  },
+  "src/content/extras.ts": {
+    "summary": "Reads the icon, the measured lines and the source of a card.",
+    "detail": "All three are optional. A mistake in one names the card, because a wrong number that is quietly dropped is hard to notice."
+  },
+  "src/content/extras.ts#Kind": {
+    "summary": "The sorts of things a card can be about.",
+    "detail": "A short, fixed list. Each one has its own icon, so a new kind means drawing a new icon too."
+  },
+  "src/content/extras.ts#Measure": {
+    "summary": "One measured line in an open card.",
+    "detail": "It has a name, a bar and the number in words. The words are separate, so the bar can compare things with different units."
+  },
+  "src/content/extras.ts#Extras": {
+    "summary": "What a card can have besides its text.",
+    "detail": "Kept apart from the text, because a card must make sense without any of them."
+  },
+  "src/content/extras.ts#readExtras": {
+    "summary": "Checks the optional parts and reports what is wrong.",
+    "detail": "A value outside 0 to 1 is refused, since a bar longer than its space would look like a drawing error."
+  },
+  "src/content/fields.ts": {
+    "summary": "Knows every field a content file may use.",
+    "detail": "An unknown field used to be ignored, and a misspelled \"children\" made whole cards disappear without a word."
+  },
+  "src/content/fields.ts#checkFields": {
+    "summary": "Stops at a field it does not know, and guesses what was meant.",
+    "detail": "The guess is the field that takes the fewest letters to correct (edit distance). When nothing is close, it does not guess."
+  },
+  "src/content/fields.ts#kind": {
+    "summary": "Says what a value is, in the words of an error message.",
+    "detail": "\"Must be text, not a number\" helps an author more than \"needs a title\" when a title is there."
+  },
+  "src/content/problems.ts": {
+    "summary": "Shows mistakes in content files on the page.",
+    "detail": "They are in the console too, but someone writing a topic may never open it."
+  },
+  "src/content/problems.ts#showProblems": {
+    "summary": "Lists the mistakes, with a button to close the list.",
+    "detail": "The topics that did load keep working behind it."
+  },
+  "src/content/topics.ts": {
+    "summary": "Loads every topic on its own.",
+    "detail": "One broken file used to stop them all. Keeping a fault where it happens is called fault isolation."
+  },
+  "src/content/topics.ts#Topics": {
+    "summary": "The topics that loaded, and the files that did not.",
+    "detail": "Both are kept, so the page can show the good ones and name the broken ones."
+  },
+  "src/content/topics.ts#loadTopics": {
+    "summary": "Reads all files, one at a time.",
+    "detail": "A mistake is caught per file, so the next one still loads."
+  },
+  "src/content/topics.ts#chooseTopic": {
+    "summary": "Picks the topic to show.",
+    "detail": "The asked-for one comes first. If it is broken, another is shown and the page says so."
+  },
+  "src/layout/detail.ts#factsFit": {
+    "summary": "Whether the measured lines fit, with the same slack.",
+    "detail": "They need room between the text and the large measure. The slack keeps them from flickering at the edge."
+  },
+  "src/view/extras.ts": {
+    "summary": "Draws icons, tiny charts, measured lines and link counts.",
+    "detail": "They let a closed card say something before you open it."
+  },
+  "src/view/extras.ts#icon": {
+    "summary": "Draws the icon for a kind.",
+    "detail": "Each icon is one thin line on a 16 by 16 grid, in the colour of the text around it."
+  },
+  "src/view/extras.ts#sparkValues": {
+    "summary": "Works out what the tiny chart in a closed card shows.",
+    "detail": "A missing number stays missing. Drawn as zero, it would say something that is not true."
+  },
+  "src/view/extras.ts#spark": {
+    "summary": "Draws the tiny chart, one bar for each card inside.",
+    "detail": "It fades when the inner cards appear, because they say the same thing better."
+  },
+  "src/view/extras.ts#linkCount": {
+    "summary": "Counts the links out of a card and into it.",
+    "detail": "It hints that there is somewhere to go before you open the card."
+  },
+  "src/view/extras.ts#facts": {
+    "summary": "Builds the measured lines and the source.",
+    "detail": "Only for cards without inner cards. In the others, the inner cards take that space."
+  },
+  "src/view/extras.ts#factRows": {
+    "summary": "How many lines the facts need.",
+    "detail": "The layout uses it to know when they fit."
   }
 }

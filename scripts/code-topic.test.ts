@@ -42,8 +42,15 @@ describe('cards', () => {
     );
     expect(topic.children?.map((card) => card.title)).toEqual(['main.ts', 'a', 'zebra.ts']);
     expect(find(topic, 'one.ts')?.children).toEqual([
-      { title: 'add()', label: '1 line', share: 0.143, summary: 'Adds.', detail: 'Because sums.' },
+      expect.objectContaining({ title: 'add()', label: '1 line', share: 0.143, summary: 'Adds.', detail: 'Because sums.' }),
     ]);
+    // The innermost card says what it is, where to find it, and how much of its file it takes up.
+    expect(find(topic, 'add()')).toMatchObject({
+      kind: 'function',
+      source: 'src/a/one.ts',
+      measures: [{ name: 'This part', value: 0.333, label: '1 line' }, { name: 'The whole file', value: 1, label: '3 lines' }],
+    });
+    expect([topic.kind, topic.source, find(topic, 'one.ts')?.kind]).toEqual(['folder', undefined, 'file']);
     expect([topic.label, topic.share, find(topic, 'a')?.label]).toEqual(['7 lines', 1, '3 lines']);
   });
 

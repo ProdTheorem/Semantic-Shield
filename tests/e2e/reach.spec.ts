@@ -34,6 +34,8 @@ for (const topic of topics) {
   // The last one is a 1280 x 800 window with the browser zoomed to 200%.
   for (const [width, height] of [[1280, 700], [1280, 800], [1280, 1000], [1280, 430], [640, 400]] as const) {
     test(`every card in ${topic} can be reached and read at ${width} x ${height} px`, async ({ page }) => {
+      // It visits every card, so a large topic needs longer than the usual 30 s.
+      test.setTimeout(90_000);
       await page.setViewportSize({ width, height });
       await page.goto(`/?topic=${topic}`);
       const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));

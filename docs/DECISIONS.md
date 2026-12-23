@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
+ProdTheorem chose four things seen in Helios, for every card. How they are built:
+- **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.
+- **Measured lines and the source show only in cards without inner cards.** In the others, the inner cards already are the measured lines.
+- **They appear only when there is room for them,** with the same slack against flickering as everything else (hysteresis).
+- **Icons come from a short fixed list,** drawn for this project. A new kind needs a topic that uses it.
+
 ## 2026-12-23 · A broken content file is left out, and named (Claude, for review)
 From the expert review: a misspelled `childern` made cards vanish without a word, and one broken file stopped every topic without being named. This is **fault isolation**: a fault stays in the part where it happened.
 - **Unknown fields are mistakes.** The list of fields is in `src/content/fields.ts`, and a new field has to be added there. A close spelling gets a suggestion, found by counting changed letters (**edit distance**), without a dependency.

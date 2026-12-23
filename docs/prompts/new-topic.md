@@ -18,7 +18,10 @@ One JSON object, which is the top card. Every card has:
 - children (optional): the cards inside this one
 - key (optional): a short name, unique in the file, so other cards can link to this one
 - links (optional): at most 3 keys of other cards. The way back is added automatically, so write each connection once, on one side only.
-Use no other fields.
+- kind (optional): its icon, one of moment, step, idea, item, person, scene, number, folder, file, function
+- measures (optional, only on cards with no children): 2 to 5 lines, each { "name": at most 20 characters, "value": 0 to 1, "label": at most 14 characters }. Give the largest one the value 1 and the others their part of it.
+- source (optional, only on cards with no children): where the facts come from, at most 60 characters
+Use no other fields. The app refuses a file with a field it does not know.
 
 SHAPE
 - 3 to 6 cards inside each card that has any. Never just 1.
@@ -30,6 +33,7 @@ LABELS AND BARS
 - Prefer a number with its unit: "215 feet", "1862", "6 cameras". A short plain word is fine when there is no number. Do not make up a count to have a number.
 - Count the characters: 14 is very few.
 - On a card with nothing inside, the label is also drawn very large, so it should be worth reading on its own.
+- Use measures when a comparison says more than a sentence, and every number in it is sourced and in the same unit.
 - Use share only when you know both the part and the whole from your sources, in the same unit. Say in the detail what the bar is a part of. Otherwise leave it out.
 
 LINKS
@@ -74,7 +78,7 @@ WORK IN THIS ORDER
    npm run dev
    ```
 
-   If nothing loads, the browser console says which card is wrong, by its position: `0.1` is the second card inside the topic.
+   If something is wrong, the page names the file, the card and the mistake. Cards are named by position: `0.1` is the second card inside the topic.
 3. Visit every card at several window sizes, to see that no text is cut off:
 
    ```bash

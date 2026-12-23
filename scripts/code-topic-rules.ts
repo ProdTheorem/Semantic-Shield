@@ -57,6 +57,9 @@ export interface TopicCard {
   share: number;
   summary: string;
   detail: string;
+  kind: 'folder' | 'file' | 'function';
+  measures?: { name: string; value: number; label: string }[];
+  source?: string;
   links?: string[];
   children?: TopicCard[];
 }
@@ -263,7 +266,7 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
     return name;
   };
 
-  const toCard = (unit: Unit): TopicCard => {
+  const toCard = (unit: Unit, around?: Unit): TopicCard => {
     const text = texts[unit.path] ?? {};
     const [first, rest] = sentences(unit.doc);
     const kept = pick(unit.children);
@@ -288,8 +291,10 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
       share: Math.round((unit.lines / (tree.lines || 1)) * 1000) / 1000,
       summary,
       detail: detail + note,
+      kind: unit.kind === 'folder' || unit.kind === 'file' ? unit.kind : 'function',
+      ...(kept.length === 0 ? innermost(unit, around, label) : {}),
       ...(links.has(unit.path) ? { links: links.get(unit.path) } : {}),
-      ...(kept.length > 0 ? { children: kept.map(toCard) } : {}),
+      ...(kept.length > 0 ? { children: kept.map((child) => toCard(child, unit)) } : {}),
     };
   };
   const topic = toCard(tree);
@@ -306,6 +311,15 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
     throw new Error(`The descriptions do not match the code:\n- ${problems.join('\n- ')}${help}`);
   }
   return topic;
+}
+
+/** What only a card without inner cards shows: how much of its file or folder it is, and where to find it. */
+function innermost(unit: Unit, around: Unit | undefined, label: string): Partial<TopicCard> {
+  const source = unit.path.replace(/#.*/, '');
+  if (!around || around.lines === 0) return { source };
+  const value = Math.round((unit.lines / around.lines) * 1000) / 1000;
+  const whole = around.kind === 'file' ? 'The whole file' : 'The whole folder';
+  return { source, measures: [{ name: 'This part', value, label }, { name: whole, value: 1, label: `${around.lines} lines` }] };
 }
 
 /** Reads the limits of the content format from the code that enforces them, so they are written once. */

@@ -196,7 +196,8 @@ test('pinching during a journey takes over', async ({ page }) => {
   await link(page, 'Go to Eggs and melted butter').click();
   await page.locator('#stage').dispatchEvent('wheel', { deltaY: 5, ctrlKey: true, clientX: 640, clientY: 400 });
   await arrived(page);
-  await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
+  await expect(page.locator('#trail')).toHaveText(/Ingredients$/);
+  await expect(focused(page)).toHaveText('Butter');
 });
 
 test('an arrow key during a journey keeps the way back', async ({ page }) => {

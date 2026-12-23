@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
+From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.
+- **During a journey a pinch adds to what is on screen,** not to where the journey was heading. A small pinch just after leaving keeps you at the card you came from. The test "pinching during a journey takes over" expected the whole topic; ProdTheorem chose the new outcome after seeing both.
+- **Every new pinch goes by the pointer.** It forgets which inner cards an earlier visit left in focus. Within one pinch they are kept, so reversing halfway still carries on where you were.
+- **The keys remember.** Enter goes back to the inner card you last had, because the keys have no pointer to go by.
+- **A control keeps only the keys it needs,** and gives them all back after a mouse click.
+
 ## 2026-12-23 · The cards will be about this engine, as code (ProdTheorem)
 Chosen from three mockups on the storyboard. The other two were one page load (suggested by Claude, because time gives real bars) and how the project was built.
 - **Files become cards and imports become links.** The numbers come from the code itself, so no outside sources are needed.

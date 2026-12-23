@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A topic of your own, in the browser (Claude, ProdTheorem away)
+A visitor can copy the prompt, ask Claude, paste the answer and zoom through it, without a clone.
+- **Pasted text is untrusted input.** It goes through the same checks as our files, is only ever put on the page as text, and is checked again each time it is read back.
+- **Limits:** 500 KB, 300 cards, 40 cards inside one card and 8 levels. Our own files have none, because we test those. The numbers were chosen, not measured.
+- **The app finds JSON mistakes itself.** Browsers word them differently, and Safari gives no position. So after `JSON.parse` fails, a small reader in `src/content/json.ts` looks for the line and the cause. It never decides whether a file is valid.
+- **Nothing is repaired silently.** Text around the JSON is left out, but a mistake inside it is shown and not guessed at.
+- **A topic with the same title is replaced,** so an answer can be corrected and pasted again.
+- **An own topic opens by loading the page again,** like every other topic, so there is one way in.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

@@ -53,6 +53,11 @@ export class Stage {
     }
   }
 
+  /** The cards that can be seen, as of the last `draw`. */
+  visible(): Set<string> {
+    return new Set(this.views.filter((view) => view.shown).map((view) => view.card.id));
+  }
+
   private add(card: Card, parent: CardView | undefined, depth: number): void {
     const element = make('card');
     element.style.zIndex = String(depth);

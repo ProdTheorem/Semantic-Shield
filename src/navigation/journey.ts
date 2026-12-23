@@ -1,0 +1,85 @@
+import type { Navigator, Place } from './navigator';
+
+/** How close the cards must be to one stage of a journey before the next begins, so it never halts. */
+const NEAR = 0.1;
+
+interface Trip {
+  from: Place;
+  to: Place;
+}
+
+/**
+ * Travels along links: out until both ends share a view, across, then in. Like the navigator it only
+ * sets targets. The springs do the moving, so a journey can change direction at any moment.
+ */
+export class Journey {
+  private stages: (() => void)[] = [];
+  private trip: Trip | undefined;
+  /** Links followed and not yet returned from, oldest first. */
+  private readonly followed: Trip[] = [];
+
+  constructor(private readonly nav: Navigator) {}
+
+  /** The link being travelled right now, in the direction it was followed. */
+  get current(): { from: string; to: string } | undefined {
+    return this.trip && { from: this.trip.from.id, to: this.trip.to.id };
+  }
+
+  /** The card that `back` would return to, if any. */
+  get returnsTo(): string | undefined {
+    const last = this.followed.at(-1);
+    // Someone who has gone deeper since arriving first comes back up, one level at a time.
+    return last && (this.trip || this.nav.place().level <= last.to.level) ? last.from.id : undefined;
+  }
+
+  /** `direct` skips the way there, for people who prefer reduced motion. */
+  follow(id: string, direct = false): void {
+    const depth = this.nav.pathTo(id).length - 1;
+    if (depth < 0) return;
+    const trip = { from: this.nav.place(), to: { id, level: Math.max(0, depth - 1) } };
+    this.followed.push(trip);
+    this.travel(trip, trip.to, direct);
+  }
+
+  /** Returns to the card the last link was followed from. False if there is nothing to return to. */
+  back(direct = false): boolean {
+    if (this.returnsTo === undefined) return false;
+    const trip = this.followed.pop();
+    if (!trip) return false;
+    this.travel(trip, trip.from, direct);
+    return true;
+  }
+
+  /** Call while moving, with the largest distance left. True if the journey entered a new stage. */
+  advance(distance: number): boolean {
+    if (!this.trip || distance > NEAR) return false;
+    const next = this.stages.shift();
+    if (next) next();
+    else this.trip = undefined;
+    return true;
+  }
+
+  /** The person moved by hand: stop here, and forget links whose arrival point they have left. */
+  interrupt(): void {
+    this.stages = [];
+    this.trip = undefined;
+    const { level } = this.nav.place();
+    while ((this.followed.at(-1)?.to.level ?? 0) > level) this.followed.pop();
+  }
+
+  private travel(trip: Trip, to: Place, direct: boolean): void {
+    const from = this.nav.place();
+    const there = this.nav.pathTo(to.id);
+    const shared = this.nav.pathTo(from.id).filter((card, index) => card === there[index]).length - 1;
+    const meet = Math.min(shared, from.level, to.level);
+    this.trip = trip;
+    this.stages = direct
+      ? [() => this.nav.goTo(to)]
+      : [
+          () => this.nav.zoomTo(meet),
+          () => this.nav.goTo({ id: to.id, level: meet }),
+          () => this.nav.zoomTo(to.level),
+        ];
+    this.stages.shift()?.();
+  }
+}

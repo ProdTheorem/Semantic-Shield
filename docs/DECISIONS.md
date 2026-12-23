@@ -2,6 +2,24 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Linked cards: from a tree to a graph (Oscar)
+A card can point to any other card in the same topic. The cards still sit inside each other as a **tree**, which decides the layout; links add a **graph** on top, which only decides where you can travel.
+Decided by Oscar:
+- **Lines** are drawn only for the card in focus, along the right side. If the target is inside a closed card, the line ends at the closest visible card around it. If it is out of view, its name is shown so it can still be followed.
+- **Escape** returns to the card you came from. After that it goes up one level as before.
+
+How it is built:
+- **Naming targets:** a card that is linked to gets a `key` written by the author, and others list it in `links`. Position would break when cards are reordered, and titles change. Mistakes stop the content from loading, with a message naming the card.
+- **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back halfway needs no special case.
+- **Going deeper after a link:** Escape first comes back up to where you arrived, then returns. Zooming out past that point forgets the way back. The left arrow always goes up one level.
+
+Not approved by Oscar yet, open to change:
+- **Backlinks:** a card also shows which cards point to it, dashed and worked out automatically.
+- **At most three outgoing links** per card, so the lines stay readable.
+- **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
+- **You arrive in the list around the target,** with the target in focus, instead of inside it.
+- **In windows narrower than 1232 px** the cards move left to leave room for the names.
+
 ## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
 Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
 Brackets has no boxes, only corner marks that open up on the focused card. The palette is switched next to the topic picker, and the choice is remembered in the browser.

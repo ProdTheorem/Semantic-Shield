@@ -1,5 +1,11 @@
 import type { Shape } from '../layout/layout';
 
+/** A spot to be in: the card in focus, and how many levels deep the view is. */
+export interface Place {
+  id: string;
+  level: number;
+}
+
 /**
  * Knows where the person is heading: how deep, and which card has the focus at each level.
  * It holds targets only; the motion part decides how to get there.
@@ -29,6 +35,39 @@ export class Navigator {
   /** The card whose children can be chosen right now. */
   current(): Shape {
     return this.path().at(-1) ?? this.root;
+  }
+
+  /** Where you are now: the chosen card, or the card around them if none is chosen. */
+  place(): Place {
+    const path = this.path();
+    const card = path.at(-1) ?? this.root;
+    return { id: (this.focusedChild(card) ?? card).id, level: path.length - 1 };
+  }
+
+  /** Points every level at the card in `place`, and heads for its depth. */
+  goTo({ id, level }: Place): void {
+    const path = this.pathTo(id);
+    path.slice(1).forEach((card, index) => {
+      const parent = path[index];
+      if (parent) this.focus.set(parent.id, parent.children.indexOf(card));
+    });
+    // Seen from inside, a card is only in focus itself while none of its children is.
+    if (level === path.length - 1) this.focus.delete(id);
+    this.raw = level;
+  }
+
+  zoomTo(level: number): void {
+    this.raw = level;
+  }
+
+  /** The cards from the topic down to the one with this id. */
+  pathTo(id: string, from = this.root): Shape[] {
+    if (from.id === id) return [from];
+    for (const child of from.children) {
+      const rest = this.pathTo(id, child);
+      if (rest.length > 0) return [from, ...rest];
+    }
+    return [];
   }
 
   focusChild(index: number): void {

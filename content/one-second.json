@@ -20,8 +20,8 @@
       "summary": "Your eyes close and open again.",
       "detail": "A blink usually lasts between 0.1 and 0.4 seconds, and most of the time you never notice it.",
       "children": [
-        { "title": "The lid falls", "label": "0.1 s", "share": 0.1, "summary": "Closing is the quick part.", "detail": "The upper lid drops and spreads a fresh film of tears across the eye." },
-        { "title": "The lid rises", "label": "0.2 s", "share": 0.2, "summary": "Opening is slower than closing.", "detail": "A different muscle lifts the lid again and leaves the eye wet and clear." },
+        { "title": "The lid falls", "label": "0.1 s", "share": 0.1, "summary": "Closing is the quick part.", "detail": "A ring of muscle around the eye pulls the upper lid down over it." },
+        { "title": "The lid rises", "label": "0.2 s", "share": 0.2, "summary": "Opening is slower than closing.", "detail": "A different muscle lifts the lid again, spreading a fresh film of tears that leaves the eye wet and clear." },
         { "title": "The brain hides it", "label": "unseen", "summary": "The world does not seem to go dark.", "detail": "The brain turns down its visual signals during a blink, so the gap goes by without being noticed." }
       ]
     },
@@ -30,8 +30,8 @@
       "summary": "A small hummingbird flaps its wings once.",
       "detail": "At around 50 beats a second, each full stroke is over in about a fiftieth of a second.",
       "children": [
-        { "title": "Downstroke", "label": "75% lift", "summary": "The wing pushes air down.", "detail": "This half of the stroke gives about three quarters of the lift that holds the bird in the air." },
-        { "title": "Upstroke", "label": "25% lift", "summary": "The wing turns over and still helps.", "detail": "Most birds get little lift on the way up. A hovering hummingbird gets about a quarter of its lift there." },
+        { "title": "Downstroke", "label": "66–75% lift", "summary": "The wing pushes air down.", "detail": "This half of the stroke gives about two thirds to three quarters of the lift that holds the bird in the air." },
+        { "title": "Upstroke", "label": "25–35% lift", "summary": "The wing turns over and still helps.", "detail": "Flying slowly, most birds get little lift on the way up. A hovering hummingbird gets a quarter to a third there." },
         { "title": "The hum", "label": "50 a second", "summary": "Beats this fast become a sound.", "detail": "Around 50 beats a second is quick enough to hear as a low note. That is how the bird got its name." }
       ]
     },
@@ -42,7 +42,7 @@
       "children": [
         { "title": "Energy waits", "label": "stored", "summary": "A capacitor holds the charge.", "detail": "The battery fills it slowly over a few seconds, so that it can all be let go in an instant." },
         { "title": "The gas lights up", "label": "xenon", "summary": "Electricity rushes through a small tube.", "detail": "The tube is filled with xenon gas, which glows bright white when the current passes through it." },
-        { "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "detail": "In a dark room the camera only sees what the flash lights, so a falling drop looks perfectly still." }
+        { "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "detail": "Turned down low, a flash is shorter still. In a dark room the camera only sees what it lights, so a falling drop looks still." }
       ]
     },
     {
@@ -52,7 +52,7 @@
       "children": [
         { "title": "Leaving the lamp", "label": "30 cm", "summary": "The distance light covers in a nanosecond.", "detail": "A nanosecond is a billionth of a second. In that time light moves about the length of a ruler." },
         { "title": "Reaching the wall", "label": "17 ns", "summary": "You always see the past.", "detail": "The wall you are looking at is the wall as it was a few billionths of a second ago." },
-        { "title": "The full second", "label": "299,792 km", "summary": "Seven and a half times around the Earth.", "detail": "Give light the whole second and it travels almost as far as the Moon, which is about 1.3 seconds away." }
+        { "title": "The full second", "label": "299,792 km", "summary": "Seven and a half times around the Earth.", "detail": "Give light the whole second and it gets over three quarters of the way to the Moon, which is about 1.3 seconds away." }
       ]
     }
   ]

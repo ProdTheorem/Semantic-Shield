@@ -34,7 +34,7 @@ it('goes out until both ends share a view, across, then in', () => {
 
 it('stays on the same level for a card in the same list', () => {
   journey.follow('0.0.0');
-  expect(finish().map((stage) => stage[0])).toEqual(['1', '1', '1']);
+  expect(new Set(finish().map((stage) => stage[0]))).toEqual(new Set(['1']));
   expect(nav.place()).toEqual({ id: '0.0.0', level: 1 });
 });
 
@@ -78,10 +78,18 @@ it('returns to a card that filled the view', () => {
   expect(nav.place()).toEqual({ id: '0.0.1', level: 2 });
 });
 
-it('can turn back halfway', () => {
+it('turns back at once while zooming out', () => {
+  journey.follow('0.1.0');
+  journey.back();
+  expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
+});
+
+it('turns back at once while crossing', () => {
   journey.follow('0.1.0');
   journey.advance(0);
+  expect(nav.place().id).toBe('0.1');
   journey.back();
+  expect(nav.place()).toEqual({ id: '0.0', level: 0 });
   finish();
   expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
 });

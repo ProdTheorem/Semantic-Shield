@@ -72,14 +72,12 @@ export class Journey {
     const there = this.nav.pathTo(to.id);
     const shared = this.nav.pathTo(from.id).filter((card, index) => card === there[index]).length - 1;
     const meet = Math.min(shared, from.level, to.level);
+    const stages = [() => this.nav.goTo(to)];
+    // Skip what is already done or under way, so turning back halfway answers at once.
+    if (!direct && shared <= meet) stages.unshift(() => this.nav.goTo({ id: to.id, level: meet }));
+    if (!direct && from.level > meet) stages.unshift(() => this.nav.zoomTo(meet));
     this.trip = trip;
-    this.stages = direct
-      ? [() => this.nav.goTo(to)]
-      : [
-          () => this.nav.zoomTo(meet),
-          () => this.nav.goTo({ id: to.id, level: meet }),
-          () => this.nav.zoomTo(to.level),
-        ];
+    this.stages = stages;
     this.stages.shift()?.();
   }
 }

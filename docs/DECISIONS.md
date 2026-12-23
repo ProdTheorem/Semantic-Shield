@@ -10,15 +10,18 @@ Decided by Oscar:
 
 How it is built:
 - **Naming targets:** a card that is linked to gets a `key` written by the author, and others list it in `links`. Position would break when cards are reordered, and titles change. Mistakes stop the content from loading, with a message naming the card.
-- **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back halfway needs no special case.
+- **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back skips the stages that are already done, so it answers at once.
 - **Going deeper after a link:** Escape first comes back up to where you arrived, then returns. Zooming out past that point forgets the way back. The left arrow always goes up one level.
 
-Not approved by Oscar yet, open to change:
+Suggested while building and kept by Oscar:
 - **Backlinks:** a card also shows which cards point to it, dashed and worked out automatically.
 - **At most three outgoing links** per card, so the lines stay readable.
 - **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
 - **You arrive in the list around the target,** with the target in focus, instead of inside it.
-- **In windows narrower than 1232 px** the cards move left to leave room for the names.
+- **In windows narrower than 1232 px** the cards move left to leave room for the names. Below about 1000 px the names cover the right edge of the cards.
+- **One extra link** in the recipe, from "If you already have lumps" to "Let it rest".
+
+Changed while building, not discussed with Oscar yet:
 - **Pinching works anywhere on the page,** not only over the cards. Clicking a name leaves the pointer beside the cards, where a pinch used to zoom the whole page.
 
 ## 2026-12-23 · Safari's pinch is translated, not handled separately

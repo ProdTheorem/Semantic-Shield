@@ -35,6 +35,13 @@ AI-generated content, games, a content editor, map layout, search, hand gestures
 
 I choose the final speed and softness myself, using sliders and comparing with the reference demo.
 
+### Phase 2: linked cards (approved by Oscar, 2026-12-23)
+1. **Smooth.** While following links and returning, at least 95% of frames take 20 ms or less on my laptop.
+2. **Continuous.** Turning back or pinching halfway carries on from where the cards are, and returning restores the exact view you left.
+3. **Findable.** Every link of the card in focus can be followed by mouse and by keyboard, whether or not its target is in view.
+4. **Checked.** A broken link in a content file is reported when loading, naming the card.
+5. **Reusable.** Links need only a content file, with no engine change.
+
 ## Stop or change direction if
 - After two focused attempts, I still would not choose to show the zoom to someone.
 - The recipe needs the engine to be rewritten. Then it is one demo, not an engine.

@@ -38,21 +38,6 @@ const record = (page: Page, forMs: number) =>
     forMs,
   );
 
-/**
- * How far the first card moved in total, and the frames in which it moved too far at once: more than
- * 35% of that range in a normal frame. After a long frame the springs rightly catch up, so there the
- * limit grows with the time that passed, up to the 50 ms the engine allows for one step.
- */
-const jumps = ({ frames, heights }: Awaited<ReturnType<typeof record>>) => {
-  const own = heights.map((both) => both[0] ?? 0);
-  const range = Math.max(...own) - Math.min(...own);
-  const found = frames.flatMap((ms, i) => {
-    const moved = Math.abs((own[i + 1] ?? NaN) - (own[i] ?? NaN)) / range;
-    return moved < 0.35 * Math.min(2.5, Math.max(1, ms / 20)) ? [] : [`${(moved * 100).toFixed(0)}% in ${ms.toFixed(0)} ms`];
-  });
-  return { range, found };
-};
-
 /** From the topic to the butter, inside the ingredients. */
 const toButter = async (page: Page): Promise<void> => {
   await page.goto('/?topic=swedish-pancakes');
@@ -114,19 +99,97 @@ test('names are shown for cards out of view, lines go to the closest visible car
   expect(line.top).toBeLessThan((card?.y ?? 0) + (card?.height ?? 0));
 });
 
-test('turning back halfway carries on from where the cards are', async ({ page }) => {
+/** Pinches where the pointer is, on the name of the first link, the way each browser reports it. */
+const pinchStep = (page: Page, browser: string, step: number) =>
+  page.evaluate(
+    ([safari, count]) => {
+      const name = document.querySelector('.link') as HTMLElement;
+      const { x, y } = name.getBoundingClientRect();
+      const at = { clientX: x + 5, clientY: y + 5 };
+      const options = { bubbles: true, cancelable: true };
+      const send = (event: Event): boolean => {
+        (document.elementFromPoint(at.clientX, at.clientY) ?? document.body).dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      if (!safari) return send(new WheelEvent('wheel', { ...options, ...at, ctrlKey: true, deltaY: -5 }));
+      const gesture = (type: string, scale: number): boolean =>
+        send(Object.assign(new Event(type, options), { scale, ...at }));
+      return (count > 0 || gesture('gesturestart', 1)) && gesture('gesturechange', Math.exp((5 * (count + 1)) / 100));
+    },
+    [browser === 'Safari', step] as const,
+  );
+
+const TICK = 48;
+const TICKS = 45;
+const PINCHES = 14;
+
+/**
+ * Ways to break off a journey. All lead back to where it started, and all come while the cards are
+ * far from where they were heading, so that snapping there would be a large jump.
+ */
+const interruptions: Record<string, (page: Page, tick: number) => Promise<void>> = {
+  'Escape while zooming out': async (page, tick) => {
+    if (tick === 2) await press(page, 'Escape');
+  },
+  'Escape while crossing': async (page, tick) => {
+    if (tick === 7) await press(page, 'Escape');
+  },
+};
+for (const browser of ['Chrome', 'Safari']) {
+  interruptions[`pinching beside the cards in ${browser}`] = async (page, tick) => {
+    const step = tick - 1;
+    if (step < 0 || step >= PINCHES) return;
+    expect(await pinchStep(page, browser, step), 'the page itself does not zoom').toBe(true);
+  };
+}
+
+/**
+ * Follows a link and breaks it off, with a clock the test controls, so a slow machine changes nothing.
+ * Every tick lasts 48 ms: three frames of 16 ms, or one slow frame. Returns heights after each frame.
+ */
+async function interrupted(page: Page, frame: number, act: (page: Page, tick: number) => Promise<void>) {
+  await page.clock.install({ time: 0 });
   await toButter(page);
+  await page.clock.pauseAt(600_000);
   const start = await boxes(page);
-  const recording = record(page, 2200);
-  await link(page, 'Go to Eggs and melted butter').click();
-  await page.waitForTimeout(250);
-  await press(page, 'Escape');
-  const { range, found } = jumps(await recording);
-  expect(range).toBeGreaterThan(100);
-  expect(found).toEqual([]);
-  await arrived(page);
-  expect(await boxes(page)).toEqual(start);
-});
+  const height = () => page.$eval('[data-id="0.0"]', (card) => card.getBoundingClientRect().height);
+  const heights = [await height()];
+  await link(page, 'Go to Eggs and melted butter').dispatchEvent('click');
+  for (let tick = 0; tick < TICKS; tick++) {
+    await act(page, tick);
+    for (let time = 0; time < TICK; time += frame) {
+      await page.clock.fastForward(frame);
+      heights.push(await height());
+    }
+  }
+  expect(await boxes(page), 'back where it started').toEqual(start);
+  return heights;
+}
+
+const biggestStep = (heights: number[], frames = 1): number =>
+  Math.max(...heights.slice(frames).map((height, i) => Math.abs(height - (heights[i] ?? NaN))));
+
+for (const [name, act] of Object.entries(interruptions)) {
+  test(`${name} carries on without a jump, also at slow frame rates`, async ({ browser }) => {
+    // The clock belongs to a browser context, so each run needs its own.
+    const run = async (frame: number): Promise<number[]> => {
+      const context = await browser.newContext();
+      const heights = await interrupted(await context.newPage(), frame, act);
+      await context.close();
+      return heights;
+    };
+    const [quick, slow] = await Promise.all([run(16), run(TICK)]);
+    const full = quick[0] ?? 0;
+    // The springs follow the same path at any frame rate, so 48 ms may bring no more movement at once
+    // than the quick run makes in the same time.
+    const expected = biggestStep(quick, TICK / 16);
+    const [inQuick, inSlow, allowed] = [biggestStep(quick), biggestStep(slow), expected].map(Math.round);
+    console.log(`${name}: at most ${inQuick} px in 16 ms, ${inSlow} px in one 48 ms frame (springs predict ${allowed} px)`);
+    expect(full - Math.min(...quick), 'the cards really were moving').toBeGreaterThan(100);
+    expect(biggestStep(quick)).toBeLessThan(full * 0.1);
+    expect(biggestStep(slow)).toBeLessThan(expected * 1.1);
+  });
+}
 
 test('pinching during a journey takes over', async ({ page }) => {
   await toButter(page);
@@ -135,45 +198,6 @@ test('pinching during a journey takes over', async ({ page }) => {
   await arrived(page);
   await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
 });
-
-for (const browser of ['Chrome', 'Safari']) {
-  test(`${browser}: a pinch beside the cards takes over a journey without a jump`, async ({ page }) => {
-    await toButter(page);
-    const start = await boxes(page);
-    const recording = record(page, 2000);
-    // Follow the link and, a few frames later, pinch back in from where the pointer is: on the name.
-    const prevented = await page.evaluate(async (safari) => {
-      const name = document.querySelector('.link-tags[data-shown="true"] .link') as HTMLElement;
-      const { x, y } = name.getBoundingClientRect();
-      const at = { clientX: x + 5, clientY: y + 5 };
-      const options = { bubbles: true, cancelable: true };
-      const seen: boolean[] = [];
-      const send = (event: Event): void => {
-        (document.elementFromPoint(at.clientX, at.clientY) ?? document.body).dispatchEvent(event);
-        seen.push(event.defaultPrevented);
-      };
-      const gesture = (type: string, scale: number): void =>
-        send(Object.assign(new Event(type, options), { scale, ...at }));
-      name.click();
-      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
-      if (safari) gesture('gesturestart', 1);
-      for (let i = 1; i <= 14; i++) {
-        if (safari) gesture('gesturechange', Math.exp((5 * i) / 100));
-        else send(new WheelEvent('wheel', { ...options, ...at, ctrlKey: true, deltaY: -5 }));
-        await new Promise(requestAnimationFrame);
-      }
-      if (safari) gesture('gestureend', Math.exp(70 / 100));
-      return seen;
-    }, browser === 'Safari');
-    expect(prevented.every(Boolean), 'the page itself does not zoom').toBe(true);
-    const { range, found } = jumps(await recording);
-    expect(range).toBeGreaterThan(50);
-    expect(found).toEqual([]);
-    await arrived(page);
-    expect(await boxes(page), 'back among the ingredients').toEqual(start);
-    await expect(page.locator('#status')).not.toHaveText(/Escape returns/);
-  });
-}
 
 test('with reduced motion the journey skips the way there', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

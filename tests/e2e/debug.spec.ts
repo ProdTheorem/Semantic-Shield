@@ -41,23 +41,44 @@ test('the key and the button both switch the debug overlay', async ({ page }) =>
   await expect(page.locator('[data-focus="true"]')).toHaveAttribute('data-id', '0.0');
 });
 
+/** Waits until the zoom has arrived inside a card, however slow the machine is. */
+const arrivedIn = (page: Page, id: string) =>
+  expect
+    .poll(() =>
+      page.evaluate((card) => {
+        const height = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().height ?? 0;
+        return height('#stage') - height(`[data-id="${card}"]`);
+      }, id),
+    )
+    .toBe(0);
+
 test('nothing is drawn while the debug overlay is off', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(600);
+  await arrivedIn(page, '0.0');
   expect(await drawn(page)).toBe(0);
 
   await page.keyboard.press('d');
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(600);
-  const whileOn = await drawn(page);
-  expect(whileOn).toBeGreaterThan(0);
+  await expect.poll(() => drawn(page)).toBeGreaterThan(0);
 
+  // Count at the very moment it is switched off: the cards may still be moving until then.
+  await page.evaluate(() => {
+    const counter = window as unknown as { drawn: number; drawnAtSwitchOff: number };
+    window.addEventListener('keydown', () => (counter.drawnAtSwitchOff = counter.drawn), { once: true });
+  });
   await page.keyboard.press('d');
+  await expect(overlay(page)).toHaveCount(0);
   await page.keyboard.press('Enter');
+  await arrivedIn(page, '0.0');
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.waitForTimeout(600);
-  expect(await drawn(page)).toBe(whileOn);
+  await expect.poll(() => page.evaluate(() => document.getElementById('stage')?.clientHeight)).toBe(612);
+  await arrivedIn(page, '0.0');
+  const atSwitchOff = await page.evaluate(
+    () => (window as unknown as { drawnAtSwitchOff: number }).drawnAtSwitchOff,
+  );
+  expect(atSwitchOff).toBeGreaterThan(0);
+  expect(await drawn(page)).toBe(atSwitchOff);
 });
 
 for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) {

@@ -1,0 +1,485 @@
+{
+  "title": "Semantic-Shield",
+  "label": "1544 lines",
+  "share": 1,
+  "summary": "A zoom that says more the closer you get, shown with its own code.",
+  "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
+  "children": [
+    {
+      "title": "main.ts",
+      "label": "254 lines",
+      "share": 0.165,
+      "summary": "Connects the parts, turns input into intentions and runs the frames.",
+      "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
+      "links": [
+        "src/layout/layout.ts",
+        "src/motion/spring.ts",
+        "src/view/controls.ts"
+      ]
+    },
+    {
+      "title": "content",
+      "label": "87 lines",
+      "share": 0.056,
+      "summary": "Loads a topic file and checks it before anything is drawn.",
+      "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view.",
+      "children": [
+        {
+          "key": "src/content/content.ts",
+          "title": "content.ts",
+          "label": "49 lines",
+          "share": 0.032,
+          "summary": "Turns raw JSON into cards, or says what is wrong with it.",
+          "detail": "Every text has a length limit, because the layout reserves space without reading it. Ids come from a card's position, so authors need not invent them.",
+          "links": [
+            "src/content/links.ts"
+          ],
+          "children": [
+            {
+              "title": "Card",
+              "label": "11 lines",
+              "share": 0.007,
+              "summary": "One card: its texts, its links and the cards inside it.",
+              "detail": "Everything the app knows about a topic is a tree of these. Cards can hold more cards, to any depth."
+            },
+            {
+              "title": "loadContent()",
+              "label": "6 lines",
+              "share": 0.004,
+              "summary": "Checks a whole topic and connects its linked cards.",
+              "detail": "Links are connected last, once every card has been read, because a card may point to one further down the file."
+            }
+          ]
+        },
+        {
+          "key": "src/content/links.ts",
+          "title": "content/links.ts",
+          "label": "38 lines",
+          "share": 0.025,
+          "summary": "Reads links between cards and works out the way back.",
+          "detail": "Cards form a tree for layout and a graph for travel. An author writes a link once, and the target learns who points to it.",
+          "links": [
+            "src/content/content.ts"
+          ],
+          "children": [
+            {
+              "title": "Wanted",
+              "label": "5 lines",
+              "share": 0.003,
+              "summary": "What an author wrote about links, before the names are looked up.",
+              "detail": "Names can only be turned into cards when all cards exist, so they wait here until the whole file is read."
+            },
+            {
+              "title": "readLinks()",
+              "label": "12 lines",
+              "share": 0.008,
+              "summary": "Reads and checks the key and links of one card.",
+              "detail": "A card may have three links at most, so the names beside the cards stay readable."
+            },
+            {
+              "title": "connect()",
+              "label": "19 lines",
+              "share": 0.012,
+              "summary": "Turns keys into card ids and adds the backlinks.",
+              "detail": "A link to a card that does not exist stops loading. Two cards that point at each other get one connection, not two."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "input",
+      "label": "45 lines",
+      "share": 0.029,
+      "summary": "Makes pinches from different browsers look the same.",
+      "detail": "Browsers disagree about what a pinch is. Sorting that out here means the rest of the app has one code path and one feel.",
+      "children": [
+        {
+          "title": "ctrl-key.ts",
+          "label": "7 lines",
+          "share": 0.005,
+          "summary": "Tells real Ctrl + scroll apart from a trackpad pinch.",
+          "detail": "Browsers report both the same way, yet they should behave differently: a step of real scrolling is always meant, a tiny pinch may be a slip.",
+          "children": [
+            {
+              "title": "watchCtrlKey()",
+              "label": "7 lines",
+              "share": 0.005,
+              "summary": "Tells whether the Ctrl key is really held down.",
+              "detail": "Browsers also set ctrlKey on the wheel events they make up for a pinch, so the event alone cannot tell the two apart."
+            }
+          ]
+        },
+        {
+          "title": "safari-pinch.ts",
+          "label": "38 lines",
+          "share": 0.025,
+          "summary": "Translates Safari's own pinch events into the ones others send.",
+          "detail": "Only Safari has gesture events. Turning them into Ctrl + wheel events avoids a second way of zooming that would feel different.",
+          "children": [
+            {
+              "title": "wheelDelta()",
+              "label": "1 line",
+              "share": 0.001,
+              "summary": "The scroll amount Chrome would report for the same pinch.",
+              "detail": "Safari gives a scale and Chrome a scroll distance. A logarithm turns one into the other, so a pinch travels equally far in both."
+            },
+            {
+              "title": "translateSafariPinch()",
+              "label": "31 lines",
+              "share": 0.02,
+              "summary": "Sends a wheel event for every Safari pinch on the cards.",
+              "detail": "Cancelling the gesture stops the page from zooming too. A pinch elsewhere is left alone, so people can still magnify the page."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "layout",
+      "label": "86 lines",
+      "share": 0.056,
+      "summary": "Shares the space between cards, without reading their text.",
+      "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show.",
+      "children": [
+        {
+          "key": "src/layout/detail.ts",
+          "title": "detail.ts",
+          "label": "16 lines",
+          "share": 0.01,
+          "summary": "Decides how much a card shows at a given height.",
+          "detail": "Gaining a detail takes a little more height than keeping it (hysteresis), so nothing flickers when a card rests on the edge.",
+          "links": [
+            "src/layout/layout.ts"
+          ],
+          "children": [
+            {
+              "title": "Detail",
+              "label": "1 line",
+              "share": 0.001,
+              "summary": "Four levels: title, summary, detail, then inner cards.",
+              "detail": "A number, so levels can be compared. A card without inner cards shows its measure large at the last level."
+            },
+            {
+              "title": "switchHeights()",
+              "label": "4 lines",
+              "share": 0.003,
+              "summary": "The heights where a card gains a detail and loses it again.",
+              "detail": "Kept apart so the debug overlay draws the very numbers the cards use."
+            },
+            {
+              "title": "detailFor()",
+              "label": "7 lines",
+              "share": 0.005,
+              "summary": "Picks the detail that fits a height, given what is shown now.",
+              "detail": "It remembers the previous level, so a card resting right on a threshold cannot flicker between two."
+            }
+          ]
+        },
+        {
+          "key": "src/layout/layout.ts",
+          "title": "layout.ts",
+          "label": "70 lines",
+          "share": 0.045,
+          "summary": "Works out a box for every card from the zoom and the focus.",
+          "detail": "It is a pure calculation on the shape of the tree, so it can be run for where the cards are and for where they are heading.",
+          "children": [
+            {
+              "title": "Shape",
+              "label": "4 lines",
+              "share": 0.003,
+              "summary": "An id and children: all the layout knows about a card.",
+              "detail": "With no text to read, the engine cannot depend on what a topic is about."
+            },
+            {
+              "title": "Box",
+              "label": "7 lines",
+              "share": 0.005,
+              "summary": "Where a card lies on the stage, and how deep it sits.",
+              "detail": "The one result of the layout. Cards, link lines and the debug overlay are all drawn from it."
+            },
+            {
+              "title": "LayoutInput",
+              "label": "8 lines",
+              "share": 0.005,
+              "summary": "What the layout depends on: size, zoom, focus and openness.",
+              "detail": "Nothing else goes in, so the same input always gives the same picture."
+            },
+            {
+              "title": "heightForInner()",
+              "label": "3 lines",
+              "share": 0.002,
+              "summary": "The height a card needs to show its inner cards' titles.",
+              "detail": "Inner cards only appear once their titles fit. Short windows scroll rather than cut titles off."
+            },
+            {
+              "title": "shareHeight()",
+              "label": "17 lines",
+              "share": 0.011,
+              "summary": "Divides a fixed height between cards by their attention.",
+              "detail": "The result always adds up to the total: space is moved, never created. That is what makes a growing card push its neighbours."
+            },
+            {
+              "title": "computeLayout()",
+              "label": "25 lines",
+              "share": 0.016,
+              "summary": "Places the whole tree, from the topic down to the last card.",
+              "detail": "As the zoom passes a level, the focused card takes over its parent's space, header and margins included."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "motion",
+      "label": "21 lines",
+      "share": 0.014,
+      "summary": "Smooths every movement, without knowing what a card is.",
+      "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it.",
+      "children": [
+        {
+          "key": "src/motion/spring.ts",
+          "title": "spring.ts",
+          "label": "21 lines",
+          "share": 0.014,
+          "summary": "A critically damped spring that can be interrupted.",
+          "detail": "Unlike a timed animation it has no start and end, only a value, a speed and a target that may change at any moment.",
+          "children": [
+            {
+              "title": "Spring",
+              "label": "5 lines",
+              "share": 0.003,
+              "summary": "A value that glides towards a target and keeps its speed.",
+              "detail": "Keeping the speed is what lets you turn around halfway without a jolt."
+            },
+            {
+              "title": "spring()",
+              "label": "1 line",
+              "share": 0.001,
+              "summary": "Makes a spring at rest on a value.",
+              "detail": "One spring holds the zoom, and one more each inner card's share of attention."
+            },
+            {
+              "title": "step()",
+              "label": "13 lines",
+              "share": 0.008,
+              "summary": "Moves a spring forward in time and says if it still moves.",
+              "detail": "It uses the exact solution, so the path is the same at 60 and 120 frames per second."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "navigation",
+      "label": "168 lines",
+      "share": 0.109,
+      "summary": "Knows where you are heading: how deep, and into which card.",
+      "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test.",
+      "children": [
+        {
+          "title": "journey.ts",
+          "label": "67 lines",
+          "share": 0.043,
+          "summary": "Travels along a link and remembers the way back.",
+          "detail": "A jump would lose your place, so it goes out until both ends share a view, across, and in again.",
+          "links": [
+            "src/navigation/navigator.ts"
+          ],
+          "children": [
+            {
+              "title": "Journey",
+              "label": "61 lines",
+              "share": 0.04,
+              "summary": "A trip in stages that can be turned around at any moment.",
+              "detail": "Each stage begins before the last one has quite ended, so it never halts. Zooming by hand takes over completely."
+            }
+          ]
+        },
+        {
+          "key": "src/navigation/navigator.ts",
+          "title": "navigator.ts",
+          "label": "101 lines",
+          "share": 0.065,
+          "summary": "Holds the zoom level and which card has the focus at each.",
+          "detail": "Pinching, the keys, clicking and journeys all change this one state, so they cannot disagree about where you are.",
+          "links": [
+            "src/layout/layout.ts"
+          ],
+          "children": [
+            {
+              "title": "Place",
+              "label": "4 lines",
+              "share": 0.003,
+              "summary": "A spot to be in: a card in focus and a depth.",
+              "detail": "Small enough to remember, which is how Escape can return you to the exact view you left."
+            },
+            {
+              "title": "Navigator",
+              "label": "96 lines",
+              "share": 0.062,
+              "summary": "Turns pinches and keys into a zoom to glide to.",
+              "detail": "Levels pull gently: movement slows near a clear level and is quicker in between, so a card seems to draw you in."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "view",
+      "label": "883 lines",
+      "share": 0.572,
+      "summary": "Draws the page: cards, links, path and controls.",
+      "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go.",
+      "children": [
+        {
+          "key": "src/view/controls.ts",
+          "title": "controls.ts",
+          "label": "55 lines",
+          "share": 0.036,
+          "summary": "The Feel sliders, and remembering their settings.",
+          "detail": "The right speed and softness cannot be worked out, only felt, so they can be tuned while the app runs.",
+          "children": [
+            {
+              "title": "Feel",
+              "label": "6 lines",
+              "share": 0.004,
+              "summary": "Speed, pull, openness and pinch strength.",
+              "detail": "The four numbers that decide how the movement feels."
+            },
+            {
+              "title": "loadFeel()",
+              "label": "12 lines",
+              "share": 0.008,
+              "summary": "Returns the saved settings, or the defaults.",
+              "detail": "A saved value outside its slider's range is ignored, so old or damaged settings cannot break the zoom."
+            },
+            {
+              "title": "buildControls()",
+              "label": "29 lines",
+              "share": 0.019,
+              "summary": "Builds the sliders and a reset button.",
+              "detail": "A slider changes the settings directly, so you feel the difference at once."
+            }
+          ]
+        },
+        {
+          "title": "debug.ts",
+          "label": "284 lines",
+          "share": 0.184,
+          "summary": "An overlay that shows the engine at work, on the D key.",
+          "detail": "Smoothness is a pass or fail goal, so frame times, the spring and the switching heights can be watched live.",
+          "links": [
+            "src/view/stage.ts",
+            "src/layout/layout.ts",
+            "src/motion/spring.ts"
+          ],
+          "children": [
+            {
+              "title": "DebugOverlay",
+              "label": "258 lines",
+              "share": 0.167,
+              "summary": "Draws graphs and rulers on a canvas over the cards.",
+              "detail": "It only reads state. While it is off there is no canvas and no history, and a frame costs one check."
+            }
+          ]
+        },
+        {
+          "title": "view/links.ts",
+          "label": "173 lines",
+          "share": 0.112,
+          "summary": "Draws the links of the card in focus, with names to follow.",
+          "detail": "Only one card's links show at a time. All links at once would bury the cards.",
+          "links": [
+            "src/layout/layout.ts",
+            "src/content/content.ts"
+          ],
+          "children": [
+            {
+              "title": "LinkLayer",
+              "label": "142 lines",
+              "share": 0.092,
+              "summary": "Lines along the right side, and a button for each link.",
+              "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard."
+            }
+          ]
+        },
+        {
+          "title": "palette.ts",
+          "label": "33 lines",
+          "share": 0.021,
+          "summary": "Switches between the colour palettes and remembers yours.",
+          "detail": "The colours live only in the style sheet. This file just says which set is on.",
+          "children": [
+            {
+              "title": "buildPalettePicker()",
+              "label": "22 lines",
+              "share": 0.014,
+              "summary": "Applies the saved palette and builds one swatch for each.",
+              "detail": "Each swatch wears its own palette, so no colour is written down twice."
+            }
+          ]
+        },
+        {
+          "key": "src/view/stage.ts",
+          "title": "stage.ts",
+          "label": "74 lines",
+          "share": 0.048,
+          "summary": "Puts every card in the page and moves it to its box.",
+          "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap.",
+          "links": [
+            "src/layout/detail.ts",
+            "src/layout/layout.ts",
+            "src/content/content.ts"
+          ],
+          "children": [
+            {
+              "title": "CardView",
+              "label": "7 lines",
+              "share": 0.005,
+              "summary": "A card's element and what it currently shows.",
+              "detail": "The remembered detail level is what hysteresis compares against."
+            },
+            {
+              "title": "Stage",
+              "label": "58 lines",
+              "share": 0.038,
+              "summary": "Draws one frame of cards from the boxes of the layout.",
+              "detail": "It writes a detail level or visibility only when it changes, and lets the style sheet fade text in and out."
+            }
+          ]
+        },
+        {
+          "title": "style.css",
+          "label": "242 lines",
+          "share": 0.157,
+          "summary": "The Instrument look: dark, thin lines, technical lettering.",
+          "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too."
+        },
+        {
+          "title": "trail.ts",
+          "label": "22 lines",
+          "share": 0.014,
+          "summary": "The path at the top, showing which cards you are inside.",
+          "detail": "Each card in it can be clicked, so a mouse can leave as well as enter (breadcrumb navigation).",
+          "children": [
+            {
+              "title": "Crumb",
+              "label": "4 lines",
+              "share": 0.003,
+              "summary": "One step of the path: an id and a title.",
+              "detail": "The path needs nothing more about a card."
+            },
+            {
+              "title": "buildTrail()",
+              "label": "18 lines",
+              "share": 0.012,
+              "summary": "Builds the path and returns a way to update it.",
+              "detail": "It redraws only when the path changes, so a button does not vanish under your pointer."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

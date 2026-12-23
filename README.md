@@ -16,6 +16,7 @@ npm run dev
 ```
 
 There are three topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe) and **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)). It is made for a computer, not for phones.
+There are three topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
 
 | To | Do this |
 |---|---|
@@ -96,6 +97,7 @@ The reasons behind these choices are in [docs/DECISIONS.md](docs/DECISIONS.md), 
 npm test         # unit tests
 npm run e2e      # browser tests, needs Google Chrome
 npm run check    # types and lint
+npm run code-topic   # rebuild the topic about this code (scripts/code-topic.ts)
 ```
 
 The goal was that at least 95% of frames take 20 ms or less. On the laptop it was built on, the last run before this was written gave 99.6% to 100%.

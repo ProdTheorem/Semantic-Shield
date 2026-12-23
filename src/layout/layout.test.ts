@@ -74,6 +74,12 @@ describe('detailFor', () => {
     }
   });
 
+  it('shows inner cards only when all their titles fit', () => {
+    expect(detailFor(300, 0, 3)).toBe(3);
+    expect(detailFor(300, 0, 5)).toBe(2);
+    expect(detailFor(360, 0, 5)).toBe(3);
+  });
+
   it('drops text as soon as it no longer fits', () => {
     expect(detailFor(61, 1)).toBe(0);
     expect(detailFor(135, 2)).toBe(1);

@@ -29,8 +29,15 @@ export const HEADER = 140;
 const ROW = 38;
 const GAP = 6;
 const INSET = 14;
+/** The lowest a card can be with its title still whole. */
+const TITLE_FITS = 32;
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+
+/** The height a card needs before its inner cards can show their titles. */
+export function heightForInner(count: number): number {
+  return HEADER + INSET + count * TITLE_FITS + (count - 1) * GAP;
+}
 
 /**
  * Shares a fixed height between cards. `takeover` runs from 0 (resting list) to 1 (the card in

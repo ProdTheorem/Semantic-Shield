@@ -39,7 +39,7 @@ export class Stage {
         view.shown = shown;
         dataset.shown = String(shown);
       }
-      const detail = detailFor(box.height, view.detail);
+      const detail = detailFor(box.height, view.detail, view.card.children.length);
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);

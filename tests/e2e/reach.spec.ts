@@ -17,8 +17,9 @@ const cutOff = (page: Page) =>
     cards.flatMap((card) => {
       const edge = card.getBoundingClientRect();
       if (edge.height <= 1) return [];
-      return [...card.querySelectorAll('.card-title, .card-label, .card-summary, .card-detail, .card-figure')]
+      return [...card.querySelectorAll('.card-title, .card-label, .card-summary, .card-detail, .card-figure, .card-spark, .card-links, .card-measure, .card-source')]
         .filter((text) => getComputedStyle(text).opacity === '1')
+        .filter((text) => getComputedStyle(text.closest('.card-facts') ?? text).opacity === '1')
         .filter((text) => {
           const { top, right, bottom, left } = text.getBoundingClientRect();
           return (

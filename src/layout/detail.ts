@@ -7,6 +7,8 @@ export type Detail = 0 | 1 | 2 | 3;
 const NEEDED = [0, 62, 136] as const;
 const FIGURE = 214;
 const SLACK = 10;
+/** Where the measured lines start, how high each one is, and the room the large measure needs below. */
+export const FACTS = { top: 142, row: 24, below: 108 };
 
 /** The heights where a card gains a detail and loses it again. The slack lies in between. */
 export function switchHeights(level: 1 | 2 | 3, innerCards = 0): { gains: number; loses: number } {
@@ -24,4 +26,11 @@ export function detailFor(height: number, previous: Detail, innerCards = 0): Det
     if (height >= (level > previous ? gains : loses)) return level;
   }
   return 0;
+}
+
+/** Whether measured lines fit between the text and the large measure, with the same slack. */
+export function factsFit(height: number, rows: number, shown: boolean): boolean {
+  if (rows === 0) return false;
+  const needed = FACTS.top + rows * FACTS.row + FACTS.below;
+  return height >= (shown ? needed : needed + SLACK);
 }

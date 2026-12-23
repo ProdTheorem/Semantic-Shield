@@ -6,58 +6,58 @@
   "share": 1,
   "children": [
     {
-      "title": "Ingredients", "label": "5 things",
+      "kind": "item", "title": "Ingredients", "label": "5 things",
       "summary": "Everything you need is probably at home.",
       "detail": "One decilitre (dl) is 100 millilitres. Take everything out first, so you can whisk without stopping.",
       "children": [
-        { "title": "Flour", "label": "2.5 dl", "summary": "Plain wheat flour, about 150 grams.", "detail": "It gives the pancake its structure. Too much makes it thick and dry." },
-        { "title": "Milk", "label": "6 dl", "summary": "Added in two rounds.", "detail": "The batter should be thin, close to cream. That is what makes the pancakes thin as well.", "links": ["thick-batter", "thin-batter"] },
-        { "title": "Eggs", "label": "3", "summary": "They hold everything together.", "detail": "Eggs set as they warm up, so a pancake this thin can be flipped without tearing." },
-        { "title": "Salt", "label": "0.5 tsp", "summary": "Small, but you notice when it is missing.", "detail": "Salt brings out the other flavours, even when you serve the pancakes with something sweet." },
-        { "title": "Butter", "label": "3 tbsp", "summary": "For the batter and the pan.", "detail": "Melted butter in the batter helps the pancakes let go of the pan and gives them flavour.", "links": ["eggs-and-butter", "heat-the-pan"] }
+        { "kind": "item", "title": "Flour", "label": "2.5 dl", "summary": "Plain wheat flour, about 150 grams.", "detail": "It gives the pancake its structure. Too much makes it thick and dry." },
+        { "kind": "item", "title": "Milk", "label": "6 dl", "summary": "Added in two rounds.", "detail": "The batter should be thin, close to cream. That is what makes the pancakes thin as well.", "links": ["thick-batter", "thin-batter"] },
+        { "kind": "item", "title": "Eggs", "label": "3", "summary": "They hold everything together.", "detail": "Eggs set as they warm up, so a pancake this thin can be flipped without tearing." },
+        { "kind": "item", "title": "Salt", "label": "0.5 tsp", "summary": "Small, but you notice when it is missing.", "detail": "Salt brings out the other flavours, even when you serve the pancakes with something sweet." },
+        { "kind": "item", "title": "Butter", "label": "3 tbsp", "summary": "For the batter and the pan.", "detail": "Melted butter in the batter helps the pancakes let go of the pan and gives them flavour.", "links": ["eggs-and-butter", "heat-the-pan"] }
       ]
     },
     {
-      "title": "Make the batter", "label": "5 min", "share": 0.14,
+      "kind": "step", "title": "Make the batter", "label": "5 min", "share": 0.14,
       "summary": "The order matters more than the whisking.",
       "detail": "Start thick and end thin. A thick batter is easy to whisk smooth, a thin one is not.",
       "children": [
         {
-          "key": "thick-batter", "title": "Flour, salt and half the milk", "label": "first",
+          "key": "thick-batter", "kind": "step", "title": "Flour, salt and half the milk", "label": "first",
           "summary": "Whisk until it is completely smooth.",
           "detail": "It should feel heavy now. This is the only moment when lumps are easy to get rid of.",
           "children": [
-            { "title": "Why lumps form", "label": "dry inside", "summary": "Wet flour seals in dry flour.", "detail": "The outside of a clump turns to paste and keeps the milk out. A thick batter rubs the clumps apart." },
-            { "title": "If you already have lumps", "label": "rescue", "summary": "Pour the batter through a sieve.", "detail": "Press the lumps through with a spoon, or let the batter rest and whisk it again.", "links": ["rest"] }
+            { "kind": "idea", "title": "Why lumps form", "label": "dry inside", "summary": "Wet flour seals in dry flour.", "detail": "The outside of a clump turns to paste and keeps the milk out. A thick batter rubs the clumps apart." },
+            { "kind": "idea", "title": "If you already have lumps", "label": "rescue", "summary": "Pour the batter through a sieve.", "detail": "Press the lumps through with a spoon, or let the batter rest and whisk it again.", "links": ["rest"] }
           ]
         },
-        { "key": "thin-batter", "title": "The rest of the milk", "label": "second", "summary": "Now the batter becomes thin.", "detail": "Pour slowly while you whisk, so the smooth batter loosens evenly." },
-        { "key": "eggs-and-butter", "title": "Eggs and melted butter", "label": "last", "summary": "Whisk only until they are mixed in.", "detail": "Let the butter cool a little first, so it does not start to cook the eggs." }
+        { "key": "thin-batter", "kind": "step", "title": "The rest of the milk", "label": "second", "summary": "Now the batter becomes thin.", "detail": "Pour slowly while you whisk, so the smooth batter loosens evenly." },
+        { "key": "eggs-and-butter", "kind": "step", "title": "Eggs and melted butter", "label": "last", "summary": "Whisk only until they are mixed in.", "detail": "Let the butter cool a little first, so it does not start to cook the eggs." }
       ]
     },
     {
-      "key": "rest", "title": "Let it rest", "label": "10 min", "share": 0.29,
+      "key": "rest", "kind": "step", "title": "Let it rest", "label": "10 min", "share": 0.29,
       "summary": "Optional, but the pancakes get softer.",
       "detail": "The flour soaks up the milk and swells. The batter thickens slightly and becomes easier to spread. Use the time to set the table."
     },
     {
-      "title": "Fry", "label": "20 min", "share": 0.57,
+      "kind": "step", "title": "Fry", "label": "20 min", "share": 0.57,
       "summary": "A hot pan and very little batter.",
       "detail": "The first pancake is a test. Use it to adjust the heat and the amount of batter.",
       "children": [
-        { "key": "heat-the-pan", "title": "Heat the pan", "label": "medium-high", "summary": "Wait until the butter stops foaming.", "detail": "By then its water has boiled away and the pan is hot enough. If the butter turns dark, lower the heat." },
-        { "title": "Pour and tilt", "label": "0.75 dl", "summary": "Swirl so the batter covers the pan.", "detail": "Lift the pan off the heat while you pour and turn your wrist. You have a few seconds before it sets." },
-        { "title": "Flip", "label": "1 min", "summary": "When the top no longer looks wet.", "detail": "Loosen the edge first, then slide the spatula all the way under before you turn it." },
-        { "title": "Second side", "label": "30 s", "summary": "It needs about half as long.", "detail": "This side gets spots instead of an even colour. That is how it should look." }
+        { "key": "heat-the-pan", "kind": "step", "title": "Heat the pan", "label": "medium-high", "summary": "Wait until the butter stops foaming.", "detail": "By then its water has boiled away and the pan is hot enough. If the butter turns dark, lower the heat." },
+        { "kind": "step", "title": "Pour and tilt", "label": "0.75 dl", "summary": "Swirl so the batter covers the pan.", "detail": "Lift the pan off the heat while you pour and turn your wrist. You have a few seconds before it sets." },
+        { "kind": "step", "title": "Flip", "label": "1 min", "summary": "When the top no longer looks wet.", "detail": "Loosen the edge first, then slide the spatula all the way under before you turn it." },
+        { "kind": "step", "title": "Second side", "label": "30 s", "summary": "It needs about half as long.", "detail": "This side gets spots instead of an even colour. That is how it should look." }
       ]
     },
     {
-      "title": "Serve", "label": "now",
+      "kind": "step", "title": "Serve", "label": "now",
       "summary": "Best straight from the pan.",
       "detail": "Stack them on a warm plate under a lid if you want everyone to eat together.",
       "children": [
-        { "title": "The classic", "label": "jam", "summary": "Strawberry jam and whipped cream.", "detail": "Spread the jam thinly, roll the pancake up and eat it with your hands if nobody is looking." },
-        { "title": "The Thursday way", "label": "pea soup", "summary": "Pancakes after yellow pea soup.", "detail": "In Sweden, pea soup followed by pancakes is a traditional Thursday meal." }
+        { "kind": "item", "title": "The classic", "label": "jam", "summary": "Strawberry jam and whipped cream.", "detail": "Spread the jam thinly, roll the pancake up and eat it with your hands if nobody is looking." },
+        { "kind": "item", "title": "The Thursday way", "label": "pea soup", "summary": "Pancakes after yellow pea soup.", "detail": "In Sweden, pea soup followed by pancakes is a traditional Thursday meal." }
       ]
     }
   ]

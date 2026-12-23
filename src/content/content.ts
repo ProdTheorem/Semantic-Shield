@@ -1,7 +1,8 @@
+import { readExtras, type Extras } from './extras';
 import { connect, readLinks, type Wanted } from './links';
 
 /** One card. Cards can hold more cards, to any depth. */
-export interface Card {
+export interface Card extends Extras {
   id: string;
   title: string;
   /** Short measure shown beside the title, such as "0.8 s". */
@@ -54,6 +55,7 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
     detail: text('detail'),
     ...(source.label === undefined ? {} : { label: text('label') }),
     ...(share === undefined ? {} : { share }),
+    ...readExtras(source, id),
     links: [],
     backlinks: [],
     children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted)),

@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-There are two topics: **One second** (what fits inside a second) and **Swedish pancakes** (a recipe with linked cards). It is made for a computer, not for phones.
+There are two topics, both with linked cards: **One second** (what fits inside a second) and **Swedish pancakes** (a recipe). It is made for a computer, not for phones.
 
 | To | Do this |
 |---|---|

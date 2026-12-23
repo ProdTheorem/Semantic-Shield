@@ -10,9 +10,9 @@
       "summary": "One beat takes up most of the second.",
       "detail": "At 75 beats a minute, a calm heart needs about 0.8 seconds to squeeze, let go and fill up again.",
       "children": [
-        { "title": "The valves close", "label": "lub", "summary": "The first sound of the beat.", "detail": "As the heart squeezes, the valves between its upper and lower chambers shut. That is the \"lub\" in lub-dub." },
+        { "key": "valves", "title": "The valves close", "label": "lub", "summary": "The first sound of the beat.", "detail": "As the heart squeezes, the valves between its upper and lower chambers shut. That is the \"lub\" in lub-dub." },
         { "title": "Blood is pushed out", "label": "0.3 s", "share": 0.3, "summary": "About 70 millilitres leave with each beat.", "detail": "The left side sends blood around the body. The right side sends the same amount to the lungs." },
-        { "title": "The heart refills", "label": "0.5 s", "share": 0.5, "summary": "Resting takes longer than squeezing.", "detail": "The muscle relaxes and blood flows back in. When the heart beats faster, this pause shrinks the most." }
+        { "key": "refill", "title": "The heart refills", "label": "0.5 s", "share": 0.5, "summary": "Resting takes longer than squeezing.", "detail": "The muscle relaxes and blood flows back in. When the heart beats faster, this pause shrinks the most." }
       ]
     },
     {
@@ -22,17 +22,17 @@
       "children": [
         { "title": "The lid falls", "label": "0.1 s", "share": 0.1, "summary": "Closing is the quick part.", "detail": "A ring of muscle around the eye pulls the upper lid down over it." },
         { "title": "The lid rises", "label": "0.2 s", "share": 0.2, "summary": "Opening is slower than closing.", "detail": "A different muscle lifts the lid again, spreading a fresh film of tears that leaves the eye wet and clear." },
-        { "title": "The brain hides it", "label": "unseen", "summary": "The world does not seem to go dark.", "detail": "The brain turns down its visual signals during a blink, so the gap goes by without being noticed." }
+        { "key": "brain-hides", "title": "The brain hides it", "label": "unseen", "summary": "The world does not seem to go dark.", "detail": "The brain turns down its visual signals during a blink, so the gap goes by without being noticed." }
       ]
     },
     {
-      "title": "Wingbeat", "label": "0.02 s", "share": 0.02,
+      "key": "wingbeat", "title": "Wingbeat", "label": "0.02 s", "share": 0.02,
       "summary": "A small hummingbird flaps its wings once.",
       "detail": "At around 50 beats a second, each full stroke is over in about a fiftieth of a second.",
       "children": [
         { "title": "Downstroke", "label": "66–75% lift", "summary": "The wing pushes air down.", "detail": "This half of the stroke gives about two thirds to three quarters of the lift that holds the bird in the air." },
         { "title": "Upstroke", "label": "25–35% lift", "summary": "The wing turns over and still helps.", "detail": "Flying slowly, most birds get little lift on the way up. A hovering hummingbird gets a quarter to a third there." },
-        { "title": "The hum", "label": "50 a second", "summary": "Beats this fast become a sound.", "detail": "Around 50 beats a second is quick enough to hear as a low note. That is how the bird got its name." }
+        { "title": "The hum", "label": "50 a second", "summary": "Beats this fast become a sound.", "detail": "Around 50 beats a second is quick enough to hear as a low note. That is how the bird got its name.", "links": ["valves"] }
       ]
     },
     {
@@ -40,9 +40,9 @@
       "summary": "A burst of light, over almost at once.",
       "detail": "A typical flash at full power lasts about a thousandth of a second.",
       "children": [
-        { "title": "Energy waits", "label": "stored", "summary": "A capacitor holds the charge.", "detail": "The battery fills it slowly over a few seconds, so that it can all be let go in an instant." },
+        { "title": "Energy waits", "label": "stored", "summary": "A capacitor holds the charge.", "detail": "The battery fills it slowly over a few seconds, so that it can all be let go in an instant.", "links": ["refill"] },
         { "title": "The gas lights up", "label": "xenon", "summary": "Electricity rushes through a small tube.", "detail": "The tube is filled with xenon gas, which glows bright white when the current passes through it." },
-        { "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "detail": "Turned down low, a flash is shorter still. In a dark room the camera only sees what it lights, so a falling drop looks still." }
+        { "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "detail": "Turned down low, a flash is shorter still. In a dark room the camera only sees what it lights, so a falling drop looks still.", "links": ["wingbeat"] }
       ]
     },
     {
@@ -51,7 +51,7 @@
       "detail": "Nothing travels faster. The bar for this one is drawn to scale, which is why you cannot see it.",
       "children": [
         { "title": "Leaving the lamp", "label": "30 cm", "summary": "The distance light covers in a nanosecond.", "detail": "A nanosecond is a billionth of a second. In that time light moves about the length of a ruler." },
-        { "title": "Reaching the wall", "label": "17 ns", "summary": "You always see the past.", "detail": "The wall you are looking at is the wall as it was a few billionths of a second ago." },
+        { "title": "Reaching the wall", "label": "17 ns", "summary": "You always see the past.", "detail": "The wall you are looking at is the wall as it was a few billionths of a second ago.", "links": ["brain-hides"] },
         { "title": "The full second", "label": "299,792 km", "summary": "Seven and a half times around the Earth.", "detail": "Give light the whole second and it gets over three quarters of the way to the Moon, which is about 1.3 seconds away." }
       ]
     }

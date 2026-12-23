@@ -9,6 +9,13 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - **"Share" is a card's part of the height it divides with the cards beside it**, so those always add up to 100%. It is not the share in the content file.
 - **The rulers lie over the right side of the cards** (ProdTheorem), dimmed underneath. The names of linked cards use the space beside the cards, and must stay readable and clickable. The alternative was the left margin, with the graphs and no legend along the bottom.
 
+## 2026-12-23 · Four links in One second (ProdTheorem)
+Chosen from previews on the storyboard. The first topic people see had no links, and now each of the five moments is connected to another. The links rest on facts already in `docs/SOURCES.md`.
+- **Energy waits → The heart refills:** both fill up slowly and let go faster.
+- **The hum → The valves close:** both are sounds made by something moving.
+- **Motion freezes → Wingbeat:** a full-power flash (0.001 s) lasts about a twentieth of one wingbeat (0.02 s).
+- **Reaching the wall → The brain hides it:** what you see is not quite what is there. The loosest of the four.
+
 ## 2026-12-23 · Review step, licence and release (ProdTheorem)
 - **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before ProdTheorem sees it, because reviewers can be wrong.
 - **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.

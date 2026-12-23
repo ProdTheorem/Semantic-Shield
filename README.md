@@ -4,6 +4,8 @@ A zoomable interface where you glide from a whole topic down to its details in o
 
 ![Zooming from "One second" into a heartbeat, on to its first sound, and back out](docs/images/zoom.gif)
 
+It suits anything where people need the overview and the details in one place, such as a codebase, a recipe or a film.
+
 This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
 
 ## Try it
@@ -69,8 +71,8 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `key` | optional | A name other cards can link to, unique in the file |
 | `links` | optional | Up to three keys of related cards. The way back is added for you |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
-| `measures` | optional | Two to five measured lines, each with a `name`, a `value` from 0 to 1 and a `label`. Shown in cards without inner cards |
-| `source` | optional | Where the facts come from, up to 60 characters. Shown in cards without inner cards |
+| `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
+| `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
 
 A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 
@@ -84,6 +86,8 @@ A file with a mistake, such as a misspelled field, a link to a card that does no
 | `src/navigation/` | Knows where you are heading |
 | `src/input/` | Makes pinches from different browsers look the same |
 | `src/view/` | Draws the page |
+| `src/main.ts` | Connects the parts and runs every frame. Start reading here |
+| `scripts/` | Builds the topic about this code |
 
 Three ideas do most of the work:
 

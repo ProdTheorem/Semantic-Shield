@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "1856 lines",
+  "label": "1861 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -23,7 +23,7 @@
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "1856 lines"
+          "label": "1861 lines"
         }
       ],
       "links": [
@@ -34,17 +34,17 @@
     },
     {
       "title": "content",
-      "label": "235 lines",
-      "share": 0.127,
+      "label": "240 lines",
+      "share": 0.129,
       "summary": "Loads a topic file and checks it before anything is drawn.",
-      "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view.",
+      "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work.",
       "kind": "folder",
       "children": [
         {
           "key": "src/content/content.ts",
           "title": "content.ts",
-          "label": "60 lines",
-          "share": 0.032,
+          "label": "65 lines",
+          "share": 0.035,
           "summary": "Turns raw JSON into cards, or says what is wrong with it.",
           "detail": "Every text has a length limit, because the layout reserves space without reading it. Ids come from a card's position, so authors need not invent them.",
           "kind": "file",
@@ -65,13 +65,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.183,
+                  "value": 0.169,
                   "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "60 lines"
+                  "label": "65 lines"
                 }
               ]
             },
@@ -86,13 +86,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.1,
+                  "value": 0.092,
                   "label": "6 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "60 lines"
+                  "label": "65 lines"
                 }
               ]
             }
@@ -528,7 +528,7 @@
     {
       "title": "layout",
       "label": "92 lines",
-      "share": 0.05,
+      "share": 0.049,
       "summary": "Shares the space between cards, without reading their text.",
       "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show.",
       "kind": "folder",
@@ -857,7 +857,7 @@
     {
       "title": "navigation",
       "label": "168 lines",
-      "share": 0.091,
+      "share": 0.09,
       "summary": "Knows where you are heading: how deep, and into which card.",
       "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test.",
       "kind": "folder",
@@ -957,7 +957,7 @@
     {
       "title": "view",
       "label": "1031 lines",
-      "share": 0.555,
+      "share": 0.554,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 2 smaller ones are not shown.",
       "kind": "folder",
@@ -1340,7 +1340,7 @@
         {
           "title": "style.css",
           "label": "300 lines",
-          "share": 0.162,
+          "share": 0.161,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
           "kind": "file",

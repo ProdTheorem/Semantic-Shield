@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const card = (page: Page, id: string) => page.locator(`[data-id="${id}"]`);
-const part = (page: Page, id: string, name: string) => card(page, id).locator(`:scope > .card-head > ${name}, :scope > ${name}`);
+const part = (page: Page, id: string, name: string) => card(page, id).locator(`:scope > :is(.card-head, .card-body) > ${name}`);
 
 test('a closed card shows its kind, a tiny chart and its links', async ({ page }) => {
   await page.goto('/');

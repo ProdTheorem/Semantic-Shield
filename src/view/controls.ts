@@ -9,7 +9,7 @@ export interface Feel {
   pinch: number;
 }
 
-export const DEFAULT_FEEL: Feel = { speed: 22, pull: 0.7, openness: 0.75, pinch: 1.4 };
+export const DEFAULT_FEEL: Feel = { speed: 18, pull: 0.7, openness: 0.75, pinch: 1.2 };
 
 const SLIDERS: { key: keyof Feel; name: string; min: number; max: number; ends: [string, string] }[] = [
   { key: 'speed', name: 'Speed', min: 6, max: 44, ends: ['soft', 'quick'] },
@@ -19,7 +19,7 @@ const SLIDERS: { key: keyof Feel; name: string; min: number; max: number; ends: 
 ];
 
 // Raise the number when the defaults change, so older saved settings do not hide them.
-const STORAGE_KEY = 'semantic-shield.feel.2';
+const STORAGE_KEY = 'semantic-shield.feel.3';
 
 export function loadFeel(): Feel {
   const feel = { ...DEFAULT_FEEL };

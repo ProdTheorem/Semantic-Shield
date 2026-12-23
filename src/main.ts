@@ -9,7 +9,7 @@ import './view/style.css';
 
 const PINCH_PER_LEVEL = 110;
 const LARGEST_STEP = 0.25;
-const RELEASE_MS = 90;
+const RELEASE_MS = 115;
 const REDUCED_MOTION_SPEED = 200;
 
 const byId = (id: string): HTMLElement => {

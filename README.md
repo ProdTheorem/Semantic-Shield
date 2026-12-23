@@ -104,7 +104,7 @@ Not tried by hand yet: pinching in real Safari, a real mouse wheel with Ctrl, an
 
 ## Who did what
 
-A person decided what to build and what counts as done, chose the look, the speed and how links behave, and tried it by hand. Claude, an AI by Anthropic, wrote the code, the tests and most of the text, and suggested many of the solutions. The choices and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md).
+ProdTheorem decided what to build and what counts as done, chose the look, the speed and how links behave, and tried it by hand. Claude, an AI by Anthropic, wrote the code, the tests and most of the text, and suggested many of the solutions. The choices and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Credit
 

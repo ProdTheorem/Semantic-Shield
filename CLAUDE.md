@@ -20,8 +20,8 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 - Ask before spending money, deploying, deleting data, or touching secrets or visibility.
 - Do not copy code from the reference demo. If we ever must, keep its MIT notice and record it.
 
-## Working with Oscar
-- Oscar makes the key design decisions: ask with clickable options and a recommendation, never a numbered list in chat.
+## Working with ProdTheorem
+- ProdTheorem makes the key design decisions: ask with clickable options and a recommendation, never a numbered list in chat.
 - Keep replies short, say when you disagree, and ask when something is unclear.
 - Explain the concept behind each big decision and introduce the proper term for it.
 - Use subagents only for independent work such as research or review, on the cheapest model that can do it.
@@ -29,4 +29,4 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 ## Learning from mistakes
 - Log a first mistake in docs/MISTAKES.md. If it happens twice, propose a rule plus a check that prevents it.
 - At the end of each phase, review these rules and suggest which to delete.
-- At the end of each phase, have reviewers from different fields look at the project. Check every claim before showing it to Oscar.
+- At the end of each phase, have reviewers from different fields look at the project. Check every claim before showing it to ProdTheorem.

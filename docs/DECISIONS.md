@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · The code becomes a topic by script (Claude, for ProdTheorem to check)
+`npm run code-topic` writes `content/this-engine.json` from `src/`. The exact rules are at the top of `scripts/code-topic-rules.ts`.
+- **A list holds at most 7 cards:** the longest ones, and the card around them says how many are not shown. A "more" card was the alternative, but it would be a card that is not in the code.
+- **A file with more than 3 imports** links to those it takes the most names from, then the longest.
+- **Text is kept beside the script** and wins over doc comments. The script fails on a missing, stale or too long one, so text and code cannot drift apart unnoticed.
+- **No test compares the file with the code,** while several people change `src/`. `npm run code-topic -- --check` does it on demand.
+
 ## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
 From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.
 - **During a journey a pinch adds to what is on screen,** not to where the journey was heading. A small pinch just after leaving keeps you at the card you came from. The test "pinching during a journey takes over" expected the whole topic; ProdTheorem chose the new outcome after seeing both.

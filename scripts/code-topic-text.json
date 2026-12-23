@@ -1,0 +1,237 @@
+{
+  "src/": {
+    "title": "Semantic-Shield",
+    "summary": "A zoom that says more the closer you get, shown with its own code.",
+    "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests."
+  },
+  "src/main.ts": {
+    "summary": "Connects the parts, turns input into intentions and runs the frames.",
+    "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves."
+  },
+
+  "src/content/": {
+    "summary": "Loads a topic file and checks it before anything is drawn.",
+    "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view."
+  },
+  "src/content/content.ts": {
+    "summary": "Turns raw JSON into cards, or says what is wrong with it.",
+    "detail": "Every text has a length limit, because the layout reserves space without reading it. Ids come from a card's position, so authors need not invent them."
+  },
+  "src/content/content.ts#Card": {
+    "summary": "One card: its texts, its links and the cards inside it.",
+    "detail": "Everything the app knows about a topic is a tree of these. Cards can hold more cards, to any depth."
+  },
+  "src/content/content.ts#loadContent": {
+    "summary": "Checks a whole topic and connects its linked cards.",
+    "detail": "Links are connected last, once every card has been read, because a card may point to one further down the file."
+  },
+  "src/content/links.ts": {
+    "summary": "Reads links between cards and works out the way back.",
+    "detail": "Cards form a tree for layout and a graph for travel. An author writes a link once, and the target learns who points to it."
+  },
+  "src/content/links.ts#Wanted": {
+    "summary": "What an author wrote about links, before the names are looked up.",
+    "detail": "Names can only be turned into cards when all cards exist, so they wait here until the whole file is read."
+  },
+  "src/content/links.ts#readLinks": {
+    "summary": "Reads and checks the key and links of one card.",
+    "detail": "A card may have three links at most, so the names beside the cards stay readable."
+  },
+  "src/content/links.ts#connect": {
+    "summary": "Turns keys into card ids and adds the backlinks.",
+    "detail": "A link to a card that does not exist stops loading. Two cards that point at each other get one connection, not two."
+  },
+
+  "src/input/": {
+    "summary": "Makes pinches from different browsers look the same.",
+    "detail": "Browsers disagree about what a pinch is. Sorting that out here means the rest of the app has one code path and one feel."
+  },
+  "src/input/ctrl-key.ts": {
+    "summary": "Tells real Ctrl + scroll apart from a trackpad pinch.",
+    "detail": "Browsers report both the same way, yet they should behave differently: a step of real scrolling is always meant, a tiny pinch may be a slip."
+  },
+  "src/input/ctrl-key.ts#watchCtrlKey": {
+    "summary": "Tells whether the Ctrl key is really held down.",
+    "detail": "Browsers also set ctrlKey on the wheel events they make up for a pinch, so the event alone cannot tell the two apart."
+  },
+  "src/input/safari-pinch.ts": {
+    "summary": "Translates Safari's own pinch events into the ones others send.",
+    "detail": "Only Safari has gesture events. Turning them into Ctrl + wheel events avoids a second way of zooming that would feel different."
+  },
+  "src/input/safari-pinch.ts#wheelDelta": {
+    "summary": "The scroll amount Chrome would report for the same pinch.",
+    "detail": "Safari gives a scale and Chrome a scroll distance. A logarithm turns one into the other, so a pinch travels equally far in both."
+  },
+  "src/input/safari-pinch.ts#translateSafariPinch": {
+    "summary": "Sends a wheel event for every Safari pinch on the cards.",
+    "detail": "Cancelling the gesture stops the page from zooming too. A pinch elsewhere is left alone, so people can still magnify the page."
+  },
+
+  "src/layout/": {
+    "summary": "Shares the space between cards, without reading their text.",
+    "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show."
+  },
+  "src/layout/detail.ts": {
+    "summary": "Decides how much a card shows at a given height.",
+    "detail": "Gaining a detail takes a little more height than keeping it (hysteresis), so nothing flickers when a card rests on the edge."
+  },
+  "src/layout/detail.ts#Detail": {
+    "summary": "Four levels: title, summary, detail, then inner cards.",
+    "detail": "A number, so levels can be compared. A card without inner cards shows its measure large at the last level."
+  },
+  "src/layout/detail.ts#switchHeights": {
+    "summary": "The heights where a card gains a detail and loses it again.",
+    "detail": "Kept apart so the debug overlay draws the very numbers the cards use."
+  },
+  "src/layout/detail.ts#detailFor": {
+    "summary": "Picks the detail that fits a height, given what is shown now.",
+    "detail": "It remembers the previous level, so a card resting right on a threshold cannot flicker between two."
+  },
+  "src/layout/layout.ts": {
+    "summary": "Works out a box for every card from the zoom and the focus.",
+    "detail": "It is a pure calculation on the shape of the tree, so it can be run for where the cards are and for where they are heading."
+  },
+  "src/layout/layout.ts#Shape": {
+    "summary": "An id and children: all the layout knows about a card.",
+    "detail": "With no text to read, the engine cannot depend on what a topic is about."
+  },
+  "src/layout/layout.ts#Box": {
+    "summary": "Where a card lies on the stage, and how deep it sits.",
+    "detail": "The one result of the layout. Cards, link lines and the debug overlay are all drawn from it."
+  },
+  "src/layout/layout.ts#LayoutInput": {
+    "summary": "What the layout depends on: size, zoom, focus and openness.",
+    "detail": "Nothing else goes in, so the same input always gives the same picture."
+  },
+  "src/layout/layout.ts#heightForInner": {
+    "summary": "The height a card needs to show its inner cards' titles.",
+    "detail": "Inner cards only appear once their titles fit. Short windows scroll rather than cut titles off."
+  },
+  "src/layout/layout.ts#shareHeight": {
+    "summary": "Divides a fixed height between cards by their attention.",
+    "detail": "The result always adds up to the total: space is moved, never created. That is what makes a growing card push its neighbours."
+  },
+  "src/layout/layout.ts#computeLayout": {
+    "summary": "Places the whole tree, from the topic down to the last card.",
+    "detail": "As the zoom passes a level, the focused card takes over its parent's space, header and margins included."
+  },
+
+  "src/motion/": {
+    "summary": "Smooths every movement, without knowing what a card is.",
+    "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it."
+  },
+  "src/motion/spring.ts": {
+    "summary": "A critically damped spring that can be interrupted.",
+    "detail": "Unlike a timed animation it has no start and end, only a value, a speed and a target that may change at any moment."
+  },
+  "src/motion/spring.ts#Spring": {
+    "summary": "A value that glides towards a target and keeps its speed.",
+    "detail": "Keeping the speed is what lets you turn around halfway without a jolt."
+  },
+  "src/motion/spring.ts#spring": {
+    "summary": "Makes a spring at rest on a value.",
+    "detail": "One spring holds the zoom, and one more each inner card's share of attention."
+  },
+  "src/motion/spring.ts#step": {
+    "summary": "Moves a spring forward in time and says if it still moves.",
+    "detail": "It uses the exact solution, so the path is the same at 60 and 120 frames per second."
+  },
+
+  "src/navigation/": {
+    "summary": "Knows where you are heading: how deep, and into which card.",
+    "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test."
+  },
+  "src/navigation/journey.ts": {
+    "summary": "Travels along a link and remembers the way back.",
+    "detail": "A jump would lose your place, so it goes out until both ends share a view, across, and in again."
+  },
+  "src/navigation/journey.ts#Journey": {
+    "summary": "A trip in stages that can be turned around at any moment.",
+    "detail": "Each stage begins before the last one has quite ended, so it never halts. Zooming by hand takes over completely."
+  },
+  "src/navigation/navigator.ts": {
+    "summary": "Holds the zoom level and which card has the focus at each.",
+    "detail": "Pinching, the keys, clicking and journeys all change this one state, so they cannot disagree about where you are."
+  },
+  "src/navigation/navigator.ts#Place": {
+    "summary": "A spot to be in: a card in focus and a depth.",
+    "detail": "Small enough to remember, which is how Escape can return you to the exact view you left."
+  },
+  "src/navigation/navigator.ts#Navigator": {
+    "summary": "Turns pinches and keys into a zoom to glide to.",
+    "detail": "Levels pull gently: movement slows near a clear level and is quicker in between, so a card seems to draw you in."
+  },
+
+  "src/view/": {
+    "summary": "Draws the page: cards, links, path and controls.",
+    "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go."
+  },
+  "src/view/controls.ts": {
+    "summary": "The Feel sliders, and remembering their settings.",
+    "detail": "The right speed and softness cannot be worked out, only felt, so they can be tuned while the app runs."
+  },
+  "src/view/controls.ts#Feel": {
+    "summary": "Speed, pull, openness and pinch strength.",
+    "detail": "The four numbers that decide how the movement feels."
+  },
+  "src/view/controls.ts#loadFeel": {
+    "summary": "Returns the saved settings, or the defaults.",
+    "detail": "A saved value outside its slider's range is ignored, so old or damaged settings cannot break the zoom."
+  },
+  "src/view/controls.ts#buildControls": {
+    "summary": "Builds the sliders and a reset button.",
+    "detail": "A slider changes the settings directly, so you feel the difference at once."
+  },
+  "src/view/debug.ts": {
+    "summary": "An overlay that shows the engine at work, on the D key.",
+    "detail": "Smoothness is a pass or fail goal, so frame times, the spring and the switching heights can be watched live."
+  },
+  "src/view/debug.ts#DebugOverlay": {
+    "summary": "Draws graphs and rulers on a canvas over the cards.",
+    "detail": "It only reads state. While it is off there is no canvas and no history, and a frame costs one check."
+  },
+  "src/view/links.ts": {
+    "summary": "Draws the links of the card in focus, with names to follow.",
+    "detail": "Only one card's links show at a time. All links at once would bury the cards."
+  },
+  "src/view/links.ts#LinkLayer": {
+    "summary": "Lines along the right side, and a button for each link.",
+    "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard."
+  },
+  "src/view/palette.ts": {
+    "summary": "Switches between the colour palettes and remembers yours.",
+    "detail": "The colours live only in the style sheet. This file just says which set is on."
+  },
+  "src/view/palette.ts#buildPalettePicker": {
+    "summary": "Applies the saved palette and builds one swatch for each.",
+    "detail": "Each swatch wears its own palette, so no colour is written down twice."
+  },
+  "src/view/stage.ts": {
+    "summary": "Puts every card in the page and moves it to its box.",
+    "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap."
+  },
+  "src/view/stage.ts#CardView": {
+    "summary": "A card's element and what it currently shows.",
+    "detail": "The remembered detail level is what hysteresis compares against."
+  },
+  "src/view/stage.ts#Stage": {
+    "summary": "Draws one frame of cards from the boxes of the layout.",
+    "detail": "It writes a detail level or visibility only when it changes, and lets the style sheet fade text in and out."
+  },
+  "src/view/style.css": {
+    "summary": "The Instrument look: dark, thin lines, technical lettering.",
+    "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too."
+  },
+  "src/view/trail.ts": {
+    "summary": "The path at the top, showing which cards you are inside.",
+    "detail": "Each card in it can be clicked, so a mouse can leave as well as enter (breadcrumb navigation)."
+  },
+  "src/view/trail.ts#Crumb": {
+    "summary": "One step of the path: an id and a title.",
+    "detail": "The path needs nothing more about a card."
+  },
+  "src/view/trail.ts#buildTrail": {
+    "summary": "Builds the path and returns a way to update it.",
+    "detail": "It redraws only when the path changes, so a button does not vanish under your pointer."
+  }
+}

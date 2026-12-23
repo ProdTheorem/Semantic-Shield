@@ -41,7 +41,23 @@ header, footer {
   color: var(--text-dim);
 }
 
-#trail { color: var(--accent); white-space: pre; }
+#trail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+  color: var(--accent);
+  white-space: pre;
+}
+
+#topic {
+  font: inherit;
+  padding: 6px 8px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
 
 #stage {
   position: relative;

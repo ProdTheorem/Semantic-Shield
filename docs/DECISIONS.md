@@ -7,27 +7,27 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - **The engine calls it after drawing the cards**, so it never runs a frame behind them. It only reads state.
 - **The switching heights come from `detail.ts`**, the same place the engine gets them, so the overlay cannot show something else than what happens.
 - **"Share" is a card's part of the height it divides with the cards beside it**, so those always add up to 100%. It is not the share in the content file.
-- **The rulers lie over the right side of the cards** (Oscar), dimmed underneath. The names of linked cards use the space beside the cards, and must stay readable and clickable. The alternative was the left margin, with the graphs and no legend along the bottom.
+- **The rulers lie over the right side of the cards** (ProdTheorem), dimmed underneath. The names of linked cards use the space beside the cards, and must stay readable and clickable. The alternative was the left margin, with the graphs and no legend along the bottom.
 
-## 2026-12-23 · Review step, licence and release (Oscar)
-- **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before Oscar sees it, because reviewers can be wrong.
+## 2026-12-23 · Review step, licence and release (ProdTheorem)
+- **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before ProdTheorem sees it, because reviewers can be wrong.
 - **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.
 - **The repository stays private for now.** The README and the links in One second come first; going public and a live demo are decided after that.
 
-## 2026-12-23 · A pinch belongs to the cards only where the cards are (Oscar)
+## 2026-12-23 · A pinch belongs to the cards only where the cards are (ProdTheorem)
 Pinching worked anywhere on the page, which also blocked trackpad magnification, something people with low vision may rely on. Now a pinch or Ctrl+scroll controls the cards only on the cards, the link names and the space beside them, up to where the names end. Everywhere else, such as the header, the footer and the left margin, it belongs to the browser. The area is the same whether or not names are showing, so it never changes under the pointer.
 Replaces "Pinching works anywhere on the page" under linked cards.
 
 ## 2026-12-23 · Four navigation fixes from the expert review
-Five reviewers, each from one field, looked at the project after the linked cards phase (Oscar's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
+Five reviewers, each from one field, looked at the project after the linked cards phase (ProdTheorem's idea, tried once). Four of the bugs they reported were confirmed in the browser and fixed.
 - **Ctrl+scroll always moves on.** A small pinch still falls back to the nearest level, but a step of real scrolling now settles on the next level in its direction. Browsers report both the same way, so `src/input/ctrl-key.ts` watches whether the Ctrl key is really held.
 - **The trail is a way out.** Each card in it can be clicked, so a mouse can leave as well as enter (breadcrumb navigation).
 - **Short windows scroll.** The cards never get lower than what a topic's inner cards need to show their titles.
 - **An arrow key during a journey** stops it in the overview and keeps the way back. Pinching still takes over completely.
 
-## 2026-12-23 · Linked cards: from a tree to a graph (Oscar)
+## 2026-12-23 · Linked cards: from a tree to a graph (ProdTheorem)
 A card can point to any other card in the same topic. The cards still sit inside each other as a **tree**, which decides the layout; links add a **graph** on top, which only decides where you can travel.
-Decided by Oscar:
+Decided by ProdTheorem:
 - **Lines** are drawn only for the card in focus, along the right side. If the target is inside a closed card, the line ends at the closest visible card around it. If it is out of view, its name is shown so it can still be followed.
 - **Escape** returns to the card you came from. After that it goes up one level as before.
 
@@ -36,7 +36,7 @@ How it is built:
 - **The journey** is a list of stages (out, across, in) that only set targets; the existing springs do the moving. The next stage starts just before the last one ends, so it never halts, and turning back skips the stages that are already done, so it answers at once.
 - **Going deeper after a link:** Escape first comes back up to where you arrived, then returns. Zooming out past that point forgets the way back. The left arrow always goes up one level.
 
-Suggested while building and kept by Oscar:
+Suggested while building and kept by ProdTheorem:
 - **Backlinks:** a card also shows which cards point to it, dashed and worked out automatically.
 - **At most three outgoing links** per card, so the lines stay readable.
 - **Names always show**, also when the target is in view, so every link can be clicked and reached with Tab. They sit beside the card in focus, so the pointer does not cross other cards on the way.
@@ -44,15 +44,15 @@ Suggested while building and kept by Oscar:
 - **In windows narrower than 1232 px** the cards move left to leave room for the names. Below about 1000 px the names cover the right edge of the cards.
 - **One extra link** in the recipe, from "If you already have lumps" to "Let it rest".
 
-Changed while building, not discussed with Oscar yet:
+Changed while building, not discussed with ProdTheorem yet:
 - **Pinching works anywhere on the page,** not only over the cards. Clicking a name leaves the pointer beside the cards, where a pinch used to zoom the whole page.
 
 ## 2026-12-23 · Safari's pinch is translated, not handled separately
 Safari reports a pinch with its own gesture events. `src/input/safari-pinch.ts` converts them to the Ctrl+wheel events Chrome sends, using Chrome's formula (`deltaY = -100 × ln(scale)`), so there is one code path and one feel to tune. This is the adapter pattern.
 WebKit's own test shows that Safari also sends a Ctrl+wheel copy when a gesture event is not cancelled. We cancel it, and drop any copy that still arrives, so a pinch never counts twice.
 
-## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
-Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
+## 2026-12-23 · Brackets, with Amber, Infrared and Bone (ProdTheorem)
+ProdTheorem's words: "bracket, and amber, infrared, and bone, keep amber as the main". ProdTheorem chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
 Brackets has no boxes, only corner marks that open up on the focused card. The palette is switched next to the topic picker, and the choice is remembered in the browser.
 The engine nests deeper than the preview, so some things were adapted:
 - **Inner cards** share the focused card's fill and get small corner marks. This follows the focus instead of a fixed depth, so every level looks the same.
@@ -61,41 +61,41 @@ The engine nests deeper than the preview, so some things were adapted:
 
 ## 2026-12-23 · The engine is reusable (criterion 4)
 The recipe loaded as one content file, and every card could be reached without engine changes. It exposed one general bug, squashed inner cards, which also affected One second in small windows and was fixed separately.
-Oscar was told about this and was happy for it to simply be fixed.
+ProdTheorem was told about this and was happy for it to simply be fixed.
 
-## 2026-12-23 · Cut-off text gets a test, not a rule (Oscar)
+## 2026-12-23 · Cut-off text gets a test, not a rule (ProdTheorem)
 It happened twice, so a rule was proposed. The automatic test in `reach.spec.ts` is enough, and `CLAUDE.md` stays short.
 
-## 2026-12-23 · Faster feel (Oscar)
-After trying it on a real trackpad, Oscar asked for more speed. 22 was a bit too fast, so speed went from 14 to 18, pinch from 1 to 1.2, and settling starts after 115 ms instead of 140 ms.
+## 2026-12-23 · Faster feel (ProdTheorem)
+After trying it on a real trackpad, ProdTheorem asked for more speed. 22 was a bit too fast, so speed went from 14 to 18, pinch from 1 to 1.2, and settling starts after 115 ms instead of 140 ms.
 
 ## 2026-12-23 · How the first zoom works
 - **Motion:** a critically damped spring instead of plain exponential smoothing. It also remembers its speed, so reversing a zoom bends the movement instead of breaking it.
 - **Detail:** chosen in code instead of with CSS container queries, because container queries cannot do hysteresis (the slack that prevents flicker).
 - **Navigation:** a fifth part that knows where you are heading, separate from how you get there.
 
-## 2026-12-23 · Look, input, name and repository (Oscar)
+## 2026-12-23 · Look, input, name and repository (ProdTheorem)
 - Look: Instrument, with several colour palettes to choose from in the app.
 - Input: pinch, with a gentle pull towards the nearest card and a settle on release.
 - Name: Semantic-Shield. Repository: private now, public later.
 
-## 2026-12-23 · Stack and structure (approved by Oscar)
+## 2026-12-23 · Stack and structure (approved by ProdTheorem)
 - **Stack:** TypeScript, Vite and plain HTML/CSS, tested with Vitest and Playwright. The browser already handles text and container queries, and no UI framework sits between us and the motion.
 - **Four parts:** content, layout, motion, view. Each can change without breaking the others.
 - **First layout:** a list where the focused card grows. It is the simplest layout that shows the feel.
 
-## 2026-12-23 · Smooth feel is the main goal (Oscar)
+## 2026-12-23 · Smooth feel is the main goal (ProdTheorem)
 Beating a collapsible outline is no longer a requirement. The project is judged on how the zoom feels.
 
-## 2026-12-23 · Build an engine, not one topic (Oscar)
+## 2026-12-23 · Build an engine, not one topic (ProdTheorem)
 Content is loaded from a file, so a heartbeat, a recipe or a game can use the same zoom.
 Limit: two small examples first, and no feature without an example that needs it.
 Replaces two earlier ideas: reading an AI answer as it streams, and watching an AI agent work.
 
-## 2026-12-23 · No constant AI generation (Oscar raised it)
+## 2026-12-23 · No constant AI generation (ProdTheorem raised it)
 Generating while someone zooms is slow, costly and open to abuse. Content is prepared in advance. AI may write content files later.
 
-## 2026-12-23 · Mistakes become rules after the second time (Oscar)
+## 2026-12-23 · Mistakes become rules after the second time (ProdTheorem)
 Too many rules cost tokens and may be followed less well. Rules are reviewed at the end of each phase.
 
 ## Credit and earlier work

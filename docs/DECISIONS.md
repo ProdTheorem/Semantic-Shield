@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
+Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
+Brackets has no boxes, only corner marks that open up on the focused card. The palette is switched next to the topic picker, and the choice is remembered in the browser.
+The engine nests deeper than the preview, so some things were adapted:
+- **Inner cards** share the focused card's fill and get small corner marks. This follows the focus instead of a fixed depth, so every level looks the same.
+- **Titles** are uppercase at every level, because an inner card grows into a focused one and its lettering should not change on the way.
+- **The share bar** runs along the top edge, between the corner marks. The topic card has none, because it is always 100%.
+
 ## 2026-12-23 · The engine is reusable (criterion 4)
 The recipe loaded as one content file, and every card could be reached without engine changes. It exposed one general bug, squashed inner cards, which also affected One second in small windows and was fixed separately.
 Oscar was told about this and was happy for it to simply be fixed.

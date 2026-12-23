@@ -11,15 +11,20 @@ const nextFrames = (page: Page) =>
     for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
   });
 
-/** Visible text that is cut off by its own card, titles included. */
+/** Visible text that is cut off by its own card on any side, titles and numbers included. */
 const cutOff = (page: Page) =>
   page.$$eval('.card[data-shown="true"]', (cards) =>
     cards.flatMap((card) => {
-      const bottom = card.getBoundingClientRect().bottom;
-      if (card.getBoundingClientRect().height <= 1) return [];
-      return [...card.querySelectorAll('.card-title, .card-summary, .card-detail')]
+      const edge = card.getBoundingClientRect();
+      if (edge.height <= 1) return [];
+      return [...card.querySelectorAll('.card-title, .card-label, .card-summary, .card-detail, .card-figure')]
         .filter((text) => getComputedStyle(text).opacity === '1')
-        .filter((text) => text.getBoundingClientRect().bottom > bottom + 0.5)
+        .filter((text) => {
+          const { top, right, bottom, left } = text.getBoundingClientRect();
+          return (
+            bottom > edge.bottom + 0.5 || top < edge.top - 0.5 || right > edge.right + 0.5 || left < edge.left - 0.5
+          );
+        })
         .map((text) => text.textContent);
     }),
   );
@@ -37,6 +42,8 @@ for (const topic of topics) {
         await page.keyboard.press(key);
         await nextFrames(page);
         for (const text of await cutOff(page)) problems.push(`${place}: ${text}`);
+        const width = await page.evaluate(() => document.getElementById('app')?.scrollWidth ?? Infinity);
+        if (width > 800) problems.push(`${place}: the page is stretched to ${width} px`);
       };
       const visit = async (id: string): Promise<void> => {
         for (const child of ids.filter((other) => other.replace(/\.\d+$/, '') === id && other !== id)) {

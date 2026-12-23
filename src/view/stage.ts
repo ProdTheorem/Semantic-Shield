@@ -45,6 +45,8 @@ export class Stage {
         dataset.detail = String(detail);
       }
       dataset.focus = String(view.card.id === focusId);
+      dataset.inner = String(view.parent?.card.id === focusId);
+      dataset.outer = String(view.card.children.some((child) => child.id === focusId));
       style.transform = `translate(${box.x}px, ${box.y}px)`;
       style.width = `${box.width}px`;
       style.height = `${box.height}px`;
@@ -62,7 +64,8 @@ export class Stage {
     head.append(make('card-title', card.title), make('card-label', card.label));
     element.append(head, make('card-summary', card.summary), make('card-detail', card.detail));
     if (card.children.length === 0) element.append(make('card-figure', card.label));
-    if (card.share !== undefined) {
+    // The topic itself is always the whole, so its bar would say nothing.
+    if (parent && card.share !== undefined) {
       const bar = make('card-bar');
       bar.style.setProperty('--share', String(card.share));
       element.append(bar);

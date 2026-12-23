@@ -53,6 +53,7 @@ export class LinkLayer {
   private readonly around = new Map<string, string[]>();
   private readonly drawing = svg('svg', { 'aria-hidden': 'true' });
   private lane = LANE;
+  private nameWidth = NAME_WIDTH.max;
   private size = { width: 0, height: 0 };
 
   constructor(
@@ -92,6 +93,12 @@ export class LinkLayer {
     const links = count === 0 ? '' : `. ${count} linked ${count === 1 ? 'card' : 'cards'}, press Tab`;
     const back = returnsTo === undefined ? '' : `. Escape returns to ${this.cards.get(returnsTo)?.title}`;
     return links + back;
+  }
+
+  /** Whether a point in the window is on the cards, the names, or the space between and around the names. */
+  covers(x: number, y: number): boolean {
+    const { left, right, top, bottom } = this.stage.getBoundingClientRect();
+    return x >= left && x <= Math.max(right, left + this.nameX() + this.nameWidth) && y >= top && y <= bottom;
   }
 
   /** Shows the links of `focusId`, or during a journey only the link being travelled. */
@@ -155,9 +162,10 @@ export class LinkLayer {
     this.size = { width, height };
     const room = window.innerWidth - (left + width) - MARGIN;
     this.lane = Math.min(LANE, room - NAME_WIDTH.min);
+    this.nameWidth = Math.min(NAME_WIDTH.max, room - this.lane);
     Object.assign(this.host.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     for (const group of this.groups.values()) {
-      group.tags.style.width = `${Math.min(NAME_WIDTH.max, room - this.lane)}px`;
+      group.tags.style.width = `${this.nameWidth}px`;
       group.height = group.tags.offsetHeight;
       for (const line of group.lines) line.middle = line.name.offsetTop + line.name.offsetHeight / 2;
     }

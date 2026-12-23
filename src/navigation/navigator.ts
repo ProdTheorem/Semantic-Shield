@@ -75,6 +75,26 @@ export class Navigator {
     if (index >= 0 && index < card.children.length) this.focus.set(card.id, index);
   }
 
+  /** Forgets which cards had the focus further in, on an earlier visit. Where you are now stays. */
+  forgetDeeper(): void {
+    const here = new Set(this.path().map(({ id }) => id));
+    for (const id of this.focus.keys()) if (!here.has(id)) this.focus.delete(id);
+  }
+
+  /** Heads for the zoom that is on screen now, so what comes next adds to what the person sees. */
+  holdAt(zoom: number, pull: number): void {
+    const level = Math.floor(zoom);
+    // `target` only rises within a level, so halving the range finds the spot that gives this zoom.
+    let [low, high] = [level, level + 1];
+    for (let i = 0; i < 20; i++) {
+      const middle = (low + high) / 2;
+      this.raw = middle;
+      if (this.target(pull) < zoom) low = middle;
+      else high = middle;
+    }
+    this.raw = Math.max(0, zoom === level ? level : high);
+  }
+
   /** Arrow keys: move to the next or previous card. */
   moveFocus(by: number): void {
     const card = this.current();

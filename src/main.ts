@@ -62,6 +62,7 @@ let size = { width: 0, height: 0 };
 let frame = 0;
 let lastTime = 0;
 let releaseTimer = 0;
+let pinching = false;
 
 const layoutAt = (at: number, read: (s: Spring) => number): Map<string, Box> =>
   computeLayout({
@@ -129,6 +130,7 @@ function distanceLeft(): number {
 /** Starts a journey along a link and moves. */
 function travel(start: () => void): void {
   clearTimeout(releaseTimer);
+  pinching = false;
   start();
   aim();
 }
@@ -151,13 +153,33 @@ function childAt(card: Shape, y: number, from: Map<string, Box>, nearest: boolea
 
 const stageY = (event: MouseEvent): number => event.clientY - host.getBoundingClientRect().top;
 
-function zoomBy(levels: number, y: number): void {
-  nav.zoomBy(levels, (card) => {
-    const depth = card.id.split('.').length - 1;
-    return childAt(card, y, layoutAt(depth, (s) => s.target), true);
-  });
+/** Zooms, and says which child to open in a card where none has the focus yet. */
+function zoomBy(levels: number, choose: (card: Shape) => number): void {
+  nav.zoomBy(levels, choose);
   journey.interrupt();
   aim();
+}
+
+/** The child that will be at this height once the zoom is inside `card`. */
+const under = (y: number) => (card: Shape): number => {
+  const depth = card.id.split('.').length - 1;
+  return childAt(card, y, layoutAt(depth, (s) => s.target), true);
+};
+const first = (): number => 0;
+
+/** A pinch goes by where the pointer is, not by what the keys or an earlier visit left in focus. */
+function startPinch(event: WheelEvent): void {
+  if (journey.current) {
+    // The journey was already heading further than the cards have come.
+    nav.holdAt(zoom.value, feel.pull);
+    return;
+  }
+  if (event.deltaY >= 0) return;
+  nav.forgetDeeper();
+  // Beside the cards the pointer is on a name, which says nothing about the card at that height.
+  if (event.target instanceof Node && host.contains(event.target)) {
+    nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
+  }
 }
 
 const titles = new Map<string, string>();
@@ -201,9 +223,12 @@ document.body.addEventListener(
     event.preventDefault();
     const levels = (-event.deltaY / PINCH_PER_LEVEL) * feel.pinch;
     const scrolling = ctrlHeld();
-    zoomBy(Math.max(-LARGEST_STEP, Math.min(LARGEST_STEP, levels)), stageY(event));
+    if (!pinching) startPinch(event);
+    pinching = true;
+    zoomBy(Math.max(-LARGEST_STEP, Math.min(LARGEST_STEP, levels)), under(stageY(event)));
     clearTimeout(releaseTimer);
     releaseTimer = window.setTimeout(() => {
+      pinching = false;
       // A step of real scrolling is meant, however small. A small pinch falls back.
       if (feel.pull > 0) nav.settle(scrolling ? levels : 0);
       aim();
@@ -214,16 +239,32 @@ document.body.addEventListener(
 
 host.addEventListener('click', (event) => {
   nav.settle();
-  nav.focusChild(childAt(nav.current(), stageY(event), boxes, true));
-  zoomBy(1, stageY(event));
+  const card = nav.current();
+  // Above its first child is the text of the card you are already in.
+  const start = boxes.get(card.children[0]?.id ?? '');
+  if (!start || stageY(event) < start.y) return;
+  nav.forgetDeeper();
+  nav.focusChild(childAt(card, stageY(event), boxes, true));
+  zoomBy(1, first);
+});
+
+// After using the header with the mouse, the keys should go back to moving between cards.
+let pressed: HTMLElement | null = null;
+document.querySelector('header')?.addEventListener('pointerdown', (event) => {
+  pressed = (event.target as Element).closest<HTMLElement>('summary, button, input');
+});
+window.addEventListener('pointerup', () => {
+  pressed?.blur();
+  pressed = null;
 });
 
 window.addEventListener('keydown', (event) => {
+  // A control keeps the keys it needs for itself; the others go on moving between cards.
   const control = event.target instanceof Element && event.target.closest('input, button, select, summary');
-  // A link or a place in the trail only needs Enter for itself; the other keys keep moving between cards.
-  if (control && (event.key === 'Enter' || !control.matches('.link, #trail button'))) return;
+  if (control && control.matches('select')) return;
+  if (control && control.matches('input') && event.key.startsWith('Arrow')) return;
+  if (control && control.matches('button, summary') && event.key === 'Enter') return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
-  const middle = size.height / 2;
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
@@ -234,7 +275,7 @@ window.addEventListener('keydown', (event) => {
     case 'Enter':
     case 'ArrowRight':
       nav.settle();
-      zoomBy(1, middle);
+      zoomBy(1, first);
       break;
     case 'Escape':
     case 'ArrowLeft':
@@ -243,7 +284,7 @@ window.addEventListener('keydown', (event) => {
         travel(() => journey.back(reducedMotion.matches));
         break;
       }
-      zoomBy(-1, middle);
+      zoomBy(-1, first);
       break;
     default:
       return;

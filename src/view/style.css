@@ -212,6 +212,11 @@ summary { cursor: pointer; padding: 8px 0; }
 #controls input { accent-color: var(--accent); width: 100%; margin: 0; }
 #controls button { font: inherit; padding: 8px; color: var(--text); background: none; border: 1px solid var(--line); cursor: pointer; }
 
+#debug { font: inherit; padding: 8px 0; color: inherit; background: none; border: 0; cursor: pointer; }
+#debug[aria-pressed='true'] { color: var(--accent); }
+/* A see-through layer over the whole page. It never takes a click, scroll or pinch. */
+#debug-overlay { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · How the debug overlay works
+- **One canvas, only in the page while it is on.** While it is off, a frame costs one check.
+- **The engine calls it after drawing the cards**, so it never runs a frame behind them. It only reads state.
+- **The switching heights come from `detail.ts`**, the same place the engine gets them, so the overlay cannot show something else than what happens.
+- **"Share" is a card's part of the height it divides with the cards beside it**, so those always add up to 100%. It is not the share in the content file.
+
 ## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
 Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
 Brackets has no boxes, only corner marks that open up on the focused card. The palette is switched next to the topic picker, and the choice is remembered in the browser.

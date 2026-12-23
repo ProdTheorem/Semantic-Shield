@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailFor, type Detail } from './detail';
+import { detailFor, switchHeights, type Detail } from './detail';
 import { computeLayout, shareHeight, type Shape } from './layout';
 
 const leaf = (id: string): Shape => ({ id, children: [] });
@@ -78,6 +78,17 @@ describe('detailFor', () => {
     expect(detailFor(300, 0, 3)).toBe(3);
     expect(detailFor(300, 0, 5)).toBe(2);
     expect(detailFor(360, 0, 5)).toBe(3);
+  });
+
+  it.each([0, 3, 5])('switches exactly at the heights it reports (%d inner cards)', (inner) => {
+    for (const level of [1, 2, 3] as const) {
+      const { gains, loses } = switchHeights(level, inner);
+      const below = (level - 1) as Detail;
+      expect(detailFor(gains, below, inner)).toBe(level);
+      expect(detailFor(gains - 0.1, below, inner)).toBe(below);
+      expect(detailFor(loses, level, inner)).toBe(level);
+      expect(detailFor(loses - 0.1, level, inner)).toBeLessThan(level);
+    }
   });
 
   it('drops text as soon as it no longer fits', () => {

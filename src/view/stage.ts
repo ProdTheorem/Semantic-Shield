@@ -2,7 +2,7 @@ import type { Card } from '../content/content';
 import { detailFor, type Detail } from '../layout/detail';
 import type { Box } from '../layout/layout';
 
-interface CardView {
+export interface CardView {
   card: Card;
   parent: CardView | undefined;
   element: HTMLElement;
@@ -51,6 +51,11 @@ export class Stage {
       style.width = `${box.width}px`;
       style.height = `${box.height}px`;
     }
+  }
+
+  /** The cards on screen now, for the debug overlay to read. */
+  onScreen(): readonly Readonly<CardView>[] {
+    return this.views.filter((view) => view.shown);
   }
 
   private add(card: Card, parent: CardView | undefined, depth: number): void {

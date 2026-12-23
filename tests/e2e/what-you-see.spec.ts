@@ -59,6 +59,10 @@ test.describe('at rest', () => {
     await expect(focused(page)).toHaveText('Butter');
     const names = page.locator('.link-tags[data-shown="true"] .link');
     await expect(names).toHaveCount(2);
+    // Until the cards are at rest, a later frame would draw the names again anyway.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 30; i++) await new Promise(requestAnimationFrame);
+    });
     // Narrow enough to move the names, without changing the size of the cards.
     await page.setViewportSize({ width: 900, height: 800 });
     await expect

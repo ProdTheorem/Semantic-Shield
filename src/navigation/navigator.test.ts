@@ -65,3 +65,21 @@ it.each([
   nav.settle(direction);
   expect(nav.target(1)).toBe(level);
 });
+
+it('forgets what had the focus further in, but not where you are', () => {
+  nav.focusChild(1);
+  nav.zoomBy(1, () => 0);
+  nav.focusChild(0);
+  nav.zoomBy(-1, () => 0);
+  nav.forgetDeeper();
+  expect(nav.focusOf('0')).toBe(1);
+  expect(nav.focusOf('0.1')).toBeUndefined();
+});
+
+it.each([0, 0.3, 0.77, 1, 1.5, 2])('holds at the zoom on screen, %d, whatever the pull', (zoom) => {
+  nav.zoomBy(2, second);
+  for (const pull of [0, 0.7, 1]) {
+    nav.holdAt(zoom, pull);
+    expect(nav.target(pull)).toBeCloseTo(zoom, 4);
+  }
+});

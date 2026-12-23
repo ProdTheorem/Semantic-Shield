@@ -70,9 +70,12 @@ export class Journey {
 
   /** The person zoomed by hand: stop here, and forget links whose arrival point they have left. */
   interrupt(): void {
+    const { id, level } = this.nav.place();
+    const last = this.followed.at(-1);
+    // Broken off before leaving: there is nothing to return to.
+    if (last && this.trip === last && last.from.id === id && last.from.level === level) this.followed.pop();
     this.stages = [];
     this.trip = undefined;
-    const { level } = this.nav.place();
     while ((this.followed.at(-1)?.to.level ?? 0) > level) this.followed.pop();
   }
 

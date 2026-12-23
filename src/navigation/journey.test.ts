@@ -129,3 +129,11 @@ it('keeps the way back when stopped on the way', () => {
   finish();
   expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
 });
+
+it('has nothing to return to when broken off before leaving', () => {
+  journey.follow('0.1.0');
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
+  expect(journey.returnsTo).toBeUndefined();
+});

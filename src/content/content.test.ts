@@ -32,3 +32,54 @@ describe('loadContent', () => {
     expect(() => loadContent(raw)).toThrow(/^Card 0/);
   });
 });
+
+const message = (raw: unknown): string => {
+  try {
+    loadContent(raw);
+  } catch (error) {
+    return (error as Error).message;
+  }
+  return 'loaded';
+};
+
+describe('unknown fields', () => {
+  it.each([
+    ['childern', 'children'],
+    ['titel', 'title'],
+    ['Summary', 'summary'],
+    ['sumary', 'summary'],
+    ['lable', 'label'],
+    ['link', 'links'],
+  ])('suggests what %s was meant to be', (wrong, right) => {
+    expect(message({ ...valid, [wrong]: 'x' })).toContain(`unknown field "${wrong}" (did you mean ${right}?)`);
+  });
+
+  it('reports a field that is like no other without a guess', () => {
+    expect(message({ ...valid, colour: 'red' })).toBe('Card 0 ("A"): unknown field "colour"');
+  });
+
+  it('names an inner card by position and title', () => {
+    const inner = { ...valid, title: 'Inner', childern: [valid] };
+    expect(message({ ...valid, children: [valid, inner] })).toMatch(/^Card 0\.1 \("Inner"\): unknown field "childern"/);
+  });
+
+  it('names a card with a misspelled title by position', () => {
+    expect(message({ summary: 'B', detail: 'C', titel: 'A' })).toBe('Card 0: unknown field "titel" (did you mean title?)');
+  });
+});
+
+describe('wrong types', () => {
+  it.each([
+    [{ title: undefined }, 'Card 0: needs a title'],
+    [{ title: 5 }, 'Card 0: title must be text, not a number'],
+    [{ title: '  ' }, 'Card 0: title is empty'],
+    [{ summary: ['B'] }, 'Card 0 ("A"): summary must be text, not a list'],
+    [{ label: null }, 'Card 0 ("A"): label must be text, not null'],
+    [{ share: '0.5' }, 'Card 0 ("A"): share must be a number from 0 to 1, not text'],
+    [{ share: 2 }, 'Card 0 ("A"): share must be a number from 0 to 1, not 2'],
+    [{ children: {} }, 'Card 0 ("A"): children must be a list of cards, not an object'],
+    [{ children: [[]] }, 'Card 0.0 must be an object, not a list'],
+  ])('says what is wrong with %o', (change, expected) => {
+    expect(message({ ...valid, ...change })).toBe(expected);
+  });
+});

@@ -23,23 +23,23 @@ const LENGTH = { name: 20, label: 14, source: 60 };
 const isShort = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.trim() !== '' && value.length <= max;
 
-export function readExtras(raw: Record<string, unknown>, id: string): Extras {
+export function readExtras(raw: Record<string, unknown>, card: string): Extras {
   const { kind, measures, source } = raw;
   const extras: Extras = {};
   if (kind !== undefined) {
     const known = KINDS.find((name) => name === kind);
-    if (!known) throw new Error(`Card ${id}: kind must be one of ${KINDS.join(', ')}`);
+    if (!known) throw new Error(`${card}: kind must be one of ${KINDS.join(', ')}`);
     extras.kind = known;
   }
   if (source !== undefined) {
-    if (!isShort(source, LENGTH.source)) throw new Error(`Card ${id}: source must be 1 to ${LENGTH.source} characters`);
+    if (!isShort(source, LENGTH.source)) throw new Error(`${card}: source must be 1 to ${LENGTH.source} characters`);
     extras.source = source;
   }
   if (measures !== undefined) {
     if (!Array.isArray(measures) || measures.length < MEASURES.min || measures.length > MEASURES.max) {
-      throw new Error(`Card ${id}: measures must be a list of ${MEASURES.min} to ${MEASURES.max}`);
+      throw new Error(`${card}: measures must be a list of ${MEASURES.min} to ${MEASURES.max}`);
     }
-    extras.measures = measures.map((measure: unknown, index) => readMeasure(measure, `Card ${id}, measure ${index + 1}`));
+    extras.measures = measures.map((measure: unknown, index) => readMeasure(measure, `${card}, measure ${index + 1}`));
   }
   return extras;
 }

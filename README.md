@@ -69,7 +69,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `key` | optional | A name other cards can link to, unique in the file |
 | `links` | optional | Up to three keys of related cards. The way back is added for you |
 
-Mistakes, such as a link to a card that does not exist, stop the app from loading. The browser console then says which card is wrong, by its position: `0.1` is the second card inside the topic.
+A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 
 ## How it works
 

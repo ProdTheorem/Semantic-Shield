@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · A broken content file is left out, and named (Claude, for review)
+From the expert review: a misspelled `childern` made cards vanish without a word, and one broken file stopped every topic without being named. This is **fault isolation**: a fault stays in the part where it happened.
+- **Unknown fields are mistakes.** The list of fields is in `src/content/fields.ts`, and a new field has to be added there. A close spelling gets a suggestion, found by counting changed letters (**edit distance**), without a dependency.
+- **The files are loaded as text** (`?raw`) and parsed by the app. Tried with Vite: when it parses them itself, one trailing comma fails `vite build`, and in `vite dev` the file is refused, so the script that imports it cannot start. As text, both carry on and the app reports the file.
+- **So a build now succeeds with a broken file.** The unit test that loads every file in `content/` is what stops one from being merged.
+- **The notice is on the page, for everyone,** with a button to close it. There is no way to tell an author from a visitor, and a published build should have no broken files.
+- **If the asked-for topic is the broken one,** another is shown and the notice says so. An empty page would need its own screen.
+
 ## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
 From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.
 - **During a journey a pinch adds to what is on screen,** not to where the journey was heading. A small pinch just after leaving keeps you at the card you came from. The test "pinching during a journey takes over" expected the whole topic; ProdTheorem chose the new outcome after seeing both.

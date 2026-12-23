@@ -8,7 +8,8 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 - `src/content/` loads and checks content files · `content/` the examples
 - `src/layout/` shares space between cards; never reads their text
 - `src/motion/` smooths movement; knows nothing about cards
-- `src/view/` draws to the page; the only part that touches the DOM
+- `src/navigation/` knows where you are heading: depth and focus · `src/main.ts` connects the parts
+- `src/view/` draws to the page
 
 ## Rules
 - Smooth feel beats features.

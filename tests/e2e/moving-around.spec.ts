@@ -78,34 +78,6 @@ test('pinching in, halfway out and in again keeps the card you were in', async (
   await expect(trail(page)).toHaveText(/Blood is pushed out$/);
 });
 
-test('a small pinch just after following a link stays where the cards are', async ({ page }) => {
-  await page.goto('/?topic=swedish-pancakes');
-  await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
-  await atRest(page);
-  const link = page.getByRole('button', { name: 'Go to Eggs and melted butter' });
-  await link.click();
-  await page.evaluate(() => {
-    const { left, top, width } = (document.getElementById('stage') as HTMLElement).getBoundingClientRect();
-    document
-      .getElementById('stage')
-      ?.dispatchEvent(
-        new WheelEvent('wheel', {
-          bubbles: true,
-          cancelable: true,
-          ctrlKey: true,
-          deltaY: 2,
-          clientX: left + width / 2,
-          clientY: top + 300,
-        }),
-      );
-  });
-  await page.waitForTimeout(1500);
-  await expect(trail(page)).toHaveText(/Ingredients$/);
-  await expect(focused(page).locator('.card-title').first()).toHaveText('Butter');
-  // Back at the start of the link, so there is nothing to return to.
-  await expect(page.locator('#status')).not.toHaveText(/Escape returns/);
-});
-
 const controls: Record<string, (page: Page) => Promise<void>> = {
   'opening Feel with the mouse': (page) => page.locator('summary').click(),
   'opening Feel with the keyboard': async (page) => {

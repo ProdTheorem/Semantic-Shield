@@ -192,12 +192,20 @@ for (const [name, act] of Object.entries(interruptions)) {
 }
 
 test('pinching during a journey takes over', async ({ page }) => {
+  // The test controls the clock, so the pinch always comes 48 ms after leaving, also on a slow machine.
+  await page.clock.install({ time: 0 });
   await toButter(page);
-  await link(page, 'Go to Eggs and melted butter').click();
+  await page.clock.pauseAt(600_000);
+  const start = await boxes(page);
+  await link(page, 'Go to Eggs and melted butter').dispatchEvent('click');
+  await page.clock.runFor(TICK);
+  expect(await boxes(page), 'the cards have left').not.toEqual(start);
   await page.locator('#stage').dispatchEvent('wheel', { deltaY: 5, ctrlKey: true, clientX: 640, clientY: 400 });
-  await arrived(page);
+  await page.clock.runFor(1500);
   await expect(page.locator('#trail')).toHaveText(/Ingredients$/);
   await expect(focused(page)).toHaveText('Butter');
+  // Back at the start of the link, so there is nothing to return to.
+  await expect(page.locator('#status')).not.toHaveText(/Escape returns/);
 });
 
 test('an arrow key during a journey keeps the way back', async ({ page }) => {

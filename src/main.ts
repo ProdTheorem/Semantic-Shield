@@ -183,14 +183,16 @@ host.addEventListener('pointermove', (event) => {
   aim();
 });
 
-// On the whole page, because clicking a link leaves the pointer beside the cards.
-translateSafariPinch(document.body);
+// Clicking a link leaves the pointer beside the cards, so a pinch works there too.
+// Everywhere else it belongs to the browser, so the page can still be magnified.
+const onCards = (x: number, y: number): boolean => links.covers(x, y);
+translateSafariPinch(document.body, onCards);
 const ctrlHeld = watchCtrlKey();
 document.body.addEventListener(
   'wheel',
   (event) => {
     // Chrome, Edge and Firefox report a trackpad pinch as a wheel event with Ctrl held.
-    if (!event.ctrlKey) return;
+    if (!event.ctrlKey || !onCards(event.clientX, event.clientY)) return;
     event.preventDefault();
     const levels = (-event.deltaY / PINCH_PER_LEVEL) * feel.pinch;
     const scrolling = ctrlHeld();

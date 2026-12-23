@@ -1,7 +1,7 @@
 # Semantic-Shield: a semantic zoom engine
 Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DECISIONS.md.
 
-## Commands (available after project setup)
+## Commands
 - `npm run dev` start · `npm test` unit tests · `npm run e2e` browser tests · `npm run check` lint and types
 
 ## Where things live

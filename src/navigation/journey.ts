@@ -59,7 +59,16 @@ export class Journey {
     return true;
   }
 
-  /** The person moved by hand: stop here, and forget links whose arrival point they have left. */
+  /** Stops on the way without changing depth. This is now where the link led, so `back` still works. */
+  stop(): void {
+    if (this.trip && this.trip === this.followed.at(-1)) {
+      this.trip.to.level = Math.min(this.trip.to.level, this.nav.place().level);
+    }
+    this.stages = [];
+    this.trip = undefined;
+  }
+
+  /** The person zoomed by hand: stop here, and forget links whose arrival point they have left. */
   interrupt(): void {
     this.stages = [];
     this.trip = undefined;

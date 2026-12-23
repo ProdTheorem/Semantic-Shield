@@ -120,3 +120,12 @@ it('stops when interrupted', () => {
   expect(journey.current).toBeUndefined();
   expect(journey.advance(0)).toBe(false);
 });
+
+it('keeps the way back when stopped on the way', () => {
+  journey.follow('0.1.0');
+  journey.stop();
+  expect(journey.current).toBeUndefined();
+  expect(journey.back()).toBe(true);
+  finish();
+  expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
+});

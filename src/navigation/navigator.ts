@@ -98,9 +98,14 @@ export class Navigator {
     this.raw = wanted;
   }
 
-  /** Letting go: come to rest on the nearest clear level. */
-  settle(): void {
-    this.raw = Math.round(this.raw);
+  /**
+   * Come to rest on a clear level: the nearest one after letting go of a pinch, or with a
+   * `direction` (above 0 is in, below 0 is out) the next one that way.
+   */
+  settle(direction = 0): void {
+    if (direction === 0) this.raw = Math.round(this.raw);
+    // The small margin keeps rounding errors in many added steps from counting as a level.
+    else this.raw = direction > 0 ? Math.ceil(this.raw - 0.01) : Math.floor(this.raw + 0.01);
   }
 
   /**

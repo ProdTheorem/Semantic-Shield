@@ -83,6 +83,7 @@ export class LinkLayer {
     this.place();
     // The stage can move without changing size, so watching the stage itself is not enough.
     window.addEventListener('resize', () => this.place());
+    window.addEventListener('scroll', () => this.place(), { passive: true });
   }
 
   /** What a screen reader should know besides the place itself. */

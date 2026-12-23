@@ -24,7 +24,7 @@ async function pinch(page: Page, delta: number, times: number): Promise<void> {
   );
 }
 
-const atRest = (page: Page) => page.waitForTimeout(1300);
+const atRest = (page: Page) => page.waitForTimeout(900);
 
 const boxes = (page: Page) =>
   page.$$eval('.card[data-shown="true"]', (cards) =>
@@ -67,7 +67,7 @@ test('criterion 1: smooth, at least 95% of frames take 20 ms or less', async ({ 
           frames.push(now - last);
           last = now;
           heights.add(Math.round(card.getBoundingClientRect().height));
-          if (now - start < 6000) requestAnimationFrame(watch);
+          if (now - start < 4500) requestAnimationFrame(watch);
           else resolve({ frames: frames.slice(1), moved: heights.size });
         };
         requestAnimationFrame(watch);

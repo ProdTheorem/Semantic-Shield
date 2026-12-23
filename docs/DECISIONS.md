@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Faster feel (Oscar)
+After trying it on a real trackpad, Oscar asked for more speed. 22 was a bit too fast, so speed went from 14 to 18, pinch from 1 to 1.2, and settling starts after 115 ms instead of 140 ms.
+
 ## 2026-12-23 · How the first zoom works
 - **Motion:** a critically damped spring instead of plain exponential smoothing. It also remembers its speed, so reversing a zoom bends the movement instead of breaking it.
 - **Detail:** chosen in code instead of with CSS container queries, because container queries cannot do hysteresis (the slack that prevents flicker).

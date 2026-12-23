@@ -17,14 +17,16 @@ export const wheelDelta = (from: number, to: number): number => -100 * Math.log(
  *
  * Safari also sends its own Ctrl+wheel after a gesture event, unless that event was cancelled.
  * We cancel it, which also stops the page from zooming, and drop any copy that still arrives.
+ * A pinch where `covers` says no is left alone, so Safari magnifies the page as usual.
  */
-export function translateSafariPinch(host: HTMLElement): void {
+export function translateSafariPinch(host: HTMLElement, covers: (x: number, y: number) => boolean): void {
   let scale = 1;
   let lastGesture = -Infinity;
   let sending = false;
 
   const onGesture = (event: Event): void => {
     const gesture = event as GestureEvent;
+    if (!covers(gesture.clientX, gesture.clientY)) return;
     gesture.preventDefault();
     lastGesture = performance.now();
     if (gesture.type === 'gesturestart') scale = 1;

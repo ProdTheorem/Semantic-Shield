@@ -23,6 +23,8 @@ interface Line {
 
 interface Group {
   tags: HTMLElement;
+  /** A soft, wide line under all lines of the group. */
+  glow: SVGPathElement;
   lines: Line[];
   height: number;
 }
@@ -41,9 +43,10 @@ interface Point {
 /** Where a line meets a card: the right side, at the height of its title. */
 const edge = (box: Box): Point => ({ x: box.x + box.width, y: box.y + Math.min(TITLE_LINE, box.height / 2) });
 
-const show = (element: HTMLElement | SVGElement, shown: boolean): void => {
-  if (element.dataset.shown !== String(shown)) element.dataset.shown = String(shown);
+const mark = (element: HTMLElement | SVGElement, name: string, value: boolean): void => {
+  if (element.dataset[name] !== String(value)) element.dataset[name] = String(value);
 };
+const show = (element: HTMLElement | SVGElement, shown: boolean): void => mark(element, 'shown', shown);
 
 /** Draws the links of the card in focus: lines along the right side, and a name to follow each one. */
 export class LinkLayer {
@@ -52,6 +55,8 @@ export class LinkLayer {
   /** For every card, its own id and those of the cards around it, innermost first. */
   private readonly around = new Map<string, string[]>();
   private readonly drawing = svg('svg', { 'aria-hidden': 'true' });
+  /** Runs along the line of the link being travelled. */
+  private readonly light = svg('path', { class: 'link-light', pathLength: '100' });
   private lane = LANE;
   private nameWidth = NAME_WIDTH.max;
   private size = { width: 0, height: 0 };
@@ -83,6 +88,7 @@ export class LinkLayer {
     for (const card of this.cards.values()) {
       if (card.links.length + card.backlinks.length > 0) this.groups.set(card.id, this.build(card));
     }
+    this.drawing.append(this.light);
     this.place();
     // The stage can move without changing size, so watching the stage itself is not enough.
     window.addEventListener('resize', () => this.place());
@@ -109,27 +115,44 @@ export class LinkLayer {
     visible: ReadonlySet<string>,
     focusId: string,
     journey: { from: string; to: string } | undefined,
+    returning: boolean,
   ): void {
-    this.last = [boxes, visible, focusId, journey];
+    this.last = [boxes, visible, focusId, journey, returning];
+    mark(this.host, 'journey', journey !== undefined);
+    let travelled = '';
     const active = journey?.from ?? focusId;
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
       const shown = id === active && box !== undefined;
       show(group.tags, shown && !journey);
       if (shown) this.move(group, box);
+      const drawn: string[] = [];
       for (const line of group.lines) {
         const wanted = shown && (!journey || journey.to === line.target);
-        show(line.out, wanted && !journey && visible.has(id));
+        const out = wanted && !journey && visible.has(id);
+        show(line.out, out);
+        if (out) drawn.push(line.out.getAttribute('d') ?? '');
         const end = wanted ? line.ends.find((option) => visible.has(option.id)) : undefined;
         for (const option of line.ends) {
           show(option.path, option === end);
           const target = boxes.get(option.id);
           if (!wanted || !target) continue;
           const start = journey ? edge(box) : { x: this.nameX(), y: this.top(group, box) + line.middle };
-          option.path.setAttribute('d', this.bend(start, edge(target)));
+          const to = edge(target);
+          const path = this.bend(start, to);
+          option.path.setAttribute('d', path);
+          mark(option.path, 'up', to.y < start.y);
+          if (option !== end) continue;
+          drawn.push(path);
+          if (journey) travelled = path;
         }
       }
+      show(group.glow, drawn.length > 0);
+      if (drawn.length > 0) group.glow.setAttribute('d', drawn.join(' '));
     }
+    if (travelled) this.light.setAttribute('d', travelled);
+    mark(this.light, 'back', returning);
+    show(this.light, travelled !== '');
   }
 
   private move(group: Group, box: Box): void {
@@ -187,6 +210,8 @@ export class LinkLayer {
   private build(card: Card): Group {
     const tags = document.createElement('div');
     tags.className = 'link-tags';
+    const glow = svg('path', { class: 'link-glow' });
+    this.drawing.append(glow);
     const line = (target: string, back: boolean): Line => {
       const title = this.cards.get(target)?.title ?? '';
       const name = document.createElement('button');
@@ -217,6 +242,6 @@ export class LinkLayer {
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    return { tags, lines, height: 0 };
+    return { tags, glow, lines, height: 0 };
   }
 }

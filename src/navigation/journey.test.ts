@@ -137,3 +137,13 @@ it('has nothing to return to when broken off before leaving', () => {
   expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
   expect(journey.returnsTo).toBeUndefined();
 });
+
+it('knows whether it is on the way there or back', () => {
+  expect(journey.returning).toBe(false);
+  journey.follow('0.1.0');
+  expect(journey.returning).toBe(false);
+  journey.back();
+  expect(journey.returning).toBe(true);
+  finish();
+  expect(journey.returning).toBe(false);
+});

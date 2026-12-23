@@ -55,10 +55,49 @@ export function spark(card: Card): HTMLElement | undefined {
   return chart;
 }
 
-/** How many links lead out of a card and into it. */
-export function linkCount({ links, backlinks }: Card): HTMLElement | undefined {
-  const parts = [links.length > 0 && `→${links.length}`, backlinks.length > 0 && `←${backlinks.length}`].filter(Boolean);
-  return parts.length > 0 ? make('card-links', parts.join(' ')) : undefined;
+/** How many links lead out of a card and into it, each in a column of its own. */
+export function linkCounts({ links, backlinks }: Card): HTMLElement[] {
+  const counts: HTMLElement[] = [];
+  if (links.length > 0) counts.push(make('card-links', `→${links.length}`));
+  if (backlinks.length > 0) {
+    const back = make('card-links', `←${backlinks.length}`);
+    back.dataset.back = 'true';
+    counts.push(back);
+  }
+  return counts;
+}
+
+const SPARK_STEP = 6;
+
+/**
+ * The columns of the top line, for all cards of one list, so that they line up. Only what at least one
+ * of them has gets a column.
+ */
+export function headColumns(list: readonly Card[]): string {
+  const bars = Math.max(0, ...list.map((card) => sparkValues(card).length));
+  const letters = Math.max(0, ...list.map(({ label = '' }) => label.length));
+  return [
+    list.some(({ kind }) => kind) && '[icon] 16px',
+    '[title] minmax(0, 1fr)',
+    bars > 0 && `[spark] ${bars * SPARK_STEP - 2}px`,
+    list.some(({ links }) => links.length > 0) && '[out] 2ch',
+    list.some(({ backlinks }) => backlinks.length > 0) && '[in] 3ch',
+    `[label] ${letters}ch`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** The large measure. In "0.3 s" the number is large and its unit small; "lub" has no number and stays whole. */
+export function figure(label = ''): HTMLElement {
+  const space = label.indexOf(' ');
+  if (space < 0 || !/\d/.test(label.slice(0, space))) return make('card-figure', label);
+  const element = make('card-figure', label.slice(0, space));
+  const unit = document.createElement('span');
+  unit.className = 'card-unit';
+  unit.textContent = label.slice(space);
+  element.append(unit);
+  return element;
 }
 
 /** The measured lines and the source, for an open card without inner cards. */

@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Safari's pinch is translated, not handled separately
+Safari reports a pinch with its own gesture events. `src/input/safari-pinch.ts` converts them to the Ctrl+wheel events Chrome sends, using Chrome's formula (`deltaY = -100 × ln(scale)`), so there is one code path and one feel to tune. This is the adapter pattern.
+WebKit's own test shows that Safari also sends a Ctrl+wheel copy when a gesture event is not cancelled. We cancel it, and drop any copy that still arrives, so a pinch never counts twice.
+
 ## 2026-12-23 · Brackets, with Amber, Infrared and Bone (Oscar)
 Oscar's words: "bracket, and amber, infrared, and bone, keep amber as the main". Oscar chose from `design/looks.html`. Hairline was picked first the same day and built, but never merged; this replaces it.
 Brackets has no boxes, only corner marks that open up on the focused card. The palette is switched next to the topic picker, and the choice is remembered in the browser.

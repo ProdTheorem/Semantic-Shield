@@ -1,4 +1,5 @@
 import { loadContent } from './content/content';
+import { translateSafariPinch } from './input/safari-pinch';
 import { computeLayout, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
 import { Navigator } from './navigation/navigator';
@@ -145,6 +146,7 @@ host.addEventListener('pointermove', (event) => {
   aim();
 });
 
+translateSafariPinch(host);
 host.addEventListener(
   'wheel',
   (event) => {

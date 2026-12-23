@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · The engine is reusable (criterion 4)
+The recipe loaded as one content file, and every card could be reached without engine changes. It exposed one general bug, squashed inner cards, which also affected One second in small windows and was fixed separately.
+Oscar was told about this and was happy for it to simply be fixed.
+
+## 2026-12-23 · Cut-off text gets a test, not a rule (Oscar)
+It happened twice, so a rule was proposed. The automatic test in `reach.spec.ts` is enough, and `CLAUDE.md` stays short.
+
 ## 2026-12-23 · Faster feel (Oscar)
 After trying it on a real trackpad, Oscar asked for more speed. 22 was a bit too fast, so speed went from 14 to 18, pinch from 1 to 1.2, and settling starts after 115 ms instead of 140 ms.
 

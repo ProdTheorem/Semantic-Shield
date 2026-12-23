@@ -38,6 +38,21 @@ const record = (page: Page, forMs: number) =>
     forMs,
   );
 
+/**
+ * How far the first card moved in total, and the frames in which it moved too far at once: more than
+ * 35% of that range in a normal frame. After a long frame the springs rightly catch up, so there the
+ * limit grows with the time that passed, up to the 50 ms the engine allows for one step.
+ */
+const jumps = ({ frames, heights }: Awaited<ReturnType<typeof record>>) => {
+  const own = heights.map((both) => both[0] ?? 0);
+  const range = Math.max(...own) - Math.min(...own);
+  const found = frames.flatMap((ms, i) => {
+    const moved = Math.abs((own[i + 1] ?? NaN) - (own[i] ?? NaN)) / range;
+    return moved < 0.35 * Math.min(2.5, Math.max(1, ms / 20)) ? [] : [`${(moved * 100).toFixed(0)}% in ${ms.toFixed(0)} ms`];
+  });
+  return { range, found };
+};
+
 /** From the topic to the butter, inside the ingredients. */
 const toButter = async (page: Page): Promise<void> => {
   await page.goto('/?topic=swedish-pancakes');
@@ -106,12 +121,9 @@ test('turning back halfway carries on from where the cards are', async ({ page }
   await link(page, 'Go to Eggs and melted butter').click();
   await page.waitForTimeout(250);
   await press(page, 'Escape');
-  const { heights } = await recording;
-  const ingredients = heights.map((both) => both[0] ?? 0);
-  const range = Math.max(...ingredients) - Math.min(...ingredients);
-  const biggest = Math.max(...ingredients.slice(1).map((h, i) => Math.abs(h - (ingredients[i] ?? h))));
+  const { range, found } = jumps(await recording);
   expect(range).toBeGreaterThan(100);
-  expect(biggest).toBeLessThan(range * 0.35);
+  expect(found).toEqual([]);
   await arrived(page);
   expect(await boxes(page)).toEqual(start);
 });
@@ -154,11 +166,9 @@ for (const browser of ['Chrome', 'Safari']) {
       return seen;
     }, browser === 'Safari');
     expect(prevented.every(Boolean), 'the page itself does not zoom').toBe(true);
-    const heights = (await recording).heights.map((both) => both[0] ?? 0);
-    const range = Math.max(...heights) - Math.min(...heights);
-    const biggest = Math.max(...heights.slice(1).map((h, i) => Math.abs(h - (heights[i] ?? h))));
+    const { range, found } = jumps(await recording);
     expect(range).toBeGreaterThan(50);
-    expect(biggest).toBeLessThan(range * 0.35);
+    expect(found).toEqual([]);
     await arrived(page);
     expect(await boxes(page), 'back among the ingredients').toEqual(start);
     await expect(page.locator('#status')).not.toHaveText(/Escape returns/);

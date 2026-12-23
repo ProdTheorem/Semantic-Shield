@@ -10,6 +10,11 @@ From the expert review: a misspelled `childern` made cards vanish without a word
 - **The notice is on the page, for everyone,** with a button to close it. There is no way to tell an author from a visitor, and a published build should have no broken files.
 - **If the asked-for topic is the broken one,** another is shown and the notice says so. An empty page would need its own screen.
 
+## 2026-12-23 · A film as the third topic: The General (the lead session, ProdTheorem away)
+ProdTheorem suggested films or Claude prompts and gave creative freedom. The lead session joined the two: a prompt anyone can use to make a topic ([prompts/new-topic.md](prompts/new-topic.md)), and a film written by following it.
+- **Why this film:** Buster Keaton's The General (1926) is in the public domain in the US, and it has people, scenes and costs that link to each other.
+- **Its Confederate setting** is stated on the first card, not left for the reader to discover or passed over.
+
 ## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
 From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.
 - **During a journey a pinch adds to what is on screen,** not to where the journey was heading. A small pinch just after leaving keeps you at the card you came from. The test "pinching during a journey takes over" expected the whole topic; ProdTheorem chose the new outcome after seeing both.

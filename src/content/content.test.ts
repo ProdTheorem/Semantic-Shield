@@ -16,6 +16,12 @@ describe('loadContent', () => {
     expect(new Set(ids).size).toBe(21);
   });
 
+  it('accepts every file in the content folder', () => {
+    const files = import.meta.glob<unknown>('../../content/*.json', { eager: true, import: 'default' });
+    expect(Object.keys(files).length).toBeGreaterThanOrEqual(2);
+    for (const [path, raw] of Object.entries(files)) expect(() => loadContent(raw), path).not.toThrow();
+  });
+
   it.each([
     ['a missing title', { ...valid, title: undefined }],
     ['text that is too long', { ...valid, summary: 'x'.repeat(91) }],

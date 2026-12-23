@@ -1,4 +1,3 @@
-import oneSecond from '../content/one-second.json';
 import { loadContent } from './content/content';
 import { computeLayout, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
@@ -18,7 +17,16 @@ const byId = (id: string): HTMLElement => {
   return element;
 };
 
-const root = loadContent(oneSecond);
+// Every file in content/ becomes a topic, named after the file.
+const files = import.meta.glob<unknown>('../content/*.json', { eager: true, import: 'default' });
+const topics = new Map(
+  Object.entries(files).map(([path, raw]) => [path.replace(/^.*\/|\.json$/g, ''), loadContent(raw)]),
+);
+const FIRST_TOPIC = 'one-second';
+const asked = new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC;
+const topic = topics.has(asked) ? asked : FIRST_TOPIC;
+const root = topics.get(topic);
+if (!root) throw new Error(`Missing content/${FIRST_TOPIC}.json`);
 const host = byId('stage');
 const trail = byId('trail');
 const status = byId('status');
@@ -160,7 +168,7 @@ host.addEventListener('click', (event) => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
+  if (event.target instanceof Element && event.target.closest('input, button, select, summary')) return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const middle = size.height / 2;
   switch (event.key) {
@@ -185,6 +193,10 @@ window.addEventListener('keydown', (event) => {
   event.preventDefault();
 });
 
+
+const picker = byId('topic') as HTMLSelectElement;
+for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
+picker.addEventListener('change', () => location.assign(`?topic=${encodeURIComponent(picker.value)}`));
 
 buildControls(byId('controls'), feel, aim);
 aim();

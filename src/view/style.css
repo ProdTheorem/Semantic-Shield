@@ -41,6 +41,8 @@ header, footer {
   color: var(--text-dim);
 }
 
+header { border-bottom: 1px solid var(--line); }
+
 #trail {
   flex: 1;
   min-width: 0;
@@ -74,14 +76,19 @@ header, footer {
   overflow: hidden;
   contain: strict;
   will-change: transform, width, height;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  /* Hairline: no boxes, only a line below each card. The background is opaque because a growing card covers its parent's text. */
+  background: var(--bg);
+  border: 0 solid transparent;
+  border-bottom: 1px solid var(--line);
+  border-left-width: 1px;
   opacity: 0;
   visibility: hidden;
   transition: opacity 150ms, visibility 150ms, border-color 165ms, background-color 165ms;
 }
 .card[data-shown='true'] { opacity: 1; visibility: visible; }
-.card[data-focus='true'] { border-color: var(--line-active); background: var(--surface-active); }
+.card[data-focus='true'] { border-bottom-color: var(--line-active); background: var(--surface-active); }
+/* The cards directly inside the focused one share its fill, so they read as part of it at any depth. */
+.card[data-inner='true'] { border-left-color: var(--line-active); background: var(--surface-active); }
 
 .card-head {
   position: absolute;
@@ -93,7 +100,7 @@ header, footer {
   gap: 16px;
   white-space: nowrap;
 }
-.card-title { font-weight: 500; }
+.card-title { font: 300 14px/22px var(--mono); }
 .card-label { font: 12px/1 var(--mono); color: var(--accent); }
 
 /* A fixed text width means lines never re-wrap while a card changes size. */
@@ -110,10 +117,11 @@ header, footer {
 .card:not([data-detail='0']) .card-summary,
 .card:is([data-detail='2'], [data-detail='3']) .card-detail { opacity: 1; transform: none; }
 
+/* The share lies on the hairline and makes that part of it thicker. */
 .card-bar {
   position: absolute;
-  inset: 0 auto auto 0;
-  height: 2px;
+  inset: auto auto 0 0;
+  height: 1px;
   width: 100%;
   background: var(--accent);
   transform-origin: left;
@@ -124,7 +132,7 @@ header, footer {
   position: absolute;
   left: 14px;
   bottom: 20px;
-  font: 64px/1 var(--mono);
+  font: 300 64px/1 var(--mono);
   color: var(--accent);
   white-space: nowrap;
   opacity: 0;

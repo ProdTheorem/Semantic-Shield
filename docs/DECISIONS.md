@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · The cards will be about this engine, as code (ProdTheorem)
+Chosen from three mockups on the storyboard. The other two were one page load (suggested by Claude, because time gives real bars) and how the project was built.
+- **Files become cards and imports become links.** The numbers come from the code itself, so no outside sources are needed.
+- **Every card gets richer,** open and closed, not only the new ones: a tiny chart in closed rows, measured lines in the open card, an icon for its kind, and a source with a count of links in and out.
+- **Known problem:** long lists of files do not fit today's layout. This has to be solved in the design.
+- **First** the three groups of fixes from the expert review, then the design.
+
+## 2026-12-23 · Project rules after the linked cards phase (ProdTheorem)
+- **The list of folders left `CLAUDE.md`,** because the README has the same list.
+- **The two rules for the end of a phase became one.**
+- **New: "Test each control after the others have been used."** The arrow keys stopped working after Feel had been used, and no test tried that order.
+
 ## 2026-12-23 · How the debug overlay works
 - **One canvas, only in the page while it is on.** While it is off, a frame costs one check.
 - **The engine calls it after drawing the cards**, so it never runs a frame behind them. It only reads state.

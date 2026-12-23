@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env*
+.DS_Store
+*.log
+# Screenshots of other people's posts stay local
+Sk*rmavbild*.png

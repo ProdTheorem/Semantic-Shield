@@ -1,0 +1,33 @@
+# Decisions
+
+Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
+
+## 2026-12-23 · Look, input, name and repository (Oscar)
+- Look: Instrument, with several colour palettes to choose from in the app.
+- Input: pinch, with a gentle pull towards the nearest card and a settle on release.
+- Name: Semantic-Shield. Repository: private now, public later.
+
+## 2026-12-23 · Stack and structure (approved by Oscar)
+- **Stack:** TypeScript, Vite and plain HTML/CSS, tested with Vitest and Playwright. The browser already handles text and container queries, and no UI framework sits between us and the motion.
+- **Four parts:** content, layout, motion, view. Each can change without breaking the others.
+- **First layout:** a list where the focused card grows. It is the simplest layout that shows the feel.
+
+## 2026-12-23 · Smooth feel is the main goal (Oscar)
+Beating a collapsible outline is no longer a requirement. The project is judged on how the zoom feels.
+
+## 2026-12-23 · Build an engine, not one topic (Oscar)
+Content is loaded from a file, so a heartbeat, a recipe or a game can use the same zoom.
+Limit: two small examples first, and no feature without an example that needs it.
+Replaces two earlier ideas: reading an AI answer as it streams, and watching an AI agent work.
+
+## 2026-12-23 · No constant AI generation (Oscar raised it)
+Generating while someone zooms is slow, costly and open to abuse. Content is prepared in advance. AI may write content files later.
+
+## 2026-12-23 · Mistakes become rules after the second time (Oscar)
+Too many rules cost tokens and may be followed less well. Rules are reviewed at the end of each phase.
+
+## Credit and earlier work
+- Inspired by "Continuous UI for AI" by Chuanqi Sun (MIT): https://github.com/chuanqisun/code/tree/HEAD/continuous-ui
+- Semantic zoom dates back to Pad (1993). Sensecape (2023) applied it to AI text: https://arxiv.org/html/2305.11483v2
+- tldraw picks a text level from its size on screen: https://tldraw.dev/examples/zoom-into-moby-dick
+- We do not claim to have invented semantic zoom.

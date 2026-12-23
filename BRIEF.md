@@ -1,0 +1,51 @@
+# Brief: Semantic-Shield, a semantic zoom engine
+
+Status: approved by Oscar · 2026-12-23
+
+## In one sentence
+A zoomable interface that feels continuous: you glide from a whole topic down to its details, and space decides what you see.
+
+## Problem
+Moving between overview and detail usually means clicking, loading a new page and losing your place. I want it to feel like one unbroken movement.
+
+## User
+Me first, as the builder. Then people viewing my portfolio, who should understand it within 20 seconds without instructions.
+
+## What we are building
+- **Engine:** shows cards inside cards. The focused card grows, its neighbours give up exactly that space, and each card shows as much as fits.
+- **Content:** a separate file the engine loads. Swapping the file gives a different experience.
+- **Example 1:** "One second", about 20 cards, written in advance.
+- **Example 2:** a recipe, to prove the engine is reusable.
+
+The smooth feel is the main goal. When it conflicts with a feature, the feel wins.
+
+## How it behaves
+- **Input:** pinch towards a card. Scrolling with Ctrl, arrow keys, Enter and Escape do the same job.
+- **Gentle pull:** the closer you get to a card, the more the view drifts to centre it. Let go partway and it settles on the nearest clear level. Pinch out to leave.
+- **Look:** "Instrument": dark, thin lines, technical lettering, with switchable colour palettes.
+
+## Out of scope for now
+AI-generated content, games, a content editor, map layout, search, hand gestures, sound, accounts, mobile.
+
+## Done when (pass/fail)
+1. **Smooth.** During a scripted zoom through "One second" on my laptop, at least 95% of frames take 20 ms or less.
+2. **Continuous.** Reversing or interrupting a zoom halfway carries on from where the cards are. Nothing snaps to a start or end position.
+3. **Space decides detail.** A growing card shows title, summary, detail, then its inner cards; shrinking reverses it. Holding still never flickers, and the focused card's title is always visible.
+4. **Reusable.** The recipe works by adding a content file, with no change to engine code.
+
+I choose the final speed and softness myself, using sliders and comparing with the reference demo.
+
+## Stop or change direction if
+- After two focused attempts, I still would not choose to show the zoom to someone.
+- The recipe needs the engine to be rewritten. Then it is one demo, not an engine.
+
+## What I will be able to explain
+- How motion stays smooth when it is interrupted (exponential smoothing).
+- How a fixed amount of space is shared between cards.
+- How thresholds avoid flicker (hysteresis).
+- Why the engine and the content are separate.
+
+## Limits
+More than 10 hours a week. No deadline. $0; ask before any spending. No secrets or private data in content or logs.
+
+Background, credit and past choices: docs/DECISIONS.md

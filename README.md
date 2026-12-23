@@ -1,0 +1,117 @@
+# Semantic-Shield
+
+A zoomable interface where you glide from a whole topic down to its details in one unbroken movement, and the space a card gets decides how much it shows.
+
+![Zooming from "One second" into a heartbeat, on to its first sound, and back out](docs/images/zoom.gif)
+
+This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
+
+## Try it
+
+You need Node 22 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+There are two topics: **One second** (what fits inside a second) and **Swedish pancakes** (a recipe with linked cards). It is made for a computer, not for phones.
+
+| To | Do this |
+|---|---|
+| Move closer | Pinch on a trackpad, Ctrl + scroll, click, Enter or → |
+| Move out | Pinch or scroll the other way, ←, or click the path at the top |
+| Choose a card | Move the pointer, or ↑ and ↓ |
+| Follow a link to another card | Click its name beside the cards, or Tab and Enter |
+| Go back after a link | Esc. Without a link to return from, Esc moves out |
+| Tune the movement | **Feel**, top right |
+| See the engine at work | **Debug**, or the D key |
+
+## Add your own topic
+
+Put a JSON file in `content/`. It appears in the topic list, with no change to the code. This is a complete one:
+
+```json
+{
+  "title": "Tea",
+  "label": "5 min",
+  "summary": "A cup of black tea.",
+  "detail": "Two steps, and the second one is mostly waiting.",
+  "children": [
+    {
+      "title": "Boil the water",
+      "label": "2 min",
+      "share": 0.4,
+      "summary": "Use fresh water.",
+      "detail": "Pour it as soon as it boils.",
+      "links": ["steep"]
+    },
+    {
+      "key": "steep",
+      "title": "Let it steep",
+      "label": "3 min",
+      "share": 0.6,
+      "summary": "Longer makes it stronger.",
+      "detail": "Take the leaves out when you like the taste."
+    }
+  ]
+}
+```
+
+| Field | | What it is |
+|---|---|---|
+| `title` | required | Up to 40 characters |
+| `summary` | required | Up to 90 characters |
+| `detail` | required | Up to 220 characters |
+| `label` | optional | A short measure beside the title, up to 14 characters |
+| `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
+| `children` | optional | The cards inside this one, to any depth |
+| `key` | optional | A name other cards can link to, unique in the file |
+| `links` | optional | Up to three keys of related cards. The way back is added for you |
+
+Mistakes, such as a link to a card that does not exist, stop the app from loading. The browser console then says which card is wrong, by its position: `0.1` is the second card inside the topic.
+
+## How it works
+
+| Part | Job |
+|---|---|
+| `src/content/` | Loads and checks the content files |
+| `src/layout/` | Shares the space between cards, without reading their text |
+| `src/motion/` | Smooths movement, without knowing what a card is |
+| `src/navigation/` | Knows where you are heading |
+| `src/input/` | Makes pinches from different browsers look the same |
+| `src/view/` | Draws the page |
+
+Three ideas do most of the work:
+
+- **Springs that can be interrupted.** Every movement is a critically damped spring that remembers its speed, so turning around halfway bends the movement instead of restarting it.
+- **Slack around every threshold (hysteresis).** A card needs a little more height to gain a detail level than to keep it, so nothing flickers at the edge.
+- **A tree for layout, a graph for travel.** Cards sit inside each other, which decides the space. Links only decide where you can go.
+
+The reasons behind these choices are in [docs/DECISIONS.md](docs/DECISIONS.md), and what went wrong on the way in [docs/MISTAKES.md](docs/MISTAKES.md).
+
+## Tests
+
+```bash
+npm test         # unit tests
+npm run e2e      # browser tests, needs Google Chrome
+npm run check    # types and lint
+```
+
+The goal was that at least 95% of frames take 20 ms or less. On the laptop it was built on, the last run before this was written gave 99.6% to 100%.
+
+Not tried by hand yet: pinching in real Safari, a real mouse wheel with Ctrl, and a screen reader.
+
+## Who did what
+
+A person decided what to build and what counts as done, chose the look, the speed and how links behave, and tried it by hand. Claude, an AI by Anthropic, wrote the code, the tests and most of the text, and suggested many of the solutions. The choices and the reasons for them are in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Credit
+
+- Inspired by [Continuous UI for AI](https://github.com/chuanqisun/code/tree/HEAD/continuous-ui) by Chuanqi Sun. No code was copied from it.
+- Semantic zoom is not a new idea. It goes back to Pad (1993).
+- The facts in One second are sourced in [docs/SOURCES.md](docs/SOURCES.md).
+
+## Licence
+
+[MIT](LICENSE)

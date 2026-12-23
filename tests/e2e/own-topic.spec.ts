@@ -147,8 +147,8 @@ test('without permission to copy, the text is there to copy by hand', async ({ p
   await expect(panel(page).getByRole('textbox', { name: 'Text to copy' })).toHaveCount(0);
   await page.keyboard.type('Tea');
   await page.keyboard.press('Enter');
-  await expect(panel(page).getByLabel('Text to copy')).toHaveValue(/about: Tea\n/);
-  await expect(panel(page).getByLabel('Text to copy')).toBeFocused();
+  await expect(panel(page).getByRole('textbox', { name: 'Text to copy' })).toHaveValue(/about: Tea\n/);
+  await expect(panel(page).getByRole('textbox', { name: 'Text to copy' })).toBeFocused();
 });
 
 test('a file dropped on the page opens, and a broken one opens the panel', async ({ page }) => {
@@ -220,6 +220,15 @@ test('keys and pinches in the panel stay there, and work on the cards again afte
   await page.keyboard.press('Escape');
   await expect(panel(page)).toBeHidden();
   await expect(page.locator('#topic option:checked')).toHaveText('One second');
+
+  // A key in the very moment after closing counts too, before the browser reports the closing.
+  await openPanel(page);
+  await panel(page).evaluate((element) => {
+    element.querySelector<HTMLElement>('.own-close')?.click();
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  });
+  await expect(page.locator('.card[data-focus="true"]')).toHaveAttribute('data-id', '0.0');
+  await page.reload();
   const first = await page.locator('[data-id="0.0"] .card-title').textContent();
   await expectKeysAndPinch(page, 'One second', first ?? '');
 });

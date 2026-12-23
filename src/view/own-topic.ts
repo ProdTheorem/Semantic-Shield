@@ -31,6 +31,9 @@ const button = (textContent: string, click: () => void): HTMLButtonElement => {
   return element;
 };
 
+/** After the panel the focus is on it or on the menu, which would both keep the arrow keys for themselves. */
+const releaseKeys = (): void => (document.activeElement as HTMLElement | null)?.blur();
+
 /** Copies text and says so. If the browser refuses, it shows the text to copy by hand. */
 function copier() {
   const said = el('p', { className: 'own-said', role: 'status' });
@@ -105,11 +108,15 @@ export function buildOwnTopic(
     ask,
     answer,
     ...(own.size > 0 ? [keptTopics()] : []),
-    Object.assign(button('Close', () => dialog.close()), { className: 'own-close' }),
+    Object.assign(button('Close', shut), { className: 'own-close' }),
   );
   for (const type of KEPT_EVENTS) dialog.addEventListener(type, (event) => event.stopPropagation());
-  // The browser gives the focus back to the menu, which would keep the arrow keys for itself.
-  dialog.addEventListener('close', () => (document.activeElement as HTMLElement | null)?.blur());
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    shut();
+  });
+  // For when the browser closes it without asking, which it may do on a second Escape.
+  dialog.addEventListener('close', releaseKeys);
   document.body.append(dialog);
 
   function open(): void {
@@ -117,6 +124,12 @@ export function buildOwnTopic(
     if (dialog.open) return;
     dialog.showModal();
     subject.focus();
+  }
+
+  /** The browser says "close" a moment after it closed, and a key pressed in between would be lost. */
+  function shut(): void {
+    dialog.close();
+    releaseKeys();
   }
 
   function explore(): void {

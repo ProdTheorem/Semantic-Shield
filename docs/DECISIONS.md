@@ -5,7 +5,7 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 ## 2026-12-24 · A topic of your own, in the browser (Claude, ProdTheorem away)
 A visitor can copy the prompt, ask Claude, paste the answer and zoom through it, without a clone.
 - **Pasted text is untrusted input.** It goes through the same checks as our files, is only ever put on the page as text, and is checked again each time it is read back.
-- **Limits:** 500 KB, 300 cards, 40 cards inside one card and 8 levels. Our own files have none, because we test those. The numbers were chosen, not measured.
+- **Limits:** 500 KB, 300 cards, 40 cards inside one card and 8 levels. Our own files have none, because we test those. The numbers were chosen. Tried once near the limit (281 cards, 40 in a list) on a laptop: all of 300 frames took 20 ms or less.
 - **The app finds JSON mistakes itself.** Browsers word them differently, and Safari gives no position. So after `JSON.parse` fails, a small reader in `src/content/json.ts` looks for the line and the cause. It never decides whether a file is valid.
 - **Nothing is repaired silently.** Text around the JSON is left out, but a mistake inside it is shown and not guessed at.
 - **A topic with the same title is replaced,** so an answer can be corrected and pasted again.

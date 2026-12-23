@@ -1,0 +1,85 @@
+/** The layout sees only the shape of the content, never its text. */
+export interface Shape {
+  id: string;
+  children: Shape[];
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** How many cards this one sits inside. */
+  depth: number;
+}
+
+export interface LayoutInput {
+  root: Shape;
+  width: number;
+  height: number;
+  /** 0 shows the whole topic, 1 shows one of its cards full size, and so on. */
+  zoom: number;
+  /** How much attention each child of a card gets. The numbers for one card add up to 1. */
+  attention: (id: string) => readonly number[];
+  /** 0 keeps resting cards equal; 1 gives all spare space to the card in focus. */
+  openness: number;
+}
+
+export const HEADER = 140;
+const ROW = 38;
+const GAP = 6;
+const INSET = 14;
+
+const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+
+/**
+ * Shares a fixed height between cards. `takeover` runs from 0 (resting list) to 1 (the card in
+ * focus has everything). The result always adds up to `total`, so space is moved, never created.
+ */
+export function shareHeight(
+  total: number,
+  attention: readonly number[],
+  openness: number,
+  takeover: number,
+): number[] {
+  const count = attention.length;
+  const positive = attention.map((value) => Math.max(0, value));
+  const sum = positive.reduce((a, b) => a + b, 0) || 1;
+  const row = Math.min(ROW, total / count);
+  const spare = total - row * count;
+  return positive.map((value) => {
+    const focus = value / sum;
+    const resting = row + spare * (openness * focus + (1 - openness) / count);
+    return (1 - takeover) * resting + takeover * total * focus;
+  });
+}
+
+export function computeLayout(input: LayoutInput): Map<string, Box> {
+  const boxes = new Map<string, Box>();
+
+  const place = (shape: Shape, box: Box, takeover: number): void => {
+    boxes.set(shape.id, box);
+    const count = shape.children.length;
+    if (count === 0) return;
+
+    const rest = 1 - takeover;
+    const header = Math.min(box.height, HEADER * rest);
+    const inner = Math.max(0, box.height - header - INSET * rest);
+    const gap = Math.min(GAP * rest, inner / (count * 4));
+    const attention = input.attention(shape.id);
+    const heights = shareHeight(inner - gap * (count - 1), attention, input.openness, takeover);
+
+    let y = box.y + header;
+    shape.children.forEach((child, index) => {
+      const height = heights[index] ?? 0;
+      const depth = box.depth + 1;
+      const childBox = { x: box.x + INSET * rest, y, width: box.width - 2 * INSET * rest, height, depth };
+      place(child, childBox, clamp01(input.zoom - depth) * clamp01(attention[index] ?? 0));
+      y += height + gap;
+    });
+  };
+
+  const { root, width, height, zoom } = input;
+  place(root, { x: 0, y: 0, width, height, depth: 0 }, clamp01(zoom));
+  return boxes;
+}

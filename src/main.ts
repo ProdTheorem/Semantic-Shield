@@ -1,1 +1,190 @@
-export {};
+import oneSecond from '../content/one-second.json';
+import { loadContent } from './content/content';
+import { computeLayout, type Box, type Shape } from './layout/layout';
+import { spring, step, type Spring } from './motion/spring';
+import { Navigator } from './navigation/navigator';
+import { buildControls, loadFeel } from './view/controls';
+import { Stage } from './view/stage';
+import './view/style.css';
+
+const PINCH_PER_LEVEL = 110;
+const LARGEST_STEP = 0.25;
+const RELEASE_MS = 115;
+const REDUCED_MOTION_SPEED = 200;
+
+const byId = (id: string): HTMLElement => {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing #${id}`);
+  return element;
+};
+
+const root = loadContent(oneSecond);
+const host = byId('stage');
+const trail = byId('trail');
+const status = byId('status');
+const nav = new Navigator(root);
+const stage = new Stage(host, root);
+const feel = loadFeel();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const zoom = spring(0);
+const attention = new Map<string, Spring[]>();
+const prepare = (card: Shape): void => {
+  attention.set(card.id, card.children.map(() => spring(1 / card.children.length)));
+  card.children.forEach(prepare);
+};
+prepare(root);
+
+let boxes = new Map<string, Box>();
+let size = { width: 0, height: 0 };
+let frame = 0;
+let lastTime = 0;
+let releaseTimer = 0;
+
+const layoutAt = (at: number, read: (s: Spring) => number): Map<string, Box> =>
+  computeLayout({
+    root,
+    ...size,
+    zoom: at,
+    openness: feel.openness,
+    attention: (id) => (attention.get(id) ?? []).map(read),
+  });
+
+function aim(): void {
+  zoom.target = nav.target(feel.pull);
+  for (const [id, springs] of attention) {
+    const focus = nav.focusOf(id);
+    springs.forEach((s, index) => {
+      s.target = focus === undefined ? 1 / springs.length : Number(index === focus);
+    });
+  }
+  const path = nav.path();
+  const names = path.map((shape) => titles.get(shape.id) ?? '');
+  if (trail.textContent !== names.join('  /  ')) trail.textContent = names.join('  /  ');
+  const focused = path.at(-1);
+  const child = focused?.children[nav.focusOf(focused.id) ?? -1];
+  const announcement = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
+  if (status.textContent !== announcement) status.textContent = announcement;
+  if (!frame) {
+    lastTime = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+}
+
+function tick(now: number): void {
+  const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+  lastTime = now;
+  const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
+  let moving = step(zoom, speed, dt);
+  for (const springs of attention.values()) {
+    for (const s of springs) moving = step(s, speed, dt) || moving;
+  }
+  draw();
+  frame = moving ? requestAnimationFrame(tick) : 0;
+}
+
+function draw(): void {
+  boxes = layoutAt(zoom.value, (s) => s.value);
+  const current = nav.current();
+  stage.draw(boxes, current.children[nav.focusOf(current.id) ?? -1]?.id ?? current.id);
+}
+
+/** The child of `card` at a height on the stage, or the nearest one when `nearest` is set. */
+function childAt(card: Shape, y: number, from: Map<string, Box>, nearest: boolean): number {
+  let best = -1;
+  let bestDistance = Infinity;
+  card.children.forEach((child, index) => {
+    const box = from.get(child.id);
+    if (!box) return;
+    const distance = Math.max(box.y - y, y - (box.y + box.height), 0);
+    if (distance < bestDistance) {
+      best = index;
+      bestDistance = distance;
+    }
+  });
+  return nearest || bestDistance === 0 ? best : -1;
+}
+
+const stageY = (event: MouseEvent): number => event.clientY - host.getBoundingClientRect().top;
+
+function zoomBy(levels: number, y: number): void {
+  nav.zoomBy(levels, (card) => {
+    const depth = card.id.split('.').length - 1;
+    return childAt(card, y, layoutAt(depth, (s) => s.target), true);
+  });
+  aim();
+}
+
+const titles = new Map<string, string>();
+const collect = (card: typeof root): void => {
+  titles.set(card.id, card.title);
+  card.children.forEach(collect);
+};
+collect(root);
+
+function measure(): void {
+  size = { width: host.clientWidth, height: host.clientHeight };
+  draw();
+}
+
+// Measure before listening, so the very first pointer movement already finds a card.
+measure();
+new ResizeObserver(measure).observe(host);
+
+host.addEventListener('pointermove', (event) => {
+  nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
+  aim();
+});
+
+host.addEventListener(
+  'wheel',
+  (event) => {
+    // Chrome, Edge and Firefox report a trackpad pinch as a wheel event with Ctrl held.
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const levels = (-event.deltaY / PINCH_PER_LEVEL) * feel.pinch;
+    zoomBy(Math.max(-LARGEST_STEP, Math.min(LARGEST_STEP, levels)), stageY(event));
+    clearTimeout(releaseTimer);
+    releaseTimer = window.setTimeout(() => {
+      if (feel.pull > 0) nav.settle();
+      aim();
+    }, RELEASE_MS);
+  },
+  { passive: false },
+);
+
+host.addEventListener('click', (event) => {
+  nav.settle();
+  nav.focusChild(childAt(nav.current(), stageY(event), boxes, true));
+  zoomBy(1, stageY(event));
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const middle = size.height / 2;
+  switch (event.key) {
+    case 'ArrowDown':
+    case 'ArrowUp':
+      nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
+      aim();
+      break;
+    case 'Enter':
+    case 'ArrowRight':
+      nav.settle();
+      zoomBy(1, middle);
+      break;
+    case 'Escape':
+    case 'ArrowLeft':
+      nav.settle();
+      zoomBy(-1, middle);
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+});
+
+
+buildControls(byId('controls'), feel, aim);
+aim();

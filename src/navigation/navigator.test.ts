@@ -1,0 +1,55 @@
+import { beforeEach, expect, it } from 'vitest';
+import type { Shape } from '../layout/layout';
+import { Navigator } from './navigator';
+
+const root: Shape = {
+  id: '0',
+  children: [
+    { id: '0.0', children: [{ id: '0.0.0', children: [] }] },
+    { id: '0.1', children: [{ id: '0.1.0', children: [] }] },
+  ],
+};
+let nav: Navigator;
+const second = (card: Shape): number => card.children.length - 1;
+
+beforeEach(() => {
+  nav = new Navigator(root);
+});
+
+it('zooms into the card under the pointer and settles on a clear level', () => {
+  nav.zoomBy(0.6, second);
+  expect(nav.target(1)).toBeGreaterThan(0.5);
+  nav.settle();
+  expect(nav.target(1)).toBe(1);
+  expect(nav.current().id).toBe('0.1');
+});
+
+it('falls back if you let go early', () => {
+  nav.zoomBy(0.3, second);
+  nav.settle();
+  expect(nav.target(1)).toBe(0);
+});
+
+it('stops at the deepest card and at the whole topic', () => {
+  for (let i = 0; i < 30; i++) nav.zoomBy(0.2, second);
+  expect(nav.target(1)).toBe(2);
+  expect(nav.current().id).toBe('0.1.0');
+  for (let i = 0; i < 30; i++) nav.zoomBy(-0.2, second);
+  expect(nav.target(1)).toBe(0);
+});
+
+it('comes back to the same view after zooming in and out', () => {
+  nav.focusChild(1);
+  nav.zoomBy(1, () => 0);
+  nav.zoomBy(-1, () => 0);
+  expect(nav.target(1)).toBe(0);
+  expect(nav.focusOf('0')).toBe(1);
+});
+
+it('moves with the arrow keys and stops at the ends', () => {
+  nav.moveFocus(1);
+  expect(nav.focusOf('0')).toBe(0);
+  nav.moveFocus(1);
+  nav.moveFocus(1);
+  expect(nav.focusOf('0')).toBe(1);
+});

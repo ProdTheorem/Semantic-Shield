@@ -2,7 +2,7 @@ import type { Card } from '../content/content';
 import { detailFor, type Detail } from '../layout/detail';
 import type { Box } from '../layout/layout';
 
-interface CardView {
+export interface CardView {
   card: Card;
   parent: CardView | undefined;
   element: HTMLElement;
@@ -53,9 +53,14 @@ export class Stage {
     }
   }
 
+  /** The cards on screen, as of the last `draw`, for the debug overlay to read. */
+  onScreen(): readonly Readonly<CardView>[] {
+    return this.views.filter((view) => view.shown);
+  }
+
   /** The cards that can be seen, as of the last `draw`. */
   visible(): Set<string> {
-    return new Set(this.views.filter((view) => view.shown).map((view) => view.card.id));
+    return new Set(this.onScreen().map((view) => view.card.id));
   }
 
   private add(card: Card, parent: CardView | undefined, depth: number): void {

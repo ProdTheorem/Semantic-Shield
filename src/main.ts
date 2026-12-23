@@ -6,6 +6,7 @@ import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
 import { buildControls, loadFeel } from './view/controls';
+import { DebugOverlay } from './view/debug';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
 import { Stage } from './view/stage';
@@ -56,6 +57,7 @@ const prepare = (card: Shape): void => {
 prepare(root);
 
 let boxes = new Map<string, Box>();
+const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
 let frame = 0;
 let lastTime = 0;
@@ -94,7 +96,8 @@ function aim(): void {
 }
 
 function tick(now: number): void {
-  const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+  const elapsed = now - lastTime;
+  const dt = Math.min(0.05, Math.max(0, elapsed / 1000));
   lastTime = now;
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
@@ -106,6 +109,7 @@ function tick(now: number): void {
     aim();
     moving = true;
   }
+  debug.frame(elapsed, moving);
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
 
@@ -170,6 +174,7 @@ host.style.minHeight = `${heightForInner(mostInner(root)) + 12}px`;
 function measure(): void {
   size = { width: host.clientWidth, height: host.clientHeight };
   draw();
+  debug.redraw();
 }
 
 // Measure before listening, so the very first pointer movement already finds a card.

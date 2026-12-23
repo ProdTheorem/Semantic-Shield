@@ -4,10 +4,10 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   workers: 3,
-  // Frame times are only reliable when nothing else is running, so that test goes last, alone.
+  // Frame times are only reliable when nothing else is running, so those tests go last, one by one.
   projects: [
     { name: 'behaviour', grepInvert: /criterion 1/ },
-    { name: 'smoothness', grep: /criterion 1/, dependencies: ['behaviour'] },
+    { name: 'smoothness', grep: /criterion 1/, dependencies: ['behaviour'], workers: 1 },
   ],
   use: {
     baseURL: 'http://localhost:4173',

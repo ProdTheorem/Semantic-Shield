@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · How the debug overlay works
+- **One canvas, only in the page while it is on.** While it is off, a frame costs one check.
+- **The engine calls it after drawing the cards**, so it never runs a frame behind them. It only reads state.
+- **The switching heights come from `detail.ts`**, the same place the engine gets them, so the overlay cannot show something else than what happens.
+- **"Share" is a card's part of the height it divides with the cards beside it**, so those always add up to 100%. It is not the share in the content file.
+- **The rulers lie over the right side of the cards** (Oscar), dimmed underneath. The names of linked cards use the space beside the cards, and must stay readable and clickable. The alternative was the left margin, with the graphs and no legend along the bottom.
+
 ## 2026-12-23 · Review step, licence and release (Oscar)
 - **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before Oscar sees it, because reviewers can be wrong.
 - **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.

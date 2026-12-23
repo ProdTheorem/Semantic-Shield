@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 /** Sends pinches the way Chrome reports them: wheel events with Ctrl held. */
 async function pinch(page: Page, delta: number, times: number): Promise<void> {
@@ -53,8 +53,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-focus="true"]')).not.toHaveAttribute('data-id', '0');
 });
 
-test('criterion 1: smooth, at least 95% of frames take 20 ms or less', async ({ page }, info) => {
-  test.skip(Boolean(process.env.CI), 'The brief sets this target for a real laptop, not a CI machine');
+async function expectSmooth(page: Page, info: TestInfo): Promise<void> {
   const recording = page.evaluate(
     () =>
       new Promise<{ frames: number[]; moved: number }>((resolve) => {
@@ -86,6 +85,18 @@ test('criterion 1: smooth, at least 95% of frames take 20 ms or less', async ({ 
   console.log(result);
   expect(moved, 'the card really was zooming').toBeGreaterThan(50);
   expect(quick).toBeGreaterThanOrEqual(0.95);
+}
+
+test.describe('criterion 1: smooth, at least 95% of frames take 20 ms or less', () => {
+  test.skip(Boolean(process.env.CI), 'The brief sets this target for a real laptop, not a CI machine');
+
+  test('as people see it', ({ page }, info) => expectSmooth(page, info));
+
+  test('with the debug overlay on', async ({ page }, info) => {
+    await page.keyboard.press('d');
+    await expect(page.locator('#debug-overlay')).toBeVisible();
+    await expectSmooth(page, info);
+  });
 });
 
 test('criterion 2: reversing halfway carries on from where the cards are', async ({ page }) => {

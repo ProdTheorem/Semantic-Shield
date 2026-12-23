@@ -1,3 +1,4 @@
+import { checkFields, kind } from './fields';
 import { connect, readLinks, type Wanted } from './links';
 
 /** One card. Cards can hold more cards, to any depth. */
@@ -29,23 +30,32 @@ export function loadContent(raw: unknown): Card {
 }
 
 function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
-  if (typeof raw !== 'object' || raw === null) throw new Error(`Card ${id} is not an object`);
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error(`Card ${id} must be an object, not ${kind(raw)}`);
+  }
   const source = raw as Record<string, unknown>;
+  const { title } = source;
+  const name = typeof title === 'string' && title.trim() !== '' ? `Card ${id} ("${title}")` : `Card ${id}`;
+  // First, so that "titel" is reported as a misspelling and not as a missing title.
+  checkFields(source, name);
 
   const text = (key: keyof typeof MAX_LENGTH): string => {
     const value = source[key];
-    if (typeof value !== 'string' || value.trim() === '') throw new Error(`Card ${id} needs a ${key}`);
+    if (value === undefined) throw new Error(`${name}: needs a ${key}`);
+    if (typeof value !== 'string') throw new Error(`${name}: ${key} must be text, not ${kind(value)}`);
+    if (value.trim() === '') throw new Error(`${name}: ${key} is empty`);
     if (value.length > MAX_LENGTH[key]) {
-      throw new Error(`Card ${id}: ${key} is longer than ${MAX_LENGTH[key]} characters`);
+      throw new Error(`${name}: ${key} is longer than ${MAX_LENGTH[key]} characters`);
     }
     return value;
   };
 
   const { share, children = [] } = source;
   if (share !== undefined && (typeof share !== 'number' || share < 0 || share > 1)) {
-    throw new Error(`Card ${id}: share must be between 0 and 1`);
+    const got = typeof share === 'number' ? share : kind(share);
+    throw new Error(`${name}: share must be a number from 0 to 1, not ${got}`);
   }
-  if (!Array.isArray(children)) throw new Error(`Card ${id}: children must be a list`);
+  if (!Array.isArray(children)) throw new Error(`${name}: children must be a list of cards, not ${kind(children)}`);
 
   const card: Card = {
     id,

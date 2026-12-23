@@ -3,6 +3,7 @@ import { computeLayout, type Box, type Shape } from './layout/layout';
 import { spring, step, type Spring } from './motion/spring';
 import { Navigator } from './navigation/navigator';
 import { buildControls, loadFeel } from './view/controls';
+import { buildPalettePicker } from './view/palette';
 import { Stage } from './view/stage';
 import './view/style.css';
 
@@ -198,5 +199,6 @@ const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
 picker.addEventListener('change', () => location.assign(`?topic=${encodeURIComponent(picker.value)}`));
 
+buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);
 aim();

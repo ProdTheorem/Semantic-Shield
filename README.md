@@ -15,8 +15,7 @@ npm install
 npm run dev
 ```
 
-There are three topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe) and **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)). It is made for a computer, not for phones.
-There are three topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
+There are four topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe), **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
 
 | To | Do this |
 |---|---|
@@ -69,6 +68,9 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `children` | optional | The cards inside this one, to any depth |
 | `key` | optional | A name other cards can link to, unique in the file |
 | `links` | optional | Up to three keys of related cards. The way back is added for you |
+| `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
+| `measures` | optional | Two to five measured lines, each with a `name`, a `value` from 0 to 1 and a `label`. Shown in cards without inner cards |
+| `source` | optional | Where the facts come from, up to 60 characters. Shown in cards without inner cards |
 
 A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 

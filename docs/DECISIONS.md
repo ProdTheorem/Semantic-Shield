@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · Review step, licence and release (Oscar)
+- **An expert review ends every phase.** Tried once, it found four real bugs that every test had missed. Each claim is checked before Oscar sees it, because reviewers can be wrong.
+- **MIT licence,** so other developers can reuse the engine as long as they keep the copyright notice. The licence file comes with the README.
+- **The repository stays private for now.** The README and the links in One second come first; going public and a live demo are decided after that.
+
 ## 2026-12-23 · A pinch belongs to the cards only where the cards are (Oscar)
 Pinching worked anywhere on the page, which also blocked trackpad magnification, something people with low vision may rely on. Now a pinch or Ctrl+scroll controls the cards only on the cards, the link names and the space beside them, up to where the names end. Everywhere else, such as the header, the footer and the left margin, it belongs to the browser. The area is the same whether or not names are showing, so it never changes under the pointer.
 Replaces "Pinching works anywhere on the page" under linked cards.

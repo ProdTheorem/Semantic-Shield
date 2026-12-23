@@ -29,3 +29,4 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 ## Learning from mistakes
 - Log a first mistake in docs/MISTAKES.md. If it happens twice, propose a rule plus a check that prevents it.
 - At the end of each phase, review these rules and suggest which to delete.
+- At the end of each phase, have reviewers from different fields look at the project. Check every claim before showing it to Oscar.

@@ -55,6 +55,8 @@ export class LinkLayer {
   private lane = LANE;
   private nameWidth = NAME_WIDTH.max;
   private size = { width: 0, height: 0 };
+  /** What was drawn last, to draw again when the names have moved. */
+  private last: Parameters<LinkLayer['draw']> | undefined;
 
   constructor(
     private readonly host: HTMLElement,
@@ -108,6 +110,7 @@ export class LinkLayer {
     focusId: string,
     journey: { from: string; to: string } | undefined,
   ): void {
+    this.last = [boxes, visible, focusId, journey];
     const active = journey?.from ?? focusId;
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
@@ -169,6 +172,8 @@ export class LinkLayer {
       group.height = group.tags.offsetHeight;
       for (const line of group.lines) line.middle = line.name.offsetTop + line.name.offsetHeight / 2;
     }
+    // The cards may keep their size while the names move, and then nothing else would draw them.
+    if (this.last) this.draw(...this.last);
   }
 
   /**

@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-23 · What you see must be readable and true
+From the expert review. Chosen by Claude; ProdTheorem can change them.
+- **In the path, the cards around you shorten first,** down to a stub that can still be clicked. Only then does the name of the card you are in wrap. It is never cut off.
+- **The large number follows the text** in one column. When a card gets too small, its bottom edge cuts the number off. The alternative, fading it out faster, would still let the two cross.
+- **The zoom cursor shows only where a click zooms in.**
+
 ## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
 From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.
 - **During a journey a pinch adds to what is on screen,** not to where the journey was heading. A small pinch just after leaving keeps you at the card you came from. The test "pinching during a journey takes over" expected the whole topic; ProdTheorem chose the new outcome after seeing both.

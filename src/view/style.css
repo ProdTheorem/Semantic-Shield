@@ -69,11 +69,10 @@ header, footer {
 #trail {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.5;
+  display: flex;
+  align-items: center;
+  line-height: 16px;
   color: var(--accent);
-  white-space: pre;
 }
 
 #trail button {
@@ -83,7 +82,18 @@ header, footer {
   background: none;
   border: 0;
   cursor: pointer;
+  /* The cards around you give up their room first, all the way, but never so much they cannot be hit. */
+  flex: 0 100000 auto;
+  min-width: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+/* Only then does the name of the card you are in wrap, onto lines the header has room for. */
+#trail [aria-current] { overflow-wrap: anywhere; }
+#trail .between { white-space: pre; }
+/* Narrower gaps leave more room for the names. */
+@media (max-width: 900px) { #trail .between { white-space: normal; padding: 0 6px; } }
 #trail button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 #topic {
@@ -114,6 +124,8 @@ header, footer {
   touch-action: none;
   user-select: none;
 }
+/* Where a click would not take you further in. */
+#stage.no-zoom { cursor: default; }
 
 /* Registered, so the corner marks can glide instead of jump. */
 @property --edge { syntax: '<color>'; inherits: false; initial-value: transparent; }
@@ -166,18 +178,23 @@ header, footer {
 .card-label { font: 12px/1 var(--mono); color: var(--text-dim); transition: color 165ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-label { color: var(--accent); }
 
-/* A fixed text width means lines never re-wrap while a card changes size. */
-.card-summary, .card-detail {
+/* One column under the title, so the large number can never lie on the text. The card cuts off what
+   does not fit. A fixed text width means lines never re-wrap while a card changes size. */
+.card-body {
   position: absolute;
-  left: 14px;
+  inset: 36px auto 20px 14px;
   /* Depends on the window, not on the card, for the same reason. */
   width: min(600px, 100vw - 160px);
+  display: flex;
+  flex-direction: column;
+}
+.card-body > * { flex: none; }
+.card-summary, .card-detail {
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 180ms, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.card-summary { top: 36px; }
-.card-detail { top: 66px; color: var(--text-dim); transition-delay: 25ms; }
+.card-detail { margin-block: 8px; color: var(--text-dim); transition-delay: 25ms; }
 .card:not([data-detail='0']) .card-summary,
 .card:is([data-detail='2'], [data-detail='3']) .card-detail { opacity: 1; transform: none; }
 
@@ -192,9 +209,9 @@ header, footer {
 }
 
 .card-figure {
-  position: absolute;
-  left: 14px;
-  bottom: 20px;
+  /* At the bottom while there is room, otherwise right after the text. */
+  margin-top: auto;
+  align-self: flex-start;
   font: 64px/1 var(--mono);
   color: var(--accent);
   white-space: nowrap;

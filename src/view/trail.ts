@@ -16,8 +16,16 @@ export function buildTrail(host: HTMLElement, goTo: (level: number) => void): (p
         const crumb = document.createElement(last ? 'span' : 'button');
         crumb.textContent = title;
         if (last) crumb.ariaCurrent = 'location';
-        else crumb.addEventListener('click', () => goTo(level));
-        return last ? [crumb] : [crumb, '  /  '];
+        else {
+          // The name may be cut short on screen.
+          crumb.title = title;
+          crumb.addEventListener('click', () => goTo(level));
+        }
+        if (last) return [crumb];
+        const between = document.createElement('span');
+        between.className = 'between';
+        between.textContent = '  /  ';
+        return [crumb, between];
       }),
     );
   };

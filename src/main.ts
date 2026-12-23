@@ -119,6 +119,21 @@ function draw(): void {
   const { id } = nav.place();
   stage.draw(boxes, id);
   links.draw(boxes, stage.visible(), id, journey.current);
+  showCursor();
+}
+
+/** Where the pointer was last seen, from the top of the stage. */
+let pointerY: number | undefined;
+
+/** Whether a click there opens a card. Above the first inner card is the text of the card you are in. */
+function opensAt(card: Shape, y: number): boolean {
+  const start = boxes.get(card.children[0]?.id ?? '');
+  return start !== undefined && y >= start.y;
+}
+
+/** Also after a move with the keys, when the cards change under a pointer that rests. */
+function showCursor(): void {
+  host.classList.toggle('no-zoom', pointerY !== undefined && !opensAt(nav.current(), pointerY));
 }
 
 /** The most any part still has to move. */
@@ -204,6 +219,8 @@ measure();
 new ResizeObserver(measure).observe(host);
 
 host.addEventListener('pointermove', (event) => {
+  pointerY = stageY(event);
+  showCursor();
   // Cards passing under the pointer during a journey were not chosen by it.
   if (journey.current) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
@@ -240,9 +257,7 @@ document.body.addEventListener(
 host.addEventListener('click', (event) => {
   nav.settle();
   const card = nav.current();
-  // Above its first child is the text of the card you are already in.
-  const start = boxes.get(card.children[0]?.id ?? '');
-  if (!start || stageY(event) < start.y) return;
+  if (!opensAt(card, stageY(event))) return;
   nav.forgetDeeper();
   nav.focusChild(childAt(card, stageY(event), boxes, true));
   zoomBy(1, first);

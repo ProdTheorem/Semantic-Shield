@@ -72,8 +72,10 @@ export class Stage {
 
     const head = make('card-head');
     head.append(make('card-title', card.title), make('card-label', card.label));
-    element.append(head, make('card-summary', card.summary), make('card-detail', card.detail));
-    if (card.children.length === 0) element.append(make('card-figure', card.label));
+    const body = make('card-body');
+    body.append(make('card-summary', card.summary), make('card-detail', card.detail));
+    if (card.children.length === 0) body.append(make('card-figure', card.label));
+    element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
       const bar = make('card-bar');

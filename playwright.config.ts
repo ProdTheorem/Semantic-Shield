@@ -2,7 +2,13 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  workers: 1,
+  fullyParallel: true,
+  workers: 3,
+  // Frame times are only reliable when nothing else is running, so that test goes last, alone.
+  projects: [
+    { name: 'behaviour', grepInvert: /criterion 1/ },
+    { name: 'smoothness', grep: /criterion 1/, dependencies: ['behaviour'] },
+  ],
   use: {
     baseURL: 'http://localhost:4173',
     channel: 'chrome',

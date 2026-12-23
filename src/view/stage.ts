@@ -1,0 +1,76 @@
+import type { Card } from '../content/content';
+import { detailFor, type Detail } from '../layout/detail';
+import type { Box } from '../layout/layout';
+
+interface CardView {
+  card: Card;
+  parent: CardView | undefined;
+  element: HTMLElement;
+  detail: Detail;
+  shown: boolean;
+}
+
+const make = (className: string, text = ''): HTMLElement => {
+  const element = document.createElement('div');
+  element.className = className;
+  element.textContent = text;
+  return element;
+};
+
+/** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
+export class Stage {
+  private readonly views: CardView[] = [];
+
+  constructor(
+    private readonly host: HTMLElement,
+    root: Card,
+  ) {
+    this.add(root, undefined, 0);
+  }
+
+  draw(boxes: ReadonlyMap<string, Box>, focusId: string | undefined): void {
+    for (const view of this.views) {
+      const box = boxes.get(view.card.id);
+      if (!box) continue;
+      const { style, dataset } = view.element;
+
+      const shown = box.height > 1 && (!view.parent || (view.parent.shown && view.parent.detail === 3));
+      if (shown !== view.shown) {
+        view.shown = shown;
+        dataset.shown = String(shown);
+      }
+      const detail = detailFor(box.height, view.detail);
+      if (detail !== view.detail) {
+        view.detail = detail;
+        dataset.detail = String(detail);
+      }
+      dataset.focus = String(view.card.id === focusId);
+      style.transform = `translate(${box.x}px, ${box.y}px)`;
+      style.width = `${box.width}px`;
+      style.height = `${box.height}px`;
+    }
+  }
+
+  private add(card: Card, parent: CardView | undefined, depth: number): void {
+    const element = make('card');
+    element.style.zIndex = String(depth);
+    element.dataset.id = card.id;
+    element.dataset.detail = '0';
+    element.dataset.shown = 'false';
+
+    const head = make('card-head');
+    head.append(make('card-title', card.title), make('card-label', card.label));
+    element.append(head, make('card-summary', card.summary), make('card-detail', card.detail));
+    if (card.children.length === 0) element.append(make('card-figure', card.label));
+    if (card.share !== undefined) {
+      const bar = make('card-bar');
+      bar.style.setProperty('--share', String(card.share));
+      element.append(bar);
+    }
+
+    const view: CardView = { card, parent, element, detail: 0, shown: false };
+    this.views.push(view);
+    this.host.append(element);
+    for (const child of card.children) this.add(child, view, depth + 1);
+  }
+}

@@ -24,7 +24,8 @@ export function loadTopics(files: Record<string, string>): Topics {
 
 function parse(text: string): unknown {
   try {
-    return JSON.parse(text) as unknown;
+    // Some editors put an invisible mark at the start of a file.
+    return JSON.parse(text.replace(/^\uFEFF/, '')) as unknown;
   } catch (error) {
     throw new Error(`not valid JSON: ${(error as Error).message}`, { cause: error });
   }

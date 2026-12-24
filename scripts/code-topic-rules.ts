@@ -17,6 +17,11 @@
 import ts from 'typescript';
 
 export const MAX_CARDS = 7;
+/** The longest `source` a content file may have. */
+const MAX_SOURCE = 60;
+
+const lineLabel = ({ lines }: { lines: number }): string => `${lines} ${lines === 1 ? 'line' : 'lines'}`;
+
 const ENTRY = 'src/main.ts';
 const ROOT = 'src/';
 
@@ -275,7 +280,7 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
     const title = text.title ?? titleOf(unit);
     const summary = text.summary ?? first;
     const detail = text.detail ?? rest;
-    const label = `${unit.lines} ${unit.lines === 1 ? 'line' : 'lines'}`;
+    const label = lineLabel(unit);
 
     for (const [field, value] of Object.entries({ title, label, summary, detail })) {
       const max = limits[field as keyof Limits] - (field === 'detail' ? note.length : 0);
@@ -292,7 +297,7 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
       summary,
       detail: detail + note,
       kind: unit.kind === 'folder' || unit.kind === 'file' ? unit.kind : 'function',
-      ...(kept.length === 0 ? innermost(unit, around, label) : {}),
+      ...(kept.length === 0 ? innermost(unit, around, label, problems) : {}),
       ...(links.has(unit.path) ? { links: links.get(unit.path) } : {}),
       ...(kept.length > 0 ? { children: kept.map((child) => toCard(child, unit)) } : {}),
     };
@@ -314,12 +319,13 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
 }
 
 /** What only a card without inner cards shows: how much of its file or folder it is, and where to find it. */
-function innermost(unit: Unit, around: Unit | undefined, label: string): Partial<TopicCard> {
+function innermost(unit: Unit, around: Unit | undefined, label: string, problems: string[]): Partial<TopicCard> {
   const source = unit.path.replace(/#.*/, '');
+  if (source.length > MAX_SOURCE) problems.push(`${source}: the path is longer than ${MAX_SOURCE} characters`);
   if (!around || around.lines === 0) return { source };
   const value = Math.round((unit.lines / around.lines) * 1000) / 1000;
   const whole = around.kind === 'file' ? 'The whole file' : 'The whole folder';
-  return { source, measures: [{ name: 'This part', value, label }, { name: whole, value: 1, label: `${around.lines} lines` }] };
+  return { source, measures: [{ name: 'This part', value, label }, { name: whole, value: 1, label: lineLabel(around) }] };
 }
 
 /** Reads the limits of the content format from the code that enforces them, so they are written once. */

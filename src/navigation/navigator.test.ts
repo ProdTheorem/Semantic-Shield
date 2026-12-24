@@ -83,3 +83,12 @@ it.each([0, 0.3, 0.77, 1, 1.5, 2])('holds at the zoom on screen, %d, whatever th
     expect(nav.target(pull)).toBeCloseTo(zoom, 4);
   }
 });
+
+it('can keep the way to one more card, but not what was open inside it', () => {
+  nav.goTo({ id: '0.1.0', level: 1 });
+  nav.goTo({ id: '0.0', level: 0 });
+  nav.forgetDeeper('0.1.0');
+  expect(nav.focusOf('0.1')).toBe(0);
+  nav.forgetDeeper('0.1');
+  expect(nav.focusOf('0.1')).toBeUndefined();
+});

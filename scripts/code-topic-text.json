@@ -304,10 +304,6 @@
     "summary": "Draws the tiny chart: the measured lines, or the cards inside.",
     "detail": "It draws nothing with fewer than two numbers, and fades when the inner cards appear, because they say the same thing better."
   },
-  "src/view/extras.ts#linkCount": {
-    "summary": "Counts the links out of a card and into it.",
-    "detail": "It hints that there is somewhere to go before you open the card."
-  },
   "src/view/extras.ts#facts": {
     "summary": "Builds the measured lines and the source.",
     "detail": "Only for cards without inner cards. In the others, the inner cards take that space."
@@ -315,5 +311,173 @@
   "src/view/extras.ts#factRows": {
     "summary": "How many lines the facts need.",
     "detail": "The stage uses it to know when they fit."
+  },
+  "src/content/scores.ts": {
+    "summary": "Reads the dimensions of a topic and the scores of its cards.",
+    "detail": "The top card names what cards are compared on. Each score says whether it was measured or is our own judgement, so one is never taken for the other."
+  },
+  "src/content/scores.ts#Scores": {
+    "summary": "A card's value on each dimension, and where it comes from.",
+    "detail": "Values run from 0 to 1, in the order the top card names the dimensions."
+  },
+  "src/content/scores.ts#Scored": {
+    "summary": "The parts of a card that let it be compared.",
+    "detail": "Dimensions belong to the top card and scores to the cards inside it."
+  },
+  "src/content/scores.ts#readScored": {
+    "summary": "Reads and checks the dimensions or scores of one card.",
+    "detail": "A wrong count, a value out of range or a measured score without a source is named, like every other mistake."
+  },
+  "src/content/scores.ts#mostSimilar": {
+    "summary": "Finds the card whose scores are closest.",
+    "detail": "It only measures the distance between numbers, so it works for any subject. The earlier card wins a tie."
+  },
+  "src/view/radar.ts": {
+    "summary": "Draws a card's scores as a radar chart.",
+    "detail": "The most similar card is dashed over it, and the chart reads out every value to a screen reader."
+  },
+  "src/view/radar.ts#radar": {
+    "summary": "Builds the chart of one card.",
+    "detail": "Colours come from the page, so every palette works, and the caption says whether the scores were measured."
+  },
+  "src/layout/layout.ts#heightWithRoom": {
+    "summary": "The height at which a card can make room for a chart.",
+    "detail": "Its inner cards first get enough height to show their summaries, so a chart never takes it from them."
+  },
+  "src/layout/detail.ts#chartNeeds": {
+    "summary": "The height a card needs before its chart can show.",
+    "detail": "A card without inner cards puts the chart below its facts, and one with them makes room above."
+  },
+  "src/layout/detail.ts#chartFits": {
+    "summary": "Whether the chart fits, with slack.",
+    "detail": "The same hysteresis as for the other facts, so it cannot flicker."
+  },
+  "src/content/json.ts": {
+    "summary": "Reads JSON and says where a mistake in it is.",
+    "detail": "Browsers word their own messages differently, and some give no position, so the engine finds the line itself."
+  },
+  "src/content/json.ts#JsonError": {
+    "summary": "A mistake in the JSON, with its line.",
+    "detail": "The line is left out when it cannot be worked out."
+  },
+  "src/content/own-topics.ts": {
+    "summary": "Keeps the topics a visitor added, in their own browser.",
+    "detail": "Nothing is sent anywhere. A kept topic is checked again each time it is loaded."
+  },
+  "src/content/own-topics.ts#OwnTopics": {
+    "summary": "The own topics that load, and those that no longer do.",
+    "detail": "A broken one is named with its reason, like a broken file."
+  },
+  "src/content/own-topics.ts#loadOwnTopics": {
+    "summary": "Loads every topic the visitor has kept.",
+    "detail": "It is checked again, because anything on the page can write to the storage."
+  },
+  "src/content/own-topics.ts#removeTopic": {
+    "summary": "Forgets one own topic.",
+    "detail": "Only that entry is removed from the browser's storage."
+  },
+  "src/content/own-topics.ts#missingTopic": {
+    "summary": "Explains an address that leads to a topic kept elsewhere.",
+    "detail": "An own topic exists only in the browser where it was added, so its address does not work in another."
+  },
+  "src/content/pasted.ts": {
+    "summary": "Finds and checks a topic in pasted text.",
+    "detail": "A whole answer can be pasted. Limits on size keep a huge or very deep one from bringing the page down."
+  },
+  "src/content/pasted.ts#Pasted": {
+    "summary": "A checked topic and the JSON it came from.",
+    "detail": "The JSON is kept without what stood around it."
+  },
+  "src/content/pasted.ts#readPasted": {
+    "summary": "Finds the topic in a pasted text and checks it.",
+    "detail": "The size is checked before the cards are read."
+  },
+  "src/content/pasted.ts#checkLength": {
+    "summary": "Stops a text that is too long to be a topic.",
+    "detail": "The message says how large it is and what the limit is."
+  },
+  "src/view/own-topic.ts": {
+    "summary": "The panel where a visitor adds a topic of their own.",
+    "detail": "It hands out a prompt, takes the answer and says what is wrong with it."
+  },
+  "src/view/own-topic.ts#buildOwnTopic": {
+    "summary": "Adds the entry to the topic menu and builds its panel.",
+    "detail": "The menu entry opens a panel for pasting or dropping a topic."
+  },
+  "src/view/extras.ts#linkCounts": {
+    "summary": "Counts the links out of a card and into it.",
+    "detail": "It hints that there is somewhere to go before you open the card."
+  },
+  "src/layout/detail.ts#heightForAll": {
+    "summary": "The height at which a card has shown all it has.",
+    "detail": "In a short window the page scrolls, so every card can still reach this height."
+  },
+  "src/layout/galaxy.ts": {
+    "summary": "Gives every card its box in the galaxy, at any zoom.",
+    "detail": "The galaxy is the outermost step of the same zoom. Its boxes blend into those of the list as you go in."
+  },
+  "src/layout/galaxy.ts#GalaxyBox": {
+    "summary": "A box that also says how far a card is on its way.",
+    "detail": "On its way from a dot in the galaxy to a row in the list, and from closed to open."
+  },
+  "src/layout/galaxy.ts#GalaxyInput": {
+    "summary": "What the galaxy needs to know besides the zoom.",
+    "detail": "The places of the cards, the room in the window, and the one point that stays still while zooming."
+  },
+  "src/layout/galaxy.ts#anchorForZoom": {
+    "summary": "Keeps what is under the pointer in place while zooming in.",
+    "detail": "It moves the still point, so zooming out always ends in the whole galaxy."
+  },
+  "src/layout/galaxy.ts#anchorForDrag": {
+    "summary": "Moves the galaxy along with the hand.",
+    "detail": "The closer you are, the less the still point has to move for the same drag."
+  },
+  "src/layout/galaxy.ts#overviewPoint": {
+    "summary": "Where a card lies when the whole galaxy shows.",
+    "detail": "The way out of a card leads back to this point."
+  },
+  "src/layout/nearby.ts": {
+    "summary": "Finds the card an arrow key leads to.",
+    "detail": "Each arrow has its own quarter of the plane, and the closest card in it wins. A test checks that every card can be reached."
+  },
+  "src/layout/nearby.ts#Direction": {
+    "summary": "Up, down, left or right.",
+    "detail": "One for each arrow key."
+  },
+  "src/layout/opened.ts": {
+    "summary": "Makes room for the cards that open in the galaxy.",
+    "detail": "The open card is placed first and the others step aside, each to the closest free spot."
+  },
+  "src/layout/opened.ts#OpenSize": {
+    "summary": "How large a card is when half open and fully open.",
+    "detail": "Half open it shows its title and summary, fully open all its text."
+  },
+  "src/layout/opened.ts#Item": {
+    "summary": "A card and the box it wants.",
+    "detail": "The order of the list decides who is placed first."
+  },
+  "src/layout/opened.ts#makeRoom": {
+    "summary": "How far each card steps aside, so that none covers another.",
+    "detail": "The cards are placed one by one, each at the closest free spot. It runs when something opens, not on every frame."
+  },
+  "src/layout/places.ts": {
+    "summary": "Works out where the cards of a topic lie in the galaxy.",
+    "detail": "Linked cards end up closer together. There is no chance in it, so a topic looks the same every time."
+  },
+  "src/layout/places.ts#Spot": {
+    "summary": "The middle of a card, its size and its depth.",
+    "detail": "The sizes are those in the overview, before anything opens."
+  },
+  "src/layout/places.ts#Places": {
+    "summary": "All spots, and the smallest rectangle around them.",
+    "detail": "The rectangle decides how far away you must be to see everything."
+  },
+  "src/view/sky.ts": {
+    "summary": "Draws what lies behind the cards of the galaxy.",
+    "detail": "Lines, names of dots and the running light change on every frame, so they share one canvas."
+  },
+  "src/view/sky.ts#Sky": {
+    "summary": "The canvas behind the cards, and the light on its lines.",
+    "detail": "When a card opens, a light runs along its links once, away from it."
   }
 }

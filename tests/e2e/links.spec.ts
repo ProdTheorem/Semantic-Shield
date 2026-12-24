@@ -40,25 +40,29 @@ const record = (page: Page, forMs: number) =>
 
 /** From the topic to the butter, inside the ingredients. */
 const toButter = async (page: Page): Promise<void> => {
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
   await arrived(page);
   await expect(focused(page)).toHaveText('Butter');
 };
 
 test('a link can be followed by click, and Escape returns before it goes up', async ({ page }) => {
+  // The test moves the clock, so the cards get the same 1.5 s on every machine, however slowly it draws.
+  await page.clock.install({ time: 0 });
+  const arrive = () => page.clock.runFor(1500);
   await toButter(page);
+  await arrive();
   const start = await boxes(page);
   await link(page, 'Go to Eggs and melted butter').click();
-  await arrived(page);
+  await arrive();
   await expect(focused(page)).toHaveText('Eggs and melted butter');
   await expect(page.locator('#status')).toHaveText(/^Make the batter: Eggs and melted butter.*Escape returns to Butter$/);
   await expect(link(page, 'Linked from Butter')).toBeVisible();
   await press(page, 'Escape');
-  await arrived(page);
+  await arrive();
   expect(await boxes(page)).toEqual(start);
   await press(page, 'Escape');
-  await arrived(page);
+  await arrive();
   await expect(focused(page)).toHaveText('Ingredients');
 });
 
@@ -209,14 +213,17 @@ test('pinching during a journey takes over', async ({ page }) => {
 });
 
 test('an arrow key during a journey keeps the way back', async ({ page }) => {
+  // With the clock in the test's hands the key comes 48 ms after leaving, also on a slow machine.
+  await page.clock.install({ time: 0 });
   await toButter(page);
-  await link(page, 'Go to Eggs and melted butter').click();
-  await page.waitForTimeout(100);
+  await page.clock.pauseAt(600_000);
+  await link(page, 'Go to Eggs and melted butter').dispatchEvent('click');
+  await page.clock.runFor(TICK);
   await press(page, 'ArrowDown');
-  await arrived(page);
+  await page.clock.runFor(1500);
   await expect(page.locator('#trail')).toHaveText('Swedish pancakes');
   await press(page, 'Escape');
-  await arrived(page);
+  await page.clock.runFor(1500);
   await expect(focused(page)).toHaveText('Butter');
 });
 

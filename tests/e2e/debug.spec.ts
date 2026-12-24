@@ -23,7 +23,7 @@ const drawn = (page: Page) => page.evaluate(() => (window as unknown as { drawn:
 
 test.beforeEach(async ({ page }) => {
   await countDrawing(page);
-  await page.goto('/');
+  await page.goto('/?view=list');
 });
 
 test('the key and the button both switch the debug overlay', async ({ page }) => {
@@ -110,7 +110,7 @@ for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) 
   test(`a link can be followed and returned from with the debug overlay on at ${size.width} px`, async ({ page }) => {
     const focused = page.locator('.card[data-focus="true"] .card-title');
     await page.setViewportSize(size);
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await page.keyboard.press('d');
     await expect(overlay(page)).toBeVisible();
     for (const key of ['ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown')]) await page.keyboard.press(key);

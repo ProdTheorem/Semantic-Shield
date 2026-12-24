@@ -17,10 +17,12 @@ One JSON object, which is the top card. Every card has:
 - share (optional, 0 to 1): part of the whole subject, drawn as a bar
 - children (optional): the cards inside this one
 - key (optional): a short name, unique in the file, so other cards can link to this one
-- links (optional): at most 3 keys of other cards. The way back is added automatically, so write each connection once, on one side only.
+- links (optional): at most 3, each { "to": the key of another card, "why": at most 60 characters }. The way back is added automatically, so write each connection once, on one side only.
 - kind (optional): its icon, one of moment, step, idea, item, person, scene, number, folder, file, function
 - measures (optional, only on cards with no children): 2 to 5 lines, each { "name": at most 20 characters, "value": 0 to 1, "label": at most 14 characters }. Give the largest one the value 1 and the others their part of it.
 - source (optional, only on cards with no children): where the facts come from, at most 60 characters
+- dimensions (optional, top card only): 3 to 6 names, at most 14 characters each, to compare cards on. Use them only if several cards really are comparable.
+- scores (optional, not on the top card): { "values": one number from 0 to 1 per dimension, in order, "from": "measured" or "judged" }. "measured" means counted from a source, and needs a source on the card or a dimensionsSource (at most 60 characters) on the top card. "judged" is your own opinion. Never call a guess measured.
 Use no other fields. The app refuses a file with a field it does not know.
 
 SHAPE
@@ -37,7 +39,7 @@ LABELS AND BARS
 - Use share only when you know both the part and the whole from your sources, in the same unit. Say in the detail what the bar is a part of. Otherwise leave it out.
 
 LINKS
-A link should surprise: it joins two cards in different places for a reason the reader did not expect (a person to a scene they changed, a choice to what it cost). The text of one of the two cards must make the reason clear. Do not link a card to its parent or to its neighbours just because they are related.
+A link should surprise: it joins two cards in different places for a reason the reader did not expect (a person to a scene they changed, a choice to what it cost). Its "why" is shown beside both cards, so it must make sense read from either end ("Both fill slowly and let go fast", not "This caused it"). The "why" is a claim like any other: the text of the two cards must support it. Do not link a card to its parent or to its neighbours just because they are related.
 
 FACTS
 - Open and read your sources. A search result summary is not a source.
@@ -52,7 +54,7 @@ WORK IN THIS ORDER
 1. Show me the tree of titles and links, and wait for my OK.
 2. Research.
 3. Write the JSON.
-4. Count every title, label, summary and detail against its limit, and check that every link names a key that exists.
+4. Count every title, label, summary, detail and why against its limit, and check that every link names a key that exists.
 5. Read the text once more against your notes, sentence by sentence, and fix whatever says more than the source did.
 6. Give me: the JSON in one block, then a table with one row per claim (card, claim, source link, verdict), then a list of what you are unsure about or left out.
 ```

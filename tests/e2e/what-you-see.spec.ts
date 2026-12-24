@@ -15,7 +15,7 @@ test.describe('at rest', () => {
     for (const levels of [3, 4]) {
       test(`the path keeps the card you are in readable, ${levels} levels at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto('/?topic=swedish-pancakes');
+        await page.goto('/?topic=swedish-pancakes&view=list');
         await press(page, 'ArrowDown', 'ArrowDown', ...Array<string>(levels - 1).fill('Enter'));
         const trail = page.locator('#trail');
         const crumbs = trail.locator('button, [aria-current]');
@@ -54,7 +54,7 @@ test.describe('at rest', () => {
   }
 
   test('link names follow at once when the window gets narrower', async ({ page }) => {
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
     await expect(focused(page)).toHaveText('Butter');
     const names = page.locator('.link-tags[data-shown="true"] .link');
@@ -94,7 +94,7 @@ test.describe('at rest', () => {
   };
 
   test('the cursor promises a zoom only where a click gives one', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     const stage = await middleOf(page, '#stage');
     const first = await middleOf(page, '[data-id="0.0"]');
     // Above the first inner card is the text of the card you are in.
@@ -103,7 +103,7 @@ test.describe('at rest', () => {
   });
 
   test('the deepest card has no zoom cursor, also when the pointer rests', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     const stage = await middleOf(page, '#stage');
     const cursor = await cursorAt(page, stage.x, stage.y);
     await press(page, 'Enter', 'Enter');
@@ -142,7 +142,7 @@ test.describe('the large number', () => {
     test(`never lies on text, whatever the height of its card, at ${width} x ${height} px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height });
-      await page.goto('/');
+      await page.goto('/?view=list');
       await press(page, 'Enter', 'Enter');
       await expect(page.locator('.card[data-focus="true"]')).toHaveAttribute('data-detail', '3');
       const worst = await page.evaluate((source) => {
@@ -164,16 +164,19 @@ test.describe('the large number', () => {
   }
 
   test('never lies on text during a fast zoom out', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'Enter', 'Enter');
     const leaf = page.locator('.card[data-focus="true"]');
     await expect(leaf).toHaveAttribute('data-detail', '3');
     await expect(leaf.locator('.card-figure')).toHaveCSS('opacity', '1');
 
-    const watching = page.evaluate((source) => {
+    // Watching starts before the first key press, and on the card named here. Both in one unawaited
+    // call, a busy machine could answer the keys first and watch a card that never gets small.
+    const id = await leaf.getAttribute('data-id');
+    await page.evaluate(([source, id]) => {
       const measure = eval(source) as (card: Element, seenOnly: boolean) => number;
-      const card = document.querySelector('.card[data-focus="true"]') as HTMLElement;
-      return new Promise<{ worst: number; heights: number[] }>((resolve) => {
+      const card = document.querySelector(`.card[data-id="${id}"]`) as HTMLElement;
+      const watching = new Promise<{ worst: number; heights: number[] }>((resolve) => {
         let worst = 0;
         const heights: number[] = [];
         let still = 0;
@@ -188,9 +191,13 @@ test.describe('the large number', () => {
         };
         requestAnimationFrame(watch);
       });
-    }, overlap);
+      Object.assign(window, { watching });
+    }, [overlap, id] as const);
     await press(page, 'Escape', 'Escape');
-    const { worst, heights } = await watching;
+    const { worst, heights } = await page.evaluate(
+      () => (window as unknown as { watching: Promise<{ worst: number; heights: number[] }> }).watching,
+    );
+    expect(heights[0], 'watched from before it shrank').toBeGreaterThan(300);
     expect(heights.length, 'the card shrank over several frames').toBeGreaterThan(5);
     expect(worst).toBeLessThanOrEqual(0.5);
   });

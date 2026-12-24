@@ -23,7 +23,7 @@ for (const browser of ['Chrome', 'Safari']) {
   for (const width of [1280, 900]) {
     test(`${browser}: a pinch controls the cards only on and beside them, ${width} px wide`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/?view=list');
       const stage = await page.locator('#stage').boundingBox();
       if (!stage) throw new Error('No stage');
       const middle = stage.y + stage.height / 2;

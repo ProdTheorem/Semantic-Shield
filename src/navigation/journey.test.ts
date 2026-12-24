@@ -138,6 +138,16 @@ it('has nothing to return to when broken off before leaving', () => {
   expect(journey.returnsTo).toBeUndefined();
 });
 
+it('knows whether it is on the way there or back', () => {
+  expect(journey.returning).toBe(false);
+  journey.follow('0.1.0');
+  expect(journey.returning).toBe(false);
+  journey.back();
+  expect(journey.returning).toBe(true);
+  finish();
+  expect(journey.returning).toBe(false);
+});
+
 it('still returns to the right card when an Escape is broken off before leaving', () => {
   journey.follow('0.1.0');
   finish();

@@ -47,7 +47,7 @@ const cutOff = (page: Page) =>
   );
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await page.mouse.move(640, 400);
   await atRest(page);
   await expect(page.locator('[data-focus="true"]')).not.toHaveAttribute('data-id', '0');
@@ -100,28 +100,36 @@ test.describe('criterion 1: smooth, at least 95% of frames take 20 ms or less', 
 });
 
 test('criterion 2: reversing halfway carries on from where the cards are', async ({ page }) => {
+  // The test controls the clock. In real time a slow machine draws fewer, larger steps, which look
+  // like the jump this test is after.
+  await page.clock.install({ time: 0 });
+  await page.reload();
+  await page.mouse.move(0, 0);
+  await page.mouse.move(640, 400);
+  await page.clock.runFor(900);
+  await page.clock.pauseAt(600_000);
+  await expect(page.locator('[data-focus="true"]')).not.toHaveAttribute('data-id', '0');
   const start = await boxes(page);
-  const moves = page.evaluate(
-    () =>
-      new Promise<number[]>((resolve) => {
-        const card = document.querySelector('[data-focus="true"]') as HTMLElement;
-        const heights: number[] = [];
-        const watch = (): void => {
-          heights.push(card.getBoundingClientRect().height);
-          if (heights.length < 150) requestAnimationFrame(watch);
-          else resolve(heights);
-        };
-        watch();
-      }),
-  );
-  await pinch(page, -8, 8);
-  await pinch(page, 8, 8);
-  const heights = await moves;
+  const card = await page.locator('[data-focus="true"]').getAttribute('data-id');
+  const height = () => page.$eval(`[data-id="${card}"]`, (element) => element.getBoundingClientRect().height);
+  const heights = [await height()];
+  const frame = async (): Promise<void> => {
+    await page.clock.runFor(16);
+    heights.push(await height());
+  };
+  // In and straight back out, one pinch step in every frame.
+  for (const deltaY of [-8, 8]) {
+    for (let i = 0; i < 8; i++) {
+      await page.locator('#stage').dispatchEvent('wheel', { deltaY, ctrlKey: true, clientX: 640, clientY: 400 });
+      await frame();
+    }
+  }
+  while (heights.length < 150) await frame();
   const rise = Math.max(...heights) - (heights[0] ?? 0);
   const biggest = Math.max(...heights.slice(1).map((h, i) => Math.abs(h - (heights[i] ?? h))));
   expect(rise).toBeGreaterThan(40);
   expect(biggest).toBeLessThan(rise * 0.35);
-  await atRest(page);
+  await page.clock.runFor(900);
   expect(await boxes(page)).toEqual(start);
 });
 

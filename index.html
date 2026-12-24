@@ -13,6 +13,14 @@
       <nav id="links" aria-label="Linked cards"></nav>
       <header>
         <nav id="trail" aria-label="Where you are"></nav>
+        <div id="view" role="group" aria-label="View">
+          <button type="button" value="galaxy" aria-label="Galaxy" title="Galaxy">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11 8 4l4 6" /><circle cx="4" cy="11.5" r="1.7" /><circle cx="8" cy="4" r="1.7" /><circle cx="12.5" cy="10.5" r="1.7" /></svg>
+          </button>
+          <button type="button" value="list" aria-label="List" title="List">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>
+          </button>
+        </div>
         <select id="topic" aria-label="Topic"></select>
         <div id="palette" role="radiogroup" aria-label="Colours"></div>
         <details>
@@ -23,8 +31,8 @@
       </header>
       <div id="stage"></div>
       <footer>
-        <span>Pinch or click to move closer · path above to go back</span>
-        <span>Arrow keys · Enter · Esc · Tab for links</span>
+        <span>Pinch or click to go closer<span class="roomy"> · path to go back</span></span>
+        <span><kbd>↑↓</kbd> choose <kbd>Enter</kbd> closer <kbd>Esc</kbd> back <kbd>Tab</kbd> links</span>
       </footer>
       <div id="status" class="sr-only" aria-live="polite"></div>
     </main>

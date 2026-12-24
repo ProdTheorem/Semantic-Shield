@@ -8,6 +8,8 @@ It suits anything where people need the overview and the details in one place, s
 
 This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
 
+You start in a galaxy: every card of the topic, with lines between the related ones. Point at a card and it opens, together with the cards it is connected to. Zoom in and you glide into it. The switch in the header shows the same cards as a list.
+
 ## Try it
 
 You need Node 22 or newer.
@@ -48,7 +50,7 @@ There are four topics, all with linked cards: **One second** (what fits inside a
       "share": 0.4,
       "summary": "Use fresh water.",
       "detail": "Pour it as soon as it boils.",
-      "links": ["steep"]
+      "links": [{ "to": "steep", "why": "The hot water is what draws out the taste" }]
     },
     {
       "key": "steep",
@@ -71,10 +73,13 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 | `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
 | `children` | optional | The cards inside this one, to any depth |
 | `key` | optional | A name other cards can link to, unique in the file |
-| `links` | optional | Up to three keys of related cards. The way back is added for you |
+| `links` | optional | Up to three related cards, each a key or `{ "to": key, "why": reason }`. The reason, up to 60 characters, shows under the name when there is room. The way back is added for you |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
+| `dimensions` | optional | Three to six names, up to 14 characters each, to compare cards on. Top card only |
+| `dimensionsSource` | optional | Where the measured scores of the topic come from, up to 60 characters. Top card only |
+| `scores` | optional | A card inside, as `{ "values": [0 to 1, one per dimension], "from": "measured" or "judged" }`. Measured needs a `source` or a `dimensionsSource`. Drawn as a radar chart beside the most similar card, where there is room |
 
 A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 

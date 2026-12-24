@@ -57,7 +57,7 @@ const expectKeysAndPinch = async (page: Page, title: string, first: string): Pro
 };
 
 test('a pasted answer opens as a topic, stays after a reload and can be removed', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   const before = await menu(page);
   expect(before.at(-1)).toBe('Your own…');
   await add(page, answer);
@@ -82,10 +82,10 @@ test('a pasted answer opens as a topic, stays after a reload and can be removed'
 });
 
 test('a topic that is not on screen is removed without leaving the page', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await add(page, tea);
   await expect(page.locator('#trail')).toHaveText('Tea');
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await openPanel(page);
   await button(page, 'Remove Tea').click();
   // Moving on takes the question back.
@@ -103,7 +103,7 @@ test('a topic that is not on screen is removed without leaving the page', async 
 
 test('a mistake is shown beside the text, on its line, and can be corrected there', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/?view=list');
   const wrong = answer.replace('"summary": "A summary.",', '"summary": "A summary.",,');
   await add(page, wrong);
   await expect(problem(page)).toHaveText('not valid JSON: line 6: a comma too many');
@@ -126,7 +126,7 @@ test('a mistake is shown beside the text, on its line, and can be corrected ther
 
 test('the prompt is copied with the subject in it', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/');
+  await page.goto('/?view=list');
   await openPanel(page);
   await expect(panel(page)).toContainText('Nothing you write or paste here is sent anywhere.');
   await button(page, 'Copy the prompt').click();
@@ -142,7 +142,7 @@ test('without permission to copy, the text is there to copy by hand', async ({ p
   await page.addInitScript(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
   });
-  await page.goto('/');
+  await page.goto('/?view=list');
   await openPanel(page);
   await expect(panel(page).getByRole('textbox', { name: 'Text to copy' })).toHaveCount(0);
   await page.keyboard.type('Tea');
@@ -152,7 +152,7 @@ test('without permission to copy, the text is there to copy by hand', async ({ p
 });
 
 test('a file dropped on the page opens, and a broken one opens the panel', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await drop(page, 'tea.json', tea.replace('"title": "Tea",', '"title": "Tea"'));
   await expect(problem(page)).toHaveText('not valid JSON: line 2: a comma is missing at the end');
   await expect(box(page)).toHaveValue(/"title": "Tea"\n/);
@@ -175,7 +175,7 @@ test('HTML in a topic is shown as text, everywhere it appears', async ({ page })
     title: evil, label: '<b>x</b>', summary: evil, detail: evil, key: evil, source: evil, kind: 'idea',
     measures: [{ name: '<b>x</b>', value: 1, label: '<b>x</b>' }, { name: 'y', value: 0.5, label: 'y' }],
   };
-  await page.goto('/');
+  await page.goto('/?view=list');
   await add(page, JSON.stringify({ ...card(evil, [inner, { ...card('Other'), links: [evil] }]) }));
   await expect(page.locator('#trail')).toHaveText(evil);
   for (const key of ['ArrowDown', 'Enter', 'Escape', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
@@ -191,7 +191,7 @@ test('HTML in a topic is shown as text, everywhere it appears', async ({ page })
 });
 
 test('keys and pinches in the panel stay there, and work on the cards again after it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await openPanel(page);
   await box(page).click();
   await page.keyboard.type('one\ntwo d');
@@ -234,7 +234,7 @@ test('keys and pinches in the panel stay there, and work on the cards again afte
 });
 
 test('a panel opened again at once keeps the focus, and Escape closes it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await openPanel(page);
   // Closed and opened in one go, so the browser reports the closing only after the opening.
   await panel(page).evaluate(
@@ -264,7 +264,7 @@ test('a browser that keeps nothing says so, and the page goes on working', async
       },
     });
   });
-  await page.goto('/');
+  await page.goto('/?view=list');
   await add(page, tea);
   await expect(problem(page)).toHaveText('This browser has no room for the topic, or does not let the page keep anything.');
   await page.keyboard.press('Escape');
@@ -280,14 +280,14 @@ test('a browser that keeps nothing says so, and the page goes on working', async
 });
 
 test('an address with a topic from another browser says why another is shown', async ({ page }) => {
-  await page.goto('/?topic=own-4');
+  await page.goto('/?topic=own-4&view=list');
   await expect(page.locator('#problems')).toContainText('only in the browser where it was added');
   await expect(page.locator('#trail')).toHaveText('One second');
 });
 
 test('a title of full length keeps the header in one piece, and the panel fits small windows', async ({ page }) => {
   const long = 'Wide words widen menus with more wideness'.slice(0, 40);
-  await page.goto('/');
+  await page.goto('/?view=list');
   await add(page, JSON.stringify(card(long, [card(long), card('Other')])));
   await expect(page.locator('#trail')).toHaveText(long);
   for (const [width, height] of [[1280, 800], [640, 400]] as const) {

@@ -6,6 +6,12 @@ const LANE = 56;
 const MARGIN = 12;
 const NAME_WIDTH = { min: 160, max: 240 };
 const TITLE_LINE = 18;
+/**
+ * What gives way when the names of a card do not fit beside it, in this order: the reasons, then room
+ * around the names and second lines of titles, and last the whole list scrolls. The reasons also give
+ * way in a window so narrow that the names lie mostly over the cards, whose own text comes first.
+ */
+const FITS = ['full', 'brief', 'tight'] as const;
 
 interface Line {
   /** From the card to the name. */
@@ -17,19 +23,34 @@ interface Line {
   ends: { id: string; path: SVGPathElement }[];
   target: string;
   name: HTMLElement;
+  /** The other card's title, and why the two are related, if anyone said so. */
+  title: string;
+  why: string | undefined;
   /** Middle of the name, measured from the top of the list of names. */
   middle: number;
 }
 
 interface Group {
   tags: HTMLElement;
+  /** A soft, wide line under all lines of the group. */
+  glow: SVGPathElement;
   lines: Line[];
   height: number;
+  /** How far the list is scrolled. Kept here, because asking the page on every frame makes it lay out again. */
+  scrolled: number;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
   const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  return element;
+};
+
+/** Text inside a button, which may not hold a `div`. */
+const part = (className: string, text: string): HTMLSpanElement => {
+  const element = document.createElement('span');
+  element.className = className;
+  element.textContent = text;
   return element;
 };
 
@@ -41,9 +62,10 @@ interface Point {
 /** Where a line meets a card: the right side, at the height of its title. */
 const edge = (box: Box): Point => ({ x: box.x + box.width, y: box.y + Math.min(TITLE_LINE, box.height / 2) });
 
-const show = (element: HTMLElement | SVGElement, shown: boolean): void => {
-  if (element.dataset.shown !== String(shown)) element.dataset.shown = String(shown);
+const mark = (element: HTMLElement | SVGElement, name: string, value: boolean): void => {
+  if (element.dataset[name] !== String(value)) element.dataset[name] = String(value);
 };
+const show = (element: HTMLElement | SVGElement, shown: boolean): void => mark(element, 'shown', shown);
 
 /** Draws the links of the card in focus: lines along the right side, and a name to follow each one. */
 export class LinkLayer {
@@ -52,11 +74,19 @@ export class LinkLayer {
   /** For every card, its own id and those of the cards around it, innermost first. */
   private readonly around = new Map<string, string[]>();
   private readonly drawing = svg('svg', { 'aria-hidden': 'true' });
+  /** Runs along the line of the link being travelled. */
+  private readonly light = svg('path', { class: 'link-light', pathLength: '100' });
   private lane = LANE;
   private nameWidth = NAME_WIDTH.max;
-  private size = { width: 0, height: 0 };
+  private width = 0;
+  /** The part of the cards' height that is on screen, where names can be. A short window scrolls. */
+  private seen = { from: 0, to: 0 };
   /** What was drawn last, to draw again when the names have moved. */
   private last: Parameters<LinkLayer['draw']> | undefined;
+  /** The room the names were last fitted to, so that scrolling the page does not measure them again. */
+  private fitted = '';
+  /** The same width as in the style sheet. */
+  private readonly below = matchMedia('(max-width: 720px)');
 
   constructor(
     private readonly host: HTMLElement,
@@ -83,10 +113,13 @@ export class LinkLayer {
     for (const card of this.cards.values()) {
       if (card.links.length + card.backlinks.length > 0) this.groups.set(card.id, this.build(card));
     }
+    this.drawing.append(this.light);
     this.place();
     // The stage can move without changing size, so watching the stage itself is not enough.
     window.addEventListener('resize', () => this.place());
     window.addEventListener('scroll', () => this.place(), { passive: true });
+    // In a short window the cards are given their height after this has first looked.
+    new ResizeObserver(() => this.place()).observe(stage);
   }
 
   /** What a screen reader should know besides the place itself. */
@@ -109,27 +142,49 @@ export class LinkLayer {
     visible: ReadonlySet<string>,
     focusId: string,
     journey: { from: string; to: string } | undefined,
+    returning: boolean,
   ): void {
-    this.last = [boxes, visible, focusId, journey];
+    this.last = [boxes, visible, focusId, journey, returning];
+    mark(this.host, 'journey', journey !== undefined);
+    let travelled = '';
     const active = journey?.from ?? focusId;
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
       const shown = id === active && box !== undefined;
       show(group.tags, shown && !journey);
       if (shown) this.move(group, box);
+      const drawn: string[] = [];
+      // Zooming out can close the card being left. The line then starts at the closest one around it.
+      const left = journey && shown ? this.around.get(id)?.find((card) => visible.has(card)) : undefined;
+      const leaving = left === undefined ? box : boxes.get(left);
       for (const line of group.lines) {
         const wanted = shown && (!journey || journey.to === line.target);
-        show(line.out, wanted && !journey && visible.has(id));
+        const out = wanted && !journey && visible.has(id);
+        show(line.out, out);
+        if (out) drawn.push(line.out.getAttribute('d') ?? '');
         const end = wanted ? line.ends.find((option) => visible.has(option.id)) : undefined;
         for (const option of line.ends) {
           show(option.path, option === end);
           const target = boxes.get(option.id);
           if (!wanted || !target) continue;
-          const start = journey ? edge(box) : { x: this.nameX(), y: this.top(group, box) + line.middle };
-          option.path.setAttribute('d', this.bend(start, edge(target)));
+          const start = journey
+            ? edge(leaving ?? box)
+            : { x: this.nameX(), y: this.endOf(group, this.top(group, box), line.middle) };
+          const to = edge(target);
+          const path = this.bend(start, to);
+          option.path.setAttribute('d', path);
+          mark(option.path, 'up', to.y < start.y);
+          if (option !== end) continue;
+          drawn.push(path);
+          if (journey) travelled = path;
         }
       }
+      show(group.glow, drawn.length > 0);
+      if (drawn.length > 0) group.glow.setAttribute('d', drawn.join(' '));
     }
+    if (travelled) this.light.setAttribute('d', travelled);
+    mark(this.light, 'back', returning);
+    show(this.light, travelled !== '');
   }
 
   private move(group: Group, box: Box): void {
@@ -139,7 +194,43 @@ export class LinkLayer {
     const { x, y } = edge(box);
     const half = (x + name) / 2;
     for (const { out, middle } of group.lines) {
-      out.setAttribute('d', `M ${x} ${y} C ${half} ${y} ${half} ${top + middle} ${name} ${top + middle}`);
+      const end = this.endOf(group, top, middle);
+      out.setAttribute('d', `M ${x} ${y} C ${half} ${y} ${half} ${end} ${name} ${end}`);
+    }
+  }
+
+  /** Where a line leaves a name. A name scrolled out of the list keeps its line at the list's edge. */
+  private endOf({ scrolled, height }: Group, top: number, middle: number): number {
+    return top + Math.max(0, Math.min(height, middle - scrolled));
+  }
+
+  /** Shows as much of each name as fits in the height of the cards. */
+  private fit(group: Group): void {
+    const { tags } = group;
+    // In a narrow window the names lie below the cards, where the page scrolls and nothing has to give way.
+    const below = this.below.matches;
+    const height = below ? Infinity : this.seen.to - this.seen.from;
+    tags.style.width = `${this.nameWidth}px`;
+    tags.style.maxHeight = '';
+    const covering = !below && -this.lane > this.nameWidth / 2;
+    let fits = false;
+    for (const fit of covering ? FITS.slice(1) : FITS) {
+      tags.dataset.fit = fit;
+      fits = tags.offsetHeight <= height;
+      if (fits) break;
+    }
+    if (!fits) {
+      tags.dataset.fit = 'scroll';
+      tags.style.maxHeight = `${height}px`;
+    }
+    group.height = tags.offsetHeight;
+    group.scrolled = tags.scrollTop;
+    for (const line of group.lines) {
+      line.middle = line.name.offsetTop + line.name.offsetHeight / 2;
+      // What is not on the screen can still be had by resting the pointer on the name.
+      const full = tags.dataset.fit === 'full';
+      const cut = tags.dataset.fit === 'brief' ? line.why : [line.title, line.why].filter(Boolean).join('. ');
+      line.name.title = full ? '' : (cut ?? '');
     }
   }
 
@@ -151,28 +242,30 @@ export class LinkLayer {
   }
 
   private nameX(): number {
-    return this.size.width + this.lane;
+    return this.width + this.lane;
   }
 
-  /** The names start level with their card, but never run off the bottom. */
+  /** The names start level with their card, but never leave the screen. */
   private top(group: Group, box: Box): number {
-    return Math.max(0, Math.min(box.y, this.size.height - group.height));
+    return Math.max(this.seen.from, Math.min(box.y, this.seen.to - group.height));
   }
 
   /** Lies exactly over the stage. In a narrow window the names move left, over the edge of the cards. */
   private place(): void {
     const { left, top, width, height } = this.stage.getBoundingClientRect();
-    this.size = { width, height };
+    this.width = width;
+    const from = Math.max(0, -top);
+    this.seen = { from, to: Math.max(from, Math.min(height, window.innerHeight - top)) };
     const room = window.innerWidth - (left + width) - MARGIN;
     this.lane = Math.min(LANE, room - NAME_WIDTH.min);
     this.nameWidth = Math.min(NAME_WIDTH.max, room - this.lane);
     // Names that lie over the cards must not cover their labels, so the title rows end before them.
     if (this.groups.size > 0) this.stage.style.setProperty('--names-over', `${Math.max(0, -this.lane)}px`);
     Object.assign(this.host.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-    for (const group of this.groups.values()) {
-      group.tags.style.width = `${this.nameWidth}px`;
-      group.height = group.tags.offsetHeight;
-      for (const line of group.lines) line.middle = line.name.offsetTop + line.name.offsetHeight / 2;
+    const space = `${this.lane} ${this.nameWidth} ${this.seen.to - this.seen.from}`;
+    if (space !== this.fitted) {
+      this.fitted = space;
+      for (const group of this.groups.values()) this.fit(group);
     }
     // The cards may keep their size while the names move, and then nothing else would draw them.
     if (this.last) this.draw(...this.last);
@@ -189,15 +282,21 @@ export class LinkLayer {
   private build(card: Card): Group {
     const tags = document.createElement('div');
     tags.className = 'link-tags';
+    const glow = svg('path', { class: 'link-glow' });
+    this.drawing.append(glow);
     const line = (target: string, back: boolean): Line => {
       const title = this.cards.get(target)?.title ?? '';
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'link';
-      name.ariaLabel = back ? `Linked from ${title}` : `Go to ${title}`;
-      const arrow = document.createElement('span');
-      arrow.textContent = back ? '← ' : '→ ';
-      name.append(arrow, title);
+      const why = card.reasons[target];
+      const said = back ? `Linked from ${title}` : `Go to ${title}`;
+      // The name says what is on screen, the reason included, so it can be asked for by voice.
+      name.ariaLabel = why === undefined ? said : `${said}. ${why}`;
+      const heading = part('link-name', title);
+      heading.prepend(part('link-arrow', back ? '← ' : '→ '));
+      name.append(heading);
+      if (why !== undefined) name.append(part('link-why', why));
       name.addEventListener('click', () => {
         // Names that are fading out no longer belong to the card in focus.
         if (tags.dataset.shown !== 'true') return;
@@ -215,10 +314,17 @@ export class LinkLayer {
       // A card around both ends says nothing about where the target is.
       const shared = new Set(this.around.get(card.id));
       const outer = (this.around.get(target) ?? []).filter((id) => !shared.has(id));
-      return { out: path(false), ends: outer.map((id) => ({ id, path: path(true) })), target, name, middle: 0 };
+      const ends = outer.map((id) => ({ id, path: path(true) }));
+      return { out: path(false), ends, target, name, title, why, middle: 0 };
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    return { tags, lines, height: 0 };
+    const group = { tags, glow, lines, height: 0, scrolled: 0 };
+    // Only a list that scrolls does this. Its lines have to follow their names.
+    tags.addEventListener('scroll', () => {
+      group.scrolled = tags.scrollTop;
+      if (this.last) this.draw(...this.last);
+    });
+    return group;
   }
 }

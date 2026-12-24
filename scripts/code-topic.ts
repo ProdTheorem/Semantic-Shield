@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildTopic, isSource, readLimits, type Text } from './code-topic-rules.ts';
+import { buildTopic, readLimits, type Text } from './code-topic-rules.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const TARGET = 'content/this-engine.json';
@@ -17,7 +17,8 @@ const sources = Object.fromEntries(
   readdirSync(join(repo, 'src'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(repo, join(entry.parentPath, entry.name)).split('\\').join('/'))
-    .filter(isSource)
+    // Test files too: they get no card, but their test cases are counted.
+    .filter((path) => path.endsWith('.ts') || path.endsWith('.css'))
     .sort()
     .map((path) => [path, read(path)]),
 );

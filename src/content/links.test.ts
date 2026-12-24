@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import oneSecond from '../../content/one-second.json';
 import pancakes from '../../content/swedish-pancakes.json';
+import general from '../../content/the-general.json';
 import { loadContent, type Card } from './content';
 
 const text = { title: 'A', summary: 'B', detail: 'C' };
@@ -31,6 +33,66 @@ describe('links', () => {
   it('shows two cards that point at each other once on each side', () => {
     const root = loadContent(topic({ key: 'a', links: ['b'] }, { key: 'b', links: ['a'] }));
     expect(root.children.map((card) => [card.links, card.backlinks])).toEqual([[['0.1'], []], [['0.0'], []]]);
+  });
+
+  it('takes a reason with a link, and gives it to both ends', () => {
+    const root = loadContent(topic({ links: [{ to: 'x', why: 'Both are slow' }, 'y'] }, { key: 'x' }, { key: 'y' }));
+    const [from, x, y] = root.children;
+    expect(from?.links).toEqual(['0.1', '0.2']);
+    expect(from?.reasons).toEqual({ '0.1': 'Both are slow' });
+    expect(x?.reasons).toEqual({ '0.0': 'Both are slow' });
+    expect(y?.reasons).toEqual({});
+  });
+
+  it('gives each of two cards that point at each other its own reason, or else the other one', () => {
+    const own = loadContent(
+      topic({ key: 'a', links: [{ to: 'b', why: 'From a' }] }, { key: 'b', links: [{ to: 'a', why: 'From b' }] }),
+    );
+    expect(own.children.map((card) => card.reasons)).toEqual([{ '0.1': 'From a' }, { '0.0': 'From b' }]);
+    for (const links of [[[{ to: 'b', why: 'Only one' }], ['a']], [['b'], [{ to: 'a', why: 'Only one' }]]]) {
+      const root = loadContent(topic({ key: 'a', links: links[0] }, { key: 'b', links: links[1] }));
+      expect(root.children.map((card) => card.reasons)).toEqual([{ '0.1': 'Only one' }, { '0.0': 'Only one' }]);
+    }
+  });
+
+  it('allows a reason of 60 characters', () => {
+    const why = 'a'.repeat(60);
+    expect(loadContent(topic({ links: [{ to: 'x', why }] }, { key: 'x' })).children[0]?.reasons).toEqual({ '0.1': why });
+  });
+
+  const bad = (link: unknown) => topic({ title: 'Butter', links: [link] }, { key: 'x' });
+
+  it.each([
+    ['a number', 7, /Card 0\.0 \("Butter"\), link 1: must be a key or .*, not a number/],
+    ['no "to"', { why: 'Because' }, /link 1: needs "to", the key of the other card/],
+    ['an empty "to"', { to: ' ', why: 'Because' }, /link 1: needs "to"/],
+    ['no reason', { to: 'x' }, /link 1: needs a why/],
+    ['a reason that is not text', { to: 'x', why: 3 }, /link 1: why must be text, not a number/],
+    ['an empty reason', { to: 'x', why: ' ' }, /link 1: why is empty/],
+    ['a long reason', { to: 'x', why: 'a'.repeat(61) }, /link 1: why is longer than 60 characters/],
+    ['a misspelled field', { to: 'x', wy: 'Because' }, /link 1: unknown field "wy" \(did you mean why\?\)/],
+  ])('rejects a link with %s', (_name, link, message) => {
+    expect(() => loadContent(bad(link))).toThrow(message);
+  });
+
+  it('counts links the same whether or not they have a reason', () => {
+    const twice = topic({ links: ['x', { to: 'x', why: 'Again' }] }, { key: 'x' });
+    expect(() => loadContent(twice)).toThrow(/same card twice/);
+  });
+
+  it('has a reason for every link written in the three written topics', () => {
+    for (const file of [oneSecond, pancakes, general]) {
+      const missing: string[] = [];
+      let links = 0;
+      const visit = (card: Card): void => {
+        links += card.links.length;
+        missing.push(...card.links.filter((id) => !card.reasons[id]).map((id) => `${card.title} → ${id}`));
+        card.children.forEach(visit);
+      };
+      visit(loadContent(file));
+      expect(links).toBeGreaterThan(0);
+      expect(missing).toEqual([]);
+    }
   });
 
   it('connects the butter to the batter and the pan', () => {

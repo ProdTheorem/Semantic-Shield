@@ -61,7 +61,11 @@ export function linkCounts({ links, backlinks }: Card): HTMLElement[] {
   const counts: HTMLElement[] = [];
   // An arrow is read out as "rightwards arrow", or not at all, so a screen reader gets words.
   const add = (text: string, words: string): HTMLElement => {
-    const count = make('card-links', text);
+    const count = make('card-links');
+    const arrow = document.createElement('span');
+    arrow.textContent = text;
+    arrow.ariaHidden = 'true';
+    count.append(arrow);
     count.role = 'img';
     count.ariaLabel = words;
     counts.push(count);

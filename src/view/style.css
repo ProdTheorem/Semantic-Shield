@@ -331,7 +331,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card-spark-bar:nth-child(n + 5) { transition-delay: 90ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-spark-bar { opacity: 1; }
 .card[data-focus='true'] .card-spark-bar, .card-spark-bar[data-missing] { transform: none; }
-.card-spark-bar[data-missing] { background: none; }
+.card-spark-bar[data-missing] { height: 1px; background: var(--text-dim); }
 .card[data-detail='3'] .card-spark { opacity: 0; }
 .card-links { grid-column: out; text-align: right; color: var(--text-dim); }
 .card-links[data-back] { grid-column: in; }
@@ -457,6 +457,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   top: 0;
   left: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 6px;
   opacity: 0;
@@ -466,6 +467,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .link-tags[data-shown='true'] { opacity: 1; visibility: visible; }
 .link-tags[data-shown='true'] .link { pointer-events: auto; }
 .link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 6px 10px;
   font: 12px/18px var(--mono);
   text-align: left;
@@ -478,7 +481,16 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 }
 .link-tags[data-shown='true'] .link { transform: none; }
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
-.link span { color: var(--accent); }
+.link-name, .link-why { display: block; }
+.link-arrow { color: var(--accent); }
+.link-why { font-size: 11px; line-height: 16px; color: var(--text-dim); }
+/* When the names do not fit, `links.ts` lets these give way, one step at a time. */
+.link-tags:not([data-fit='full']) .link-why { display: none; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) { gap: 2px; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) .link { padding-block: 1px; line-height: 16px; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) .link-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-tags[data-fit='scroll'] { overflow-y: auto; overscroll-behavior: contain; }
+.link-tags[data-fit='scroll'] .link:focus-visible { outline-offset: -2px; }
 
 /* Numbered marks beside the cards, like a scale: which card in the list you are at. */
 #scale {
@@ -556,7 +568,7 @@ summary::-webkit-details-marker { display: none; }
   #stage { grid-row: 2; }
   #links { grid-row: 3; position: static; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
-  #links svg { display: none; }
+  #links svg, .scale-mark { display: none; }
   .card-head { right: 14px; }
   .link-tags { grid-area: 1 / 1; align-content: start; position: static; width: auto !important; transform: none !important; padding-top: 8px; }
   .card-body { width: min(600px, var(--stage-width) - 112px); }
@@ -572,12 +584,13 @@ summary::-webkit-details-marker { display: none; }
   /* The panel is as wide as the header has room for, wherever its button ended up. */
   details { position: static; }
   #controls { top: 100%; left: 0; right: 0; width: auto; }
+  footer > span { white-space: normal; }
   footer { flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; line-height: 16px; }
 
   /* Scrolls with one finger; the arrow keys and a pinch still move the cards. */
   #stage { touch-action: pan-y; }
   .card-title, .card-body { --text-width: calc(var(--stage-width) - 84px); width: var(--text-width); overflow-wrap: anywhere; }
-  .card-head { flex-wrap: wrap; height: auto; padding: 7px 0; row-gap: 0; }
+  .card-head { display: flex; flex-wrap: wrap; height: auto; padding: 7px 0; row-gap: 0; }
   /* The margin fills the first line, so everything else starts a second one. */
   .card-title { order: -1; margin-right: calc(100% - var(--text-width)); letter-spacing: 0.04em; white-space: normal; }
   .card-label { line-height: 20px; }

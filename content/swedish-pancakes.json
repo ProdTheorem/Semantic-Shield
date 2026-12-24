@@ -11,10 +11,10 @@
       "detail": "One decilitre (dl) is 100 millilitres. Take everything out first, so you can whisk without stopping.",
       "children": [
         { "kind": "item", "title": "Flour", "label": "2.5 dl", "summary": "Plain wheat flour, about 150 grams.", "detail": "It gives the pancake its structure. Too much makes it thick and dry." },
-        { "kind": "item", "title": "Milk", "label": "6 dl", "summary": "Added in two rounds.", "detail": "The batter should be thin, close to cream. That is what makes the pancakes thin as well.", "links": ["thick-batter", "thin-batter"] },
+        { "kind": "item", "title": "Milk", "label": "6 dl", "summary": "Added in two rounds.", "detail": "The batter should be thin, close to cream. That is what makes the pancakes thin as well.", "links": [{ "to": "thick-batter", "why": "Half the milk goes in with the flour and salt" }, { "to": "thin-batter", "why": "The rest of the milk makes the batter thin" }] },
         { "kind": "item", "title": "Eggs", "label": "3", "summary": "They hold everything together.", "detail": "Eggs set as they warm up, so a pancake this thin can be flipped without tearing." },
         { "kind": "item", "title": "Salt", "label": "0.5 tsp", "summary": "Small, but you notice when it is missing.", "detail": "Salt brings out the other flavours, even when you serve the pancakes with something sweet." },
-        { "kind": "item", "title": "Butter", "label": "3 tbsp", "summary": "For the batter and the pan.", "detail": "Melted butter in the batter helps the pancakes let go of the pan and gives them flavour.", "links": ["eggs-and-butter", "heat-the-pan"] }
+        { "kind": "item", "title": "Butter", "label": "3 tbsp", "summary": "For the batter and the pan.", "detail": "Melted butter in the batter helps the pancakes let go of the pan and gives them flavour.", "links": [{ "to": "eggs-and-butter", "why": "Melted butter goes into the batter last" }, { "to": "heat-the-pan", "why": "The pan is ready when the butter stops foaming" }] }
       ]
     },
     {
@@ -28,7 +28,7 @@
           "detail": "It should feel heavy now. This is the only moment when lumps are easy to get rid of.",
           "children": [
             { "kind": "idea", "title": "Why lumps form", "label": "dry inside", "summary": "Wet flour seals in dry flour.", "detail": "The outside of a clump turns to paste and keeps the milk out. A thick batter rubs the clumps apart." },
-            { "kind": "idea", "title": "If you already have lumps", "label": "rescue", "summary": "Pour the batter through a sieve.", "detail": "Press the lumps through with a spoon, or let the batter rest and whisk it again.", "links": ["rest"] }
+            { "kind": "idea", "title": "If you already have lumps", "label": "rescue", "summary": "Pour the batter through a sieve.", "detail": "Press the lumps through with a spoon, or let the batter rest and whisk it again.", "links": [{ "to": "rest", "why": "A rest and another whisk can deal with lumps" }] }
           ]
         },
         { "key": "thin-batter", "kind": "step", "title": "The rest of the milk", "label": "second", "summary": "Now the batter becomes thin.", "detail": "Pour slowly while you whisk, so the smooth batter loosens evenly." },

@@ -76,7 +76,9 @@ async function zoomAndFollow(page: Page, cards: number): Promise<void> {
   await page.keyboard.press('Escape');
   await page.mouse.move(640, 400);
   await rest();
-  // Sent as Chrome reports a pinch, one a frame: wheel events with Ctrl held.
+  // Sent as Chrome reports a pinch, one a frame: wheel events with Ctrl held. Each arrives after the
+  // last frame was drawn, as real input does. Sent earlier, reading a position would make the browser
+  // work out the page there and then, and that would be counted as our code.
   await page.evaluate(async () => {
     const stage = document.getElementById('stage') as HTMLElement;
     const { left, top, width, height } = stage.getBoundingClientRect();
@@ -84,7 +86,7 @@ async function zoomAndFollow(page: Page, cards: number): Promise<void> {
     for (let i = 0; i < 270; i++) {
       const deltaY = i % 90 < 45 ? -5 : 5;
       stage.dispatchEvent(new WheelEvent('wheel', { ...at, deltaY, ctrlKey: true, bubbles: true, cancelable: true }));
-      await new Promise(window.speed.raf);
+      await new Promise((done) => window.speed.raf(() => setTimeout(done)));
     }
   });
   await rest();

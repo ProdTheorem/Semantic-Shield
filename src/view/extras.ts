@@ -21,7 +21,8 @@ export function icon(kind: Kind): SVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'card-icon');
   svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', kind);
   const path = document.createElementNS(SVG, 'path');
   path.setAttribute('d', ICONS[kind]);
   svg.append(path);
@@ -58,12 +59,16 @@ export function spark(card: Card): HTMLElement | undefined {
 /** How many links lead out of a card and into it, each in a column of its own. */
 export function linkCounts({ links, backlinks }: Card): HTMLElement[] {
   const counts: HTMLElement[] = [];
-  if (links.length > 0) counts.push(make('card-links', `→${links.length}`));
-  if (backlinks.length > 0) {
-    const back = make('card-links', `←${backlinks.length}`);
-    back.dataset.back = 'true';
-    counts.push(back);
-  }
+  // An arrow is read out as "rightwards arrow", or not at all, so a screen reader gets words.
+  const add = (text: string, words: string): HTMLElement => {
+    const count = make('card-links', text);
+    count.role = 'img';
+    count.ariaLabel = words;
+    counts.push(count);
+    return count;
+  };
+  if (links.length > 0) add(`→${links.length}`, `links to ${links.length}`);
+  if (backlinks.length > 0) add(`←${backlinks.length}`, `linked from ${backlinks.length}`).dataset.back = 'true';
   return counts;
 }
 

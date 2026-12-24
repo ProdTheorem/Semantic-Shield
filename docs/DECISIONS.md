@@ -24,6 +24,16 @@ ProdTheorem asked for more visible progress and gave creative freedom, within In
 - **In a tiny chart every bar stands in a slot,** so an empty slot reads as "no number" and not as a glitch.
 - **The controls are one strip.** Anything added to the header becomes a cell in it.
 
+## 2026-12-24 · Reading without a mouse, or with large text (Claude, for review)
+From the expert review. Three problems were measured first; `accessibility.spec.ts` failed on each before the fix.
+- **A screen reader hears the text of a card, not only its name.** Moving on purpose is read out: title, label, summary and detail, and on opening a card what is inside it. A hover is not, and what was just said is left out. This is a **live region**: a hidden text the screen reader reads whenever it changes.
+- **Cards you have gone through are hidden from it,** because the open one covers them. The text of closed cards stays available, although it cannot be seen: some screen readers keep the arrow keys for themselves, and then it is the only way to read ahead.
+- **Text decides how much room it needs.** The sizes assumed one line of summary and three of detail. The browser now wraps all text once per window width, out of sight, and a card gets the difference. In a normal window that is 0, so nothing changes there.
+- **At 720 px and narrower the names of links lie below the cards,** because beside them they covered labels. At 600 px and narrower (300% and 400% zoom) titles wrap, the header takes more lines, and only the page scrolls (**reflow**, WCAG 1.4.10).
+- **Low windows are now high enough for measured lines and the source.** At 200% zoom these never appeared. A move with the keys or a click scrolls the page to the card.
+- **After going back through the path, the keyboard is on the card you went to.**
+- **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still lie over the right edge of the cards, as decided under linked cards, but the title rows end before them, so no label is covered.
+
 ## 2026-12-24 · A topic of your own, in the browser (Claude, ProdTheorem away)
 A visitor can copy the prompt, ask Claude, paste the answer and zoom through it, without a clone.
 - **Pasted text is untrusted input.** It goes through the same checks as our files, is only ever put on the page as text, and is checked again each time it is read back.

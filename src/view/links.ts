@@ -96,9 +96,9 @@ export class LinkLayer {
   }
 
   /** What a screen reader should know besides the place itself. */
-  describe(id: string, returnsTo: string | undefined): string {
+  describe(id: string, returnsTo: string | undefined, tabReaches: boolean): string {
     const count = this.groups.get(id)?.lines.length ?? 0;
-    const links = count === 0 ? '' : `. ${count} linked ${count === 1 ? 'card' : 'cards'}, press Tab`;
+    const links = count === 0 ? '' : `. ${count} linked ${count === 1 ? 'card' : 'cards'}${tabReaches ? ', press Tab' : ''}`;
     const back = returnsTo === undefined ? '' : `. Escape returns to ${this.cards.get(returnsTo)?.title}`;
     return links + back;
   }
@@ -189,6 +189,8 @@ export class LinkLayer {
     const room = window.innerWidth - (left + width) - MARGIN;
     this.lane = Math.min(LANE, room - NAME_WIDTH.min);
     this.nameWidth = Math.min(NAME_WIDTH.max, room - this.lane);
+    // Names that lie over the cards must not cover their labels, so the title rows end before them.
+    if (this.groups.size > 0) this.stage.style.setProperty('--names-over', `${Math.max(0, -this.lane)}px`);
     Object.assign(this.host.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     for (const group of this.groups.values()) {
       group.tags.style.width = `${this.nameWidth}px`;

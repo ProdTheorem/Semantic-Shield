@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { detailFor, switchHeights, type Detail } from './detail';
-import { computeLayout, shareHeight, type Shape } from './layout';
+import { detailFor, factsFit, heightForAll, switchHeights, type Detail } from './detail';
+import { computeLayout, heightForInner, NO_EXTRA, shareHeight, type Shape } from './layout';
 
 const leaf = (id: string): Shape => ({ id, children: [] });
 const root: Shape = {
@@ -94,5 +94,29 @@ describe('detailFor', () => {
   it('drops text as soon as it no longer fits', () => {
     expect(detailFor(61, 1)).toBe(0);
     expect(detailFor(135, 2)).toBe(1);
+  });
+});
+
+describe('longer text, in a narrow window', () => {
+  const extra = { title: 26, summary: 50, text: 150, facts: 40 };
+
+  it('changes nothing when no card needs more room', () => {
+    const options = { root, width: 720, height: 800, zoom: 0.4, attention, openness: 0.7 };
+    expect(computeLayout({ ...options, extra: () => NO_EXTRA })).toEqual(computeLayout(options));
+  });
+
+  it('gives inner cards their full titles at the height where they appear', () => {
+    const height = heightForInner(5, extra);
+    const even = () => [0.2, 0.2, 0.2, 0.2, 0.2];
+    const boxes = computeLayout({ root, width: 300, height, zoom: 0, attention: even, openness: 0.7, extra: () => extra });
+    expect(boxes.get('0.0')?.height).toBeCloseTo(32 + extra.title, 6);
+    expect(boxes.get('0.0')?.y).toBe(140 + extra.text);
+    expect(detailFor(switchHeights(3, 5, extra).gains, 0, 5, extra)).toBe(3);
+  });
+
+  it('shows everything at the height it asks for', () => {
+    expect(detailFor(heightForAll(0, 0, extra), 0, 0, extra)).toBe(3);
+    expect(factsFit(heightForAll(0, 4, extra), 4, false, extra)).toBe(true);
+    expect(factsFit(heightForAll(0, 4, extra) - 1, 4, false, extra)).toBe(false);
   });
 });

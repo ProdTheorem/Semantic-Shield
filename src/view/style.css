@@ -358,3 +358,61 @@ summary { cursor: pointer; padding: 8px 0; }
 #problems[hidden] { display: none; }
 #problems p { margin: 0 0 8px; }
 #problems button { font: inherit; padding: 4px 10px; color: var(--text); background: none; border: 1px solid var(--line); cursor: pointer; }
+
+/* ---- A topic of your own ---- */
+/* A visitor's title can be longer than ours, and must not push the header apart. */
+#topic { max-width: 176px; text-overflow: ellipsis; }
+
+#own-topic {
+  width: min(640px, 100vw - 32px);
+  max-height: calc(100vh - 32px);
+  padding: 20px 24px 24px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-active);
+  overflow-wrap: anywhere;
+}
+#own-topic::backdrop { background: rgb(0 0 0 / 65%); }
+#own-topic:focus { outline: none; }
+#own-topic :is(h2, h3) { margin: 0 0 6px; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+#own-topic h2 { margin-right: 80px; color: var(--accent); }
+#own-topic h3 { margin-top: 20px; font-size: 12px; }
+#own-topic p { margin: 0 0 6px; color: var(--text-dim); }
+#own-topic p:empty { display: none; }
+#own-topic label { display: block; margin-bottom: 6px; }
+#own-topic :is(input, textarea) {
+  width: 100%;
+  padding: 7px 10px;
+  font: 12px/18px var(--mono);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+#own-topic textarea { resize: vertical; }
+#own-topic textarea:not([hidden]) { display: block; }
+#own-topic ::selection { color: var(--bg); background: var(--accent); }
+#own-topic textarea[aria-invalid='true'] { border-color: var(--accent); }
+#own-topic ::placeholder { color: var(--text-dim); opacity: 0.8; }
+#own-topic button {
+  flex: none;
+  padding: 7px 12px;
+  font: 12px/18px var(--mono);
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--line-active);
+  cursor: pointer;
+}
+#own-topic button:hover { background: var(--surface-active); }
+#own-topic .own-main { color: var(--bg); background: var(--accent); }
+#own-topic .own-main:hover { background: var(--text); }
+#own-topic .own-close { position: absolute; top: 16px; right: 20px; border-color: var(--line); }
+.own-row { display: flex; gap: 8px; margin: 8px 0; }
+#own-topic .own-said { margin-top: 6px; color: var(--accent); }
+.own-wrong { margin: 8px 0; padding: 10px 12px; border-left: 2px solid var(--accent); background: var(--surface-active); }
+.own-wrong[hidden] { display: none; }
+#own-topic #own-problem { margin-bottom: 8px; font: 12px/18px var(--mono); color: var(--text); }
+#own-topic ul { margin: 0; padding: 0; list-style: none; }
+#own-topic li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+
+/* A file held over the page can be dropped anywhere. */
+.file-over::after { content: ''; position: fixed; inset: 6px; z-index: 30; border: 2px dashed var(--accent); pointer-events: none; }

@@ -31,7 +31,9 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 
 ## Add your own topic
 
-Put a JSON file in `content/`. It appears in the topic list, with no change to the code. To have Claude write one, use [this prompt](docs/prompts/new-topic.md). This is a complete one:
+**In the app:** choose **Your own…**, last in the topic menu. It copies a prompt for Claude and takes the answer, or you can drop a `.json` file anywhere on the page. The topic is kept in your browser only and nothing is sent anywhere. It can have up to 300 cards, 40 inside one card, 8 levels and 500 KB.
+
+**In the project:** put a JSON file in `content/`. It appears in the topic list, with no change to the code. To have Claude write one, use [this prompt](docs/prompts/new-topic.md). This is a complete one:
 
 ```json
 {

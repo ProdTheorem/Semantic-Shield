@@ -10,7 +10,7 @@
   },
   "src/content/": {
     "summary": "Loads a topic file and checks it before anything is drawn.",
-    "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view."
+    "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work."
   },
   "src/content/content.ts": {
     "summary": "Turns raw JSON into cards, or says what is wrong with it.",

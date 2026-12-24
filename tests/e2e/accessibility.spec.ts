@@ -225,6 +225,16 @@ test.describe('reflow', () => {
     });
   }
 
+  test('a normal window keeps its usual sizes', async ({ page }) => {
+    await page.goto('/?topic=the-general');
+    const sizes = await page.evaluate(() => ({
+      text: document.querySelector<HTMLElement>('.card-body')?.offsetWidth,
+      stage: document.getElementById('stage')?.offsetHeight,
+      title: document.getElementById('stage')?.style.getPropertyValue('--title-extra'),
+    }));
+    expect(sizes).toEqual({ text: 600, stage: 712, title: '0px' });
+  });
+
   test('links and every control can be used at 320 x 256 px, and the keys still work after each', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 256 });
     await page.goto('/?topic=swedish-pancakes');

@@ -183,7 +183,7 @@ header, footer {
   position: absolute;
   inset: calc(36px + var(--title-extra, 0px)) auto 20px 14px;
   /* Depends on the window, not on the card, for the same reason. Leaves room for the names of links. */
-  width: min(600px, var(--stage-width) - 192px);
+  width: min(600px, 100vw - 240px);
   display: flex;
   flex-direction: column;
 }

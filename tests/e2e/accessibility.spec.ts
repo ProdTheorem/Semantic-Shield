@@ -403,9 +403,10 @@ for (const palette of ['Amber', 'Infrared', 'Bone']) {
             for (const part of card.querySelectorAll(`.card-${name}`)) note(name, ratio(getComputedStyle(part)[property], behind));
           }
           for (const bar of card.querySelectorAll('.card-measure-bar')) {
-            const image = getComputedStyle(bar).backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? '';
-            note('measure fill on card', ratio(image, behind));
-            note('measure fill on track', ratio(image, getComputedStyle(bar).backgroundColor));
+            const fill = getComputedStyle(bar, '::before').backgroundColor;
+            const track = getComputedStyle(bar).backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? '';
+            note('measure fill on card', ratio(fill, behind));
+            note('measure fill on track', ratio(fill, track));
           }
         }
         return lowest;

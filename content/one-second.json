@@ -32,7 +32,7 @@
       "children": [
         { "kind": "step", "title": "Downstroke", "label": "66–75% lift", "summary": "The wing pushes air down.", "detail": "This half of the stroke gives about two thirds to three quarters of the lift that holds the bird in the air." },
         { "kind": "step", "title": "Upstroke", "label": "25–35% lift", "summary": "The wing turns over and still helps.", "detail": "Flying slowly, most birds get little lift on the way up. A hovering hummingbird gets a quarter to a third there." },
-        { "kind": "idea", "title": "The hum", "label": "50 a second", "summary": "Beats this fast become a sound.", "detail": "Around 50 beats a second is quick enough to hear as a low note. That is how the bird got its name.", "links": ["valves"] }
+        { "kind": "idea", "title": "The hum", "label": "50 a second", "summary": "Beats this fast become a sound.", "detail": "Around 50 beats a second is quick enough to hear as a low note. That is how the bird got its name.", "links": [{ "to": "valves", "why": "Both are sounds made by something moving" }] }
       ]
     },
     {
@@ -40,9 +40,9 @@
       "summary": "A burst of light, over almost at once.",
       "detail": "A typical flash at full power lasts about a thousandth of a second.",
       "children": [
-        { "kind": "step", "title": "Energy waits", "label": "stored", "summary": "A capacitor holds the charge.", "detail": "The battery fills it slowly over a few seconds, so that it can all be let go in an instant.", "links": ["refill"] },
+        { "kind": "step", "title": "Energy waits", "label": "stored", "summary": "A capacitor holds the charge.", "detail": "The battery fills it slowly over a few seconds, so that it can all be let go in an instant.", "links": [{ "to": "refill", "why": "Both fill up slowly and let go faster" }] },
         { "kind": "step", "title": "The gas lights up", "label": "xenon", "summary": "Electricity rushes through a small tube.", "detail": "The tube is filled with xenon gas, which glows bright white when the current passes through it." },
-        { "kind": "idea", "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "source": "Nikon SB-700 at full power", "measures": [{ "name": "One wingbeat", "value": 1, "label": "0.02 s" }, { "name": "Full-power flash", "value": 0.05, "label": "0.001 s" }], "detail": "Turned down low, a flash is shorter still. In a dark room the camera only sees what it lights, so a falling drop looks still.", "links": ["wingbeat"] }
+        { "kind": "idea", "title": "Motion freezes", "label": "sharp", "summary": "The flash is quicker than the movement.", "source": "Nikon SB-700 at full power", "measures": [{ "name": "One wingbeat", "value": 1, "label": "0.02 s" }, { "name": "Full-power flash", "value": 0.05, "label": "0.001 s" }], "detail": "Turned down low, a flash is shorter still. In a dark room the camera only sees what it lights, so a falling drop looks still.", "links": [{ "to": "wingbeat", "why": "The flash lasts about a twentieth of one wingbeat" }] }
       ]
     },
     {
@@ -51,7 +51,7 @@
       "detail": "Nothing travels faster. The bar for this one is drawn to scale, which is why you cannot see it.",
       "children": [
         { "kind": "step", "title": "Leaving the lamp", "label": "30 cm", "summary": "The distance light covers in a nanosecond.", "detail": "A nanosecond is a billionth of a second. In that time light moves about the length of a ruler." },
-        { "kind": "step", "title": "Reaching the wall", "label": "17 ns", "summary": "You always see the past.", "detail": "The wall you are looking at is the wall as it was a few billionths of a second ago.", "links": ["brain-hides"] },
+        { "kind": "step", "title": "Reaching the wall", "label": "17 ns", "summary": "You always see the past.", "detail": "The wall you are looking at is the wall as it was a few billionths of a second ago.", "links": [{ "to": "brain-hides", "why": "What you see is not quite what is there" }] },
         { "kind": "idea", "title": "The full second", "label": "299,792 km", "summary": "Seven and a half times around the Earth.", "detail": "Give light the whole second and it gets over three quarters of the way to the Moon, which is about 1.3 seconds away." }
       ]
     }

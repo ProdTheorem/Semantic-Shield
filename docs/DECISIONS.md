@@ -13,6 +13,17 @@ Inspired by what ProdTheorem liked in Helios; ideas only, no code. Chosen from a
 - **Map layout is no longer out of scope** in `BRIEF.md`, since the galaxy is one.
 - **Side work that does not fit is closed:** line drawings for One second (PR 39), the guided tour, the hotel mystery, and the topic about how this was built. Their branches are kept. The web address waits until there are views to remember.
 
+## 2026-12-24 · Near and far, and arriving (Claude, ProdTheorem away)
+ProdTheorem asked for more visible progress and gave creative freedom, within Instrument and Brackets.
+- **The card in focus is nearer, by light and line instead of shadow:** a whole thin frame, light from its upper edge and a ruler along the lower one. The rows at rest have dimmer summaries. This is **visual hierarchy**: what is brightest is read first. The light is faint enough for all text on it to keep a contrast of 4.5:1.
+- **Every line is a scale.** The share bar runs along ten marks, and numbers beside the cards show which card in the list you are at.
+- **The columns of a list are set together,** as wide as its longest label needs, so rows line up without a fixed table.
+- **Movement on arrival is CSS that answers a state,** never a script per frame, and never repeats. The bars run up once their card has room for them, not when a timer says so.
+- **Link lines are uncovered from the card outwards** with a clip instead of the usual dash trick, because dashed lines need their dashes. While you travel along a link a small light runs along its line, and runs the other way when you return.
+- **From a design review:** the large number follows the text instead of standing at the bottom, and the label at the top fades while it shows, because both say the same. Below it is a screen of faint points. A card with a drawing keeps its number at the bottom. This replaces "at the bottom while there is room" under "What you see must be readable and true".
+- **In a tiny chart every bar stands in a slot,** so an empty slot reads as "no number" and not as a glitch.
+- **The controls are one strip.** Anything added to the header becomes a cell in it.
+
 ## 2026-12-24 · Reading without a mouse, or with large text (Claude, for review)
 From the expert review. Three problems were measured first; `accessibility.spec.ts` failed on each before the fix.
 - **A screen reader hears the text of a card, not only its name.** Moving on purpose is read out: title, label, summary and detail, and on opening a card what is inside it. A hover is not, and what was just said is left out. This is a **live region**: a hidden text the screen reader reads whenever it changes.
@@ -31,6 +42,12 @@ A visitor can copy the prompt, ask Claude, paste the answer and zoom through it,
 - **Nothing is repaired silently.** Text around the JSON is left out, but a mistake inside it is shown and not guessed at.
 - **A topic with the same title is replaced,** so an answer can be corrected and pasted again.
 - **An own topic opens by loading the page again,** like every other topic, so there is one way in.
+
+## 2026-12-24 · A link can say why (Claude, ProdTheorem away)
+A link is a key, or `{ "to", "why" }`. The reason shows under the name, on both cards.
+- **One reason per connection,** of up to 60 characters. Two cards that link to each other can each give their own.
+- **When the names do not fit, the reasons give way first,** all of a card's at once, then second lines of titles, and last the list scrolls. A reason cut in half would say nothing. What is not on screen stays in the button's name for screen readers, and shows on hover.
+- **In very narrow windows the reasons are left out,** because the names lie over the cards there, and the card's own text comes first.
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:

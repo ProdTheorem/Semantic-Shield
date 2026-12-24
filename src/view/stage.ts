@@ -1,7 +1,7 @@
 import type { Card } from '../content/content';
 import { detailFor, factsFit, type Detail } from '../layout/detail';
 import { NO_EXTRA, type Box, type Extra } from '../layout/layout';
-import { factRows, facts, icon, linkCount, spark } from './extras';
+import { factRows, facts, figure, headColumns, icon, linkCounts, spark } from './extras';
 import { make } from './make';
 
 export interface CardView {
@@ -81,19 +81,22 @@ export class Stage {
     element.dataset.shown = 'false';
 
     const head = make('card-head');
+    head.style.gridTemplateColumns = headColumns(parent?.card.children ?? [card]);
     if (card.kind) head.append(icon(card.kind));
     head.append(make('card-title', card.title));
-    for (const extra of [spark(card), linkCount(card)]) if (extra) head.append(extra);
+    const chart = spark(card);
+    if (chart) head.append(chart);
+    head.append(...linkCounts(card));
     head.append(make('card-label', card.label));
     const body = make('card-body');
     body.append(make('card-summary', card.summary), make('card-detail', card.detail));
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
     if (card.children.length === 0) {
-      const figure = make('card-figure', card.label);
+      const large = figure(card.label);
       // The same label is read beside the title.
-      figure.ariaHidden = 'true';
-      body.append(figure);
+      large.ariaHidden = 'true';
+      body.append(large);
     }
     element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.

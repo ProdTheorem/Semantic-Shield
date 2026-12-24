@@ -170,10 +170,13 @@ test.describe('the large number', () => {
     await expect(leaf).toHaveAttribute('data-detail', '3');
     await expect(leaf.locator('.card-figure')).toHaveCSS('opacity', '1');
 
-    const watching = page.evaluate((source) => {
+    // Watching starts before the first key press, and on the card named here. Both in one unawaited
+    // call, a busy machine could answer the keys first and watch a card that never gets small.
+    const id = await leaf.getAttribute('data-id');
+    await page.evaluate(([source, id]) => {
       const measure = eval(source) as (card: Element, seenOnly: boolean) => number;
-      const card = document.querySelector('.card[data-focus="true"]') as HTMLElement;
-      return new Promise<{ worst: number; heights: number[] }>((resolve) => {
+      const card = document.querySelector(`.card[data-id="${id}"]`) as HTMLElement;
+      const watching = new Promise<{ worst: number; heights: number[] }>((resolve) => {
         let worst = 0;
         const heights: number[] = [];
         let still = 0;
@@ -188,9 +191,13 @@ test.describe('the large number', () => {
         };
         requestAnimationFrame(watch);
       });
-    }, overlap);
+      Object.assign(window, { watching });
+    }, [overlap, id] as const);
     await press(page, 'Escape', 'Escape');
-    const { worst, heights } = await watching;
+    const { worst, heights } = await page.evaluate(
+      () => (window as unknown as { watching: Promise<{ worst: number; heights: number[] }> }).watching,
+    );
+    expect(heights[0], 'watched from before it shrank').toBeGreaterThan(300);
     expect(heights.length, 'the card shrank over several frames').toBeGreaterThan(5);
     expect(worst).toBeLessThanOrEqual(0.5);
   });

@@ -17,8 +17,9 @@ const cutOff = (page: Page) =>
     cards.flatMap((card) => {
       const edge = card.getBoundingClientRect();
       if (edge.height <= 1) return [];
-      return [...card.querySelectorAll('.card-title, .card-label, .card-summary, .card-detail, .card-figure')]
+      return [...card.querySelectorAll('.card-title, .card-label, .card-summary, .card-detail, .card-figure, .card-spark, .card-links, .card-measure, .card-source')]
         .filter((text) => getComputedStyle(text).opacity === '1')
+        .filter((text) => getComputedStyle(text.closest('.card-facts') ?? text).opacity === '1')
         .filter((text) => {
           const { top, right, bottom, left } = text.getBoundingClientRect();
           return (
@@ -33,6 +34,8 @@ for (const topic of topics) {
   // The last one is a 1280 x 800 window with the browser zoomed to 200%.
   for (const [width, height] of [[1280, 700], [1280, 800], [1280, 1000], [1280, 430], [640, 400]] as const) {
     test(`every card in ${topic} can be reached and read at ${width} x ${height} px`, async ({ page }) => {
+      // It visits every card, so a large topic needs longer than the usual 30 s.
+      test.setTimeout(90_000);
       await page.setViewportSize({ width, height });
       await page.goto(`/?topic=${topic}`);
       const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));

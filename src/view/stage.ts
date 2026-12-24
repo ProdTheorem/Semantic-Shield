@@ -1,21 +1,19 @@
 import type { Card } from '../content/content';
-import { detailFor, type Detail } from '../layout/detail';
+import { detailFor, factsFit, type Detail } from '../layout/detail';
 import type { Box } from '../layout/layout';
+import { factRows, facts, icon, linkCount, spark } from './extras';
+import { make } from './make';
 
 export interface CardView {
   card: Card;
   parent: CardView | undefined;
   element: HTMLElement;
   detail: Detail;
+  /** Lines of facts, 0 when it has none, and whether they show. */
+  rows: number;
+  factsShown: boolean;
   shown: boolean;
 }
-
-const make = (className: string, text = ''): HTMLElement => {
-  const element = document.createElement('div');
-  element.className = className;
-  element.textContent = text;
-  return element;
-};
 
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
 export class Stage {
@@ -44,6 +42,11 @@ export class Stage {
         view.detail = detail;
         dataset.detail = String(detail);
       }
+      const factsShown = factsFit(box.height, view.rows, view.factsShown);
+      if (factsShown !== view.factsShown) {
+        view.factsShown = factsShown;
+        dataset.facts = String(factsShown);
+      }
       dataset.focus = String(view.card.id === focusId);
       dataset.inner = String(view.parent?.card.id === focusId);
       dataset.outer = String(view.card.children.some((child) => child.id === focusId));
@@ -71,9 +74,16 @@ export class Stage {
     element.dataset.shown = 'false';
 
     const head = make('card-head');
-    head.append(make('card-title', card.title), make('card-label', card.label));
-    element.append(head, make('card-summary', card.summary), make('card-detail', card.detail));
-    if (card.children.length === 0) element.append(make('card-figure', card.label));
+    if (card.kind) head.append(icon(card.kind));
+    head.append(make('card-title', card.title));
+    for (const extra of [spark(card), linkCount(card)]) if (extra) head.append(extra);
+    head.append(make('card-label', card.label));
+    const body = make('card-body');
+    body.append(make('card-summary', card.summary), make('card-detail', card.detail));
+    const rows = factRows(card);
+    if (rows > 0) body.append(facts(card));
+    if (card.children.length === 0) body.append(make('card-figure', card.label));
+    element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
       const bar = make('card-bar');
@@ -81,7 +91,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, shown: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

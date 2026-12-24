@@ -11,7 +11,8 @@
     "noUnusedParameters": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "content", "tests", "*.config.ts"]
+  "include": ["src", "content", "scripts", "tests", "*.config.ts"]
 }

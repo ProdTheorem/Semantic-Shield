@@ -1,0 +1,188 @@
+{
+  "kind": "scene", "title": "The General",
+  "label": "1926",
+  "summary": "A silent comedy: one engineer, one stolen locomotive and a chase there and back.",
+  "detail": "Buster Keaton's hero is a Confederate engineer in the American Civil War. The Confederacy fought to keep slavery. The film takes the South's side and leaves that out.",
+  "children": [
+    {
+      "key": "raid", "kind": "moment", "title": "The true story", "label": "1862",
+      "summary": "Union raiders really did steal a train called the General.",
+      "source": "Wikipedia, Great Locomotive Chase",
+      "detail": "Southerners chased it for 87 miles and caught the raiders. Some were hanged as spies. The film turns the story round, so that the hero is on the Southern side.",
+      "links": ["bridge"]
+    },
+    {
+      "kind": "person", "title": "The people", "label": "5 people",
+      "summary": "A star who also ran the shoot, and the people beside him.",
+      "detail": "Move closer to meet the star, the co-director, the leading actress and the camera crew.",
+      "children": [
+        {
+          "key": "keaton", "kind": "person", "title": "Buster Keaton", "label": "5 jobs",
+          "summary": "He starred, and shared the directing, writing, producing and editing.",
+          "source": "Roger Ebert, Great Movies",
+          "detail": "He grew up in vaudeville, where being thrown about the stage was part of the family act. In this film the running, jumping and climbing on moving trains is his own.",
+          "links": ["rod", "ties", "proud"]
+        },
+        {
+          "kind": "person", "title": "Clyde Bruckman", "label": "co-director",
+          "summary": "A gag writer who became one of Keaton's main partners.",
+          "source": "Wikipedia, Clyde Bruckman",
+          "detail": "He started out as a sports writer. Keaton said it was Bruckman who handed him a raider's book about the chase, and the two then directed the film together.",
+          "links": ["raid"]
+        },
+        {
+          "key": "mack", "kind": "person", "title": "Marion Mack", "label": "age 24",
+          "summary": "She plays Annabelle Lee, who is carried off with the train.",
+          "source": "Wikipedia, Marion Mack",
+          "detail": "She began as a bathing beauty in Mack Sennett's comedies. Years after The General she wrote a short film, Streamlined Swing, and the man who directed it was Keaton.",
+          "links": ["stick", "spout"]
+        },
+        {
+          "kind": "step", "title": "The camera", "label": "cameramen",
+          "summary": "Bert Haines and Dev Jennings filmed real trains on real track.",
+          "source": "San Francisco Silent Film Festival",
+          "detail": "For parts of the chase the camera rode on a flatcar on a second track, moving alongside. No model trains and no projected backgrounds were used.",
+          "links": ["one-chance"]
+        }
+      ]
+    },
+    {
+      "kind": "scene", "title": "Four key scenes", "label": "in order",
+      "summary": "From a sad man on an engine to a train in a river.",
+      "detail": "The story is two chases: north after the stolen engine, then south again with it. Keaton built much of the comedy out of the fact that a train cannot leave its rails.",
+      "children": [
+        {
+          "key": "rod", "kind": "scene", "title": "Riding the drive rod", "label": "early on",
+          "summary": "Rejected, he sits on his engine and does not notice it move.",
+          "detail": "Johnnie slumps on the rod that links the big wheels, thinking only of Annabelle. The engine starts, and lifts him up and down as it carries him into a shed.",
+          "children": [
+            {
+              "kind": "step", "title": "Filming it", "label": "1 take",
+              "summary": "The engine starts gently and gathers speed, with Keaton aboard.",
+              "source": "Wikipedia, The General",
+              "detail": "It was shot in one take. The joke works because he stays quite still and sad, while the machine under him does all the moving."
+            },
+            {
+              "kind": "idea", "title": "What could go wrong", "label": "wheelspin",
+              "summary": "One jerk of the wheels could have thrown him off.",
+              "source": "Wikipedia, The General",
+              "detail": "A locomotive's wheels can suddenly spin on the rail. Had that happened while he sat on the rod, Keaton could have been badly hurt or killed."
+            }
+          ]
+        },
+        {
+          "kind": "scene", "title": "The chase north", "label": "going north",
+          "summary": "By handcar, by bicycle and then by locomotive.",
+          "detail": "Johnnie sets off on foot after the stolen General. He ends up alone on another engine, the Texas, not knowing that the soldiers meant to come with him were left behind.",
+          "children": [
+            {
+              "kind": "scene", "title": "The cannon", "label": "a curve",
+              "summary": "His own cannon sinks until it is aimed at him.",
+              "source": "Filmsite's plot description",
+              "detail": "He lights the fuse and goes back to the engine as the barrel drops. Just as it fires, the track curves, his engine swings out of the line of fire and the ball flies on toward the raiders."
+            },
+            {
+              "key": "ties", "kind": "scene", "title": "The tie on the cowcatcher", "label": "2 ties",
+              "summary": "He uses one railway tie to knock another off the track.",
+              "source": "Roger Ebert, Great Movies",
+              "detail": "Sitting at the very front of a moving engine with a heavy wooden tie in his arms, he throws it at the next one lying across the rails. Both fly clear."
+            }
+          ]
+        },
+        {
+          "kind": "scene", "title": "Water and firewood", "label": "going south",
+          "summary": "Annabelle helps, in her own way.",
+          "detail": "Now Johnnie has his engine and Annabelle back, and the Union trains are chasing him. Between the dangers come some jokes the two of them share.",
+          "children": [
+            {
+              "key": "spout", "kind": "scene", "title": "The loose spout", "label": "there and back",
+              "summary": "A water tower drenches friend and foe.",
+              "source": "Filmsite's plot description",
+              "detail": "On the way north the raiders leave a spout running, and it soaks Johnnie. Coming back it soaks Annabelle, and then the Union men chasing them."
+            },
+            {
+              "key": "stick", "kind": "scene", "title": "The tiny stick", "label": "kindling",
+              "summary": "Asked to feed the fire, she picks a very small piece of wood.",
+              "source": "Filmsite's plot description",
+              "detail": "He mocks her by handing her a smaller one, and she puts that in too. He grabs her throat and shakes her in mock fury, then at once kisses her."
+            }
+          ]
+        },
+        {
+          "key": "bridge", "kind": "scene", "title": "The burning bridge", "label": "July 1926",
+          "summary": "A real locomotive drops through a real bridge.",
+          "detail": "Johnnie sets the bridge on fire behind him. The Union engine tries to cross it anyway, the middle gives way, and the train plunges into the river.",
+          "children": [
+            {
+              "kind": "step", "title": "Built to fall", "label": "215 feet",
+              "summary": "A trestle bridge made for one collapse.",
+              "source": "Oregon Encyclopedia",
+              "detail": "The crew put it up across the Row River in Oregon and designed it to give way under the train. In the story it is called the Rock River Bridge.",
+              "links": ["cost"]
+            },
+            {
+              "key": "one-chance", "kind": "step", "title": "One chance", "label": "6 cameras",
+              "summary": "Rebuilding would have cost too much, so it had to work first time.",
+              "source": "San Francisco Silent Film Festival, TCM",
+              "detail": "Thousands of people came to watch on a day the town made a holiday. A dummy sat in the driver's cab. The engine stayed in the river until it was cut up for scrap in the Second World War."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "number", "title": "The numbers", "label": "$750,000",
+      "summary": "A very costly comedy that did badly when it was new.",
+      "detail": "These are dollars of the 1920s. Figures for a film this old come from sources that do not all agree, so read them as close rather than exact.",
+      "children": [
+        {
+          "key": "cost", "kind": "number", "title": "The bridge shot", "label": "$42,000", "share": 0.056,
+          "summary": "One shot, about a twentieth of the whole budget.",
+          "measures": [{ "name": "This shot", "value": 0.056, "label": "$42,000" }, { "name": "The whole film", "value": 1, "label": "$750,000" }],
+          "source": "Oregon Encyclopedia",
+          "detail": "The bar shows its part of about $750,000. It is often called the most expensive single shot of the silent era."
+        },
+        {
+          "kind": "number", "title": "Money in and out", "label": "under $500,000",
+          "summary": "That is what it took at American cinemas.",
+          "measures": [{ "name": "First budget", "value": 0.533, "label": "$400,000" }, { "name": "Final cost", "value": 1, "label": "$750,000" }, { "name": "US takings", "value": 0.632, "label": "about $474,000" }],
+          "source": "Oregon Encyclopedia, Wikipedia",
+          "detail": "The budget began at $400,000 and ended near $750,000. Accidents and fires added to it, and so did a stop of some weeks when smoke from fires filled the air.",
+          "links": ["mgm"]
+        },
+        {
+          "kind": "number", "title": "Running time", "label": "8 reels",
+          "summary": "How long it lasts depends on which copy you watch.",
+          "source": "AFI Catalog",
+          "detail": "The American Film Institute lists 77 minutes and other listings differ. The film is silent, and the music added to it has changed from release to release."
+        }
+      ]
+    },
+    {
+      "kind": "moment", "title": "Afterwards", "label": "1927 on",
+      "summary": "From a flop to a place on lists of the greatest films.",
+      "detail": "The first audiences and critics were cool. The people who came later saw it very differently.",
+      "children": [
+        {
+          "kind": "idea", "title": "The first reviews", "label": "1927",
+          "summary": "Many critics found it long and not very funny.",
+          "source": "JSTOR Daily, Wikipedia",
+          "detail": "One, Robert Sherwood, wrote that it is hard to get laughs from men being killed in battle. A few reviewers liked it, but they were in the minority."
+        },
+        {
+          "key": "mgm", "kind": "idea", "title": "Keaton loses his freedom", "label": "MGM",
+          "summary": "He gave up running his own productions.",
+          "source": "Wikipedia, The General",
+          "detail": "The film's cost and weak earnings led to a restrictive deal with the studio Metro-Goldwyn-Mayer. His most independent years as a film maker were soon over.",
+          "links": ["keaton"]
+        },
+        {
+          "key": "proud", "kind": "idea", "title": "A classic after all", "label": "8th in 1972",
+          "summary": "Later critics put it among the best films ever made.",
+          "source": "Wikipedia, The General",
+          "detail": "Sight and Sound's poll of critics ranked it 8th in 1972. It joined the US National Film Registry in 1989. In 1963 Keaton said it was the picture he was proudest of."
+        }
+      ]
+    }
+  ]
+}

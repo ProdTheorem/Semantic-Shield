@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
+ProdTheorem chose four things seen in Helios, for every card. How they are built:
+- **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.
+- **Measured lines and the source show only in cards without inner cards.** In the others, the inner cards already are the measured lines.
+- **They appear only when there is room for them,** with the same slack against flickering as everything else (hysteresis).
+- **Icons come from a short fixed list,** drawn for this project. A new kind needs a topic that uses it.
+
 ## 2026-12-23 · A broken content file is left out, and named (Claude, for review)
 From the expert review: a misspelled `childern` made cards vanish without a word, and one broken file stopped every topic without being named. This is **fault isolation**: a fault stays in the part where it happened.
 - **Unknown fields are mistakes.** The list of fields is in `src/content/fields.ts`, and a new field has to be added there. A close spelling gets a suggestion, found by counting changed letters (**edit distance**), without a dependency.
@@ -9,6 +16,24 @@ From the expert review: a misspelled `childern` made cards vanish without a word
 - **So a build now succeeds with a broken file.** The unit test that loads every file in `content/` is what stops one from being merged.
 - **The notice is on the page, for everyone,** with a button to close it. There is no way to tell an author from a visitor, and a published build should have no broken files.
 - **If the asked-for topic is the broken one,** another is shown and the notice says so. An empty page would need its own screen.
+
+## 2026-12-23 · A film as the third topic: The General (the lead session, ProdTheorem away)
+ProdTheorem suggested films or Claude prompts and gave creative freedom. The lead session joined the two: a prompt anyone can use to make a topic ([prompts/new-topic.md](prompts/new-topic.md)), and a film written by following it.
+- **Why this film:** Buster Keaton's The General (1926) is in the public domain in the US, and it has people, scenes and costs that link to each other.
+- **Its Confederate setting** is stated on the first card, not left for the reader to discover or passed over.
+
+## 2026-12-23 · The code becomes a topic by script (Claude, for ProdTheorem to check)
+`npm run code-topic` writes `content/this-engine.json` from `src/`. The exact rules are at the top of `scripts/code-topic-rules.ts`.
+- **A list holds at most 7 cards:** the longest ones, and the card around them says how many are not shown. A "more" card was the alternative, but it would be a card that is not in the code.
+- **A file with more than 3 imports** links to those it takes the most names from, then the longest.
+- **Text is kept beside the script** and wins over doc comments. The script fails on a missing, stale or too long one, so text and code cannot drift apart unnoticed.
+- **No test compares the file with the code,** while several people change `src/`. `npm run code-topic -- --check` does it on demand.
+
+## 2026-12-23 · What you see must be readable and true
+From the expert review. Chosen by Claude; ProdTheorem can change them.
+- **In the path, the cards around you shorten first,** down to a stub that can still be clicked. Only then does the name of the card you are in wrap. It is never cut off.
+- **The large number follows the text** in one column. When a card gets too small, its bottom edge cuts the number off. The alternative, fading it out faster, would still let the two cross.
+- **The zoom cursor shows only where a click zooms in.**
 
 ## 2026-12-23 · A pinch starts from what you see (ProdTheorem)
 From the expert review: pinching on one card could open another, and a small pinch just after following a link went all the way out.

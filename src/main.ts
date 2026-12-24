@@ -3,6 +3,7 @@ import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, heightForInner, type Shape } from './layout/layout';
+import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { placeCards } from './layout/places';
 import { spring, step, type Spring } from './motion/spring';
@@ -211,7 +212,8 @@ function aim(): void {
   showTrail(path.map(({ id }, index) => ({ id, title: names[index] ?? '' })));
   const focused = path.at(-1);
   const child = focused?.children[nav.focusOf(focused.id) ?? -1];
-  const place = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
+  // In the galaxy it is the open card that counts, which can lie inside the one in focus.
+  const place = isFar() && opened !== undefined ? `${names[0]}: ${titles.get(opened)}` : child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
   const announcement = place + (isFar() ? '' : links.describe(nav.place().id, journey.returnsTo));
   // On the way along a link nothing is read out, only where it ends.
   if (!journey.current && status.textContent !== announcement) status.textContent = announcement;
@@ -485,6 +487,30 @@ document.body.addEventListener(
   { passive: false },
 );
 
+/** From the galaxy into a card. You arrive in the list around it, with that card in focus. */
+function enter(id: string): void {
+  travel(() => {
+    nav.forgetDeeper();
+    nav.goTo({ id, level: Math.max(1, id.split('.').length - 2) });
+    journey.interrupt();
+  });
+}
+
+const ARROWS: Partial<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+/** In the galaxy an arrow opens the closest card in that direction. The first one opens the card in focus. */
+function openTowards(direction: Direction): void {
+  const start = opened ?? nav.place().id;
+  const id = opened === undefined && start !== root.id ? start : nearby(places.spots, start === root.id ? (root.children[0]?.id ?? '') : start, direction);
+  if (id === undefined) return;
+  openCard(id);
+  const box = boxes.get(id);
+  // Zoomed in, the next card can lie outside the window.
+  const outside = box && (box.x < field.x || box.x + box.width > field.x + field.width || box.y < 0 || box.y + box.height > size.height);
+  if (outside) moveAnchor(overviewPoint(view(), id), false);
+  aim();
+}
+
 host.addEventListener('click', (event) => {
   if (drag?.moved) return;
   stageY(event);
@@ -496,12 +522,7 @@ host.addEventListener('click', (event) => {
       return;
     }
     if (id === undefined) return;
-    // You arrive in the list around the card you chose, with that card in focus.
-    travel(() => {
-      nav.forgetDeeper();
-      nav.goTo({ id, level: Math.max(1, id.split('.').length - 2) });
-      journey.interrupt();
-    });
+    enter(id);
     return;
   }
   nav.settle();
@@ -529,16 +550,26 @@ window.addEventListener('keydown', (event) => {
   if (control && control.matches('input') && event.key.startsWith('Arrow')) return;
   if (control && control.matches('button, summary') && event.key === 'Enter') return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const arrow = ARROWS[event.key];
+  if (isFar() && arrow) {
+    event.preventDefault();
+    journey.stop();
+    openTowards(arrow);
+    return;
+  }
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
       journey.stop();
       aim();
-      if (isFar()) openCard(nav.place().id);
       break;
     case 'Enter':
     case 'ArrowRight':
+      if (isFar() && opened !== undefined) {
+        enter(opened);
+        break;
+      }
       nav.settle();
       zoomBy(1, first);
       break;

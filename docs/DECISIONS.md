@@ -23,6 +23,14 @@ From the expert review. Three problems were measured first; `accessibility.spec.
 - **After going back through the path, the keyboard is on the card you went to.**
 - **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still lie over the right edge of the cards, as decided under linked cards, but the title rows end before them, so no label is covered.
 
+## 2026-12-24 · A topic of your own, in the browser (Claude, ProdTheorem away)
+A visitor can copy the prompt, ask Claude, paste the answer and zoom through it, without a clone.
+- **Pasted text is untrusted input.** It goes through the same checks as our files, is only ever put on the page as text, and is checked again each time it is read back.
+- **Limits:** 500 KB, 300 cards, 40 cards inside one card and 8 levels. Our own files have none, because we test those. The numbers were chosen. Tried once near the limit (281 cards, 40 in a list) on a laptop: all of 300 frames took 20 ms or less.
+- **The app finds JSON mistakes itself.** Browsers word them differently, and Safari gives no position. So after `JSON.parse` fails, a small reader in `src/content/json.ts` looks for the line and the cause. It never decides whether a file is valid.
+- **Nothing is repaired silently.** Text around the JSON is left out, but a mistake inside it is shown and not guessed at.
+- **A topic with the same title is replaced,** so an answer can be corrected and pasted again.
+- **An own topic opens by loading the page again,** like every other topic, so there is one way in.
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:

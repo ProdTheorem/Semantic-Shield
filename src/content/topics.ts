@@ -1,4 +1,5 @@
 import { loadContent, type Card } from './content';
+import { parseJson } from './json';
 
 export interface Topics {
   /** The topics that loaded, by file name. */
@@ -13,22 +14,14 @@ export function loadTopics(files: Record<string, string>): Topics {
   for (const [path, text] of Object.entries(files)) {
     const name = path.replace(/^.*\/|\.json$/g, '');
     try {
-      loaded.topics.set(name, loadContent(parse(text)));
+      // Some editors put an invisible mark at the start of a file.
+      loaded.topics.set(name, loadContent(parseJson(text.replace(/^\uFEFF/, ''))));
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
       loaded.broken.push({ name, problem: `content/${name}.json: ${why}` });
     }
   }
   return loaded;
-}
-
-function parse(text: string): unknown {
-  try {
-    // Some editors put an invisible mark at the start of a file.
-    return JSON.parse(text.replace(/^\uFEFF/, '')) as unknown;
-  } catch (error) {
-    throw new Error(`not valid JSON: ${(error as Error).message}`, { cause: error });
-  }
 }
 
 /** The topic to show: the asked-for one, else the first topic, else any that loaded. */

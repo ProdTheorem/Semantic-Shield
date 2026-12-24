@@ -1,4 +1,5 @@
 import type { Card } from './content/content';
+import { loadOwnTopics, missingTopic } from './content/own-topics';
 import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
@@ -12,6 +13,7 @@ import { DebugOverlay } from './view/debug';
 import { factRows } from './view/extras';
 import { bringIntoView } from './view/in-view';
 import { LinkLayer } from './view/links';
+import { buildOwnTopic, OWN } from './view/own-topic';
 import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
 import { ScreenReader } from './view/screen-reader';
@@ -37,8 +39,16 @@ const files = import.meta.glob<string>('../content/*.json', { eager: true, query
 const loaded = loadTopics(files);
 const { topics, broken } = loaded;
 const FIRST_TOPIC = 'one-second';
-const chosen = chooseTopic(loaded, new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC, FIRST_TOPIC);
-showProblems(byId('problems'), [...(chosen?.notice ? [chosen.notice] : []), ...broken.map((file) => file.problem)]);
+// The topics a visitor added come after ours.
+const own = loadOwnTopics();
+for (const [name, card] of own.topics) topics.set(name, card);
+const asked = new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC;
+const chosen = chooseTopic(loaded, asked, FIRST_TOPIC);
+showProblems(byId('problems'), [
+  ...(chosen?.notice ? [chosen.notice] : []),
+  ...missingTopic(asked, own),
+  ...[...broken, ...own.broken].map((file) => file.problem),
+]);
 if (!chosen) throw new Error('No file in content/ could be loaded');
 const { name: topic, card: root } = chosen;
 const host = byId('stage');
@@ -354,7 +364,9 @@ window.addEventListener('keydown', (event) => {
 
 const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
-picker.addEventListener('change', () => location.assign(`?topic=${encodeURIComponent(picker.value)}`));
+const openTopic = (name: string): void => location.assign(`?topic=${encodeURIComponent(name)}`);
+const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
+picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);

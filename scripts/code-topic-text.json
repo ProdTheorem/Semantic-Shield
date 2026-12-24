@@ -355,5 +355,57 @@
   "src/layout/detail.ts#chartFits": {
     "summary": "Whether the chart fits, with slack.",
     "detail": "The same hysteresis as for the other facts, so it cannot flicker."
+  },
+  "src/content/json.ts": {
+    "summary": "Reads JSON and says where a mistake in it is.",
+    "detail": "Browsers word their own messages differently, and some give no position, so the engine finds the line itself."
+  },
+  "src/content/json.ts#JsonError": {
+    "summary": "A mistake in the JSON, with its line.",
+    "detail": "The line is left out when it cannot be worked out."
+  },
+  "src/content/own-topics.ts": {
+    "summary": "Keeps the topics a visitor added, in their own browser.",
+    "detail": "Nothing is sent anywhere. A kept topic is checked again each time it is loaded."
+  },
+  "src/content/own-topics.ts#OwnTopics": {
+    "summary": "The own topics that load, and those that no longer do.",
+    "detail": "A broken one is named with its reason, like a broken file."
+  },
+  "src/content/own-topics.ts#loadOwnTopics": {
+    "summary": "Loads every topic the visitor has kept.",
+    "detail": "It is checked again, because anything on the page can write to the storage."
+  },
+  "src/content/own-topics.ts#removeTopic": {
+    "summary": "Forgets one own topic.",
+    "detail": "Only that entry is removed from the browser's storage."
+  },
+  "src/content/own-topics.ts#missingTopic": {
+    "summary": "Explains an address that leads to a topic kept elsewhere.",
+    "detail": "An own topic exists only in the browser where it was added, so its address does not work in another."
+  },
+  "src/content/pasted.ts": {
+    "summary": "Finds and checks a topic in pasted text.",
+    "detail": "A whole answer can be pasted. Limits on size keep a huge or very deep one from bringing the page down."
+  },
+  "src/content/pasted.ts#Pasted": {
+    "summary": "A checked topic and the JSON it came from.",
+    "detail": "The JSON is kept without what stood around it."
+  },
+  "src/content/pasted.ts#readPasted": {
+    "summary": "Finds the topic in a pasted text and checks it.",
+    "detail": "The size is checked before the cards are read."
+  },
+  "src/content/pasted.ts#checkLength": {
+    "summary": "Stops a text that is too long to be a topic.",
+    "detail": "The message says how large it is and what the limit is."
+  },
+  "src/view/own-topic.ts": {
+    "summary": "The panel where a visitor adds a topic of their own.",
+    "detail": "It hands out a prompt, takes the answer and says what is wrong with it."
+  },
+  "src/view/own-topic.ts#buildOwnTopic": {
+    "summary": "Adds the entry to the topic menu and builds its panel.",
+    "detail": "The menu entry opens a panel for pasting or dropping a topic."
   }
 }

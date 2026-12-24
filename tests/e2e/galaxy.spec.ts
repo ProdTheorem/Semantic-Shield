@@ -50,7 +50,7 @@ for (const topic of topics) {
         return boxes.flatMap(({ name, box, element }, index) => [
           ...(box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight ? [`${name} leaves the window`] : []),
           ...[...element.querySelectorAll('.card-title, .card-label')]
-            .filter((text) => text.scrollWidth > text.clientWidth + 1 || text.getBoundingClientRect().right > box.right + 0.5)
+            .filter((text) => text.scrollWidth > text.clientWidth + 1 || text.getBoundingClientRect().right > box.right + 0.5 || text.getBoundingClientRect().left < box.left)
             .map((text) => `${text.textContent} is cut off`),
           ...boxes
             .slice(index + 1)
@@ -122,7 +122,8 @@ test('phase 3, one zoom: what is under the pointer stays there', async ({ page }
   await open(page);
   const at = await place(page, 'Blink');
   await page.mouse.move(at.x, at.y);
-  await pinch(page, at, -4, 9);
+  // Not so far that the card starts to grow, because then it is drawn to the middle on purpose.
+  await pinch(page, at, -4, 6);
   await rest(page);
   const after = await place(page, 'Blink');
   expect(Math.hypot(after.x - at.x, after.y - at.y)).toBeLessThan(6);
@@ -133,7 +134,7 @@ test('dragging moves the galaxy with the hand and opens nothing', async ({ page 
   await open(page);
   const middle = { x: 640, y: 400 };
   await page.mouse.move(middle.x, middle.y);
-  await pinch(page, middle, -4, 9);
+  await pinch(page, middle, -4, 6);
   await rest(page);
   const near = await page.locator('.card[data-focus="true"] .card-title').textContent();
   const before = await place(page, near ?? '');

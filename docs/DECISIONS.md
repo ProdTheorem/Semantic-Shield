@@ -2,6 +2,17 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A galaxy of connected cards (ProdTheorem)
+Inspired by what ProdTheorem liked in Helios; ideas only, no code. Chosen from a sketch that moves (`design/galaxy.html`) and pictures on the storyboard.
+- **Keep the engine, build around it.** The galaxy is a new outer level for one topic at a time. Inside a card, today's cards inside cards stay.
+- **From far away: main cards, with the cards inside them as small dots.** Only main cards was thin with five cards, and every card was crowded with twenty.
+- **One unbroken zoom,** from the whole galaxy to furthest inside a card, towards the pointer. So the galaxy is a layout like the list is: it gives every card a box, and the same card glides from one box to the next. Two separate screens with a transition between them would have been easier, and would have had a seam.
+- **Three views:** Galaxy, List and Timeline, with the same cards moving between them.
+- **Pointing opens a card,** its connected cards open halfway, and a pulse runs along the lines. This is **focus and context**: the thing you look at grows, and what surrounds it stays in sight.
+- **Dimensions:** a topic may name three to six, and all its scored cards use the same ones, so they can be compared in a radar chart. A score is measured with a source, or marked as our own judgement.
+- **Map layout is no longer out of scope** in `BRIEF.md`, since the galaxy is one.
+- **Side work that does not fit is closed:** line drawings for One second (PR 39), the guided tour, the hotel mystery, and the topic about how this was built. Their branches are kept. The web address waits until there are views to remember.
+
 ## 2026-12-24 · Reading without a mouse, or with large text (Claude, for review)
 From the expert review. Three problems were measured first; `accessibility.spec.ts` failed on each before the fix.
 - **A screen reader hears the text of a card, not only its name.** Moving on purpose is read out: title, label, summary and detail, and on opening a card what is inside it. A hover is not, and what was just said is left out. This is a **live region**: a hidden text the screen reader reads whenever it changes.
@@ -11,6 +22,7 @@ From the expert review. Three problems were measured first; `accessibility.spec.
 - **Low windows are now high enough for measured lines and the source.** At 200% zoom these never appeared. A move with the keys or a click scrolls the page to the card.
 - **After going back through the path, the keyboard is on the card you went to.**
 - **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still lie over the right edge of the cards, as decided under linked cards, but the title rows end before them, so no label is covered.
+
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:

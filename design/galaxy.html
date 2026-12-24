@@ -1,0 +1,205 @@
+<!doctype html>
+<!-- A sketch to choose from, not the engine. Open it through the dev server: /design/galaxy.html -->
+<html lang="en" data-palette="amber">
+<meta charset="utf-8">
+<title>Galaxy sketch</title>
+<link rel="stylesheet" href="../src/view/style.css">
+<style>
+  body { overflow: hidden; }
+  #bar { position: fixed; z-index: 999999; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; background: var(--bg); font: 12px/1.4 var(--mono); color: var(--text-dim); border-bottom: 1px solid var(--line); }
+  #bar button { font: inherit; padding: 6px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
+  #bar button[aria-pressed=true] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  #bar span { display: flex; gap: 4px; align-items: center; }
+  #sky { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .n { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); color: var(--text); padding: 0 12px; cursor: pointer; user-select: none; }
+  .n.lit { border-color: var(--accent); background: var(--surface-active); }
+  .n b { display: flex; justify-content: space-between; gap: 10px; font: 12px/36px var(--mono); text-transform: uppercase; white-space: nowrap; }
+  .n b i { font-style: normal; color: var(--accent); }
+  .n p { margin: 0 0 8px; width: 256px; font-size: 13px; line-height: 19px; }
+  .n p + p { color: var(--text-dim); }
+  #big { position: fixed; z-index: 99999; overflow: hidden; background: var(--surface-active); border: 1px solid var(--accent); visibility: hidden; }
+  #big > div { position: absolute; left: 50%; top: 50%; width: 900px; transform: translate(-50%, -50%); display: grid; grid-template-columns: 1fr 360px; gap: 40px; padding: 24px; }
+  #big h1 { font: 24px/1.3 var(--mono); text-transform: uppercase; margin: 0 0 12px; }
+  #big h2 { font: 12px/1 var(--mono); color: var(--accent); margin: 24px 0 8px; }
+  #big button { display: block; width: 100%; text-align: left; font: 13px/1.4 var(--mono); color: var(--text); background: none; border: 0; border-top: 1px solid var(--line); padding: 8px 0; cursor: pointer; }
+  #big button:hover { color: var(--accent); }
+  #big small { color: var(--text-dim); }
+</style>
+<div id="sky"><canvas></canvas></div>
+<div id="big"></div>
+<div id="bar">
+  <span id="topics"></span><span id="modes"></span>
+  <span>Point to open. Drag to move, scroll to zoom, click to go in, Esc to go out.</span>
+</div>
+<script type="module">
+const TOPICS = { 'one-second': 'One second', 'this-engine': 'This engine’s code', 'the-general': 'The General' };
+const MODES = { main: 'A: main cards only', dots: 'B: inner cards as dots', all: 'C: every card' };
+const query = new URLSearchParams(location.search);
+let topic = query.get('topic') ?? 'one-second', mode = query.get('mode') ?? 'dots';
+const $ = (id) => document.getElementById(id);
+const sky = $('sky'), canvas = sky.firstChild, g = canvas.getContext('2d'), big = $('big');
+const spring = (v) => ({ v, s: 0, t: v });
+const step = (a, w, dt) => { const d = a.v - a.t, k = a.s + w * d, e = Math.exp(-w * dt); a.v = a.t + (d + k * dt) * e; a.s = (a.s - w * k * dt) * e; };
+const cam = { x: spring(0), y: spring(0), k: spring(1) }, dive = spring(0);
+let nodes = [], links = [], open = null, inside = null, timer = 0, pulses = [];
+
+/* Example scores only for One second. Other topics use numbers counted from the content file. */
+const EXAMPLE = { names: ['Speed', 'Force', 'How often', 'Easy to see', 'Control'],
+  Heartbeat: [.35, .8, .5, .3, .1], Blink: [.5, .2, .25, .7, .6], Wingbeat: [.7, .3, .9, .4, .2],
+  'Camera flash': [.9, .5, .05, 1, 1], 'Light crosses a room': [1, .05, .05, .1, .1] };
+
+async function load() {
+  const root = await (await fetch(`../content/${topic}.json`)).json();
+  document.querySelectorAll('.n').forEach((e) => e.remove());
+  nodes = []; links = []; open = inside = null; dive.t = 0; pulses = [];
+  const add = (card, up, depth) => {
+    const n = { card, up, depth, kids: [], x: 0, y: 0, o: spring(0), dx: spring(0), dy: spring(0), near: [] };
+    nodes.push(n); up?.kids.push(n);
+    for (const c of card.children ?? []) add(c, depth ? n : null, depth + 1);
+  };
+  for (const c of root.children) add(c, null, 1);
+  const byKey = new Map(nodes.map((n) => [n.card.key, n]));
+  const shown = (n) => { while (mode === 'main' && n.depth > 1) n = n.up; return n; };
+  for (const n of nodes) for (const key of n.card.links ?? []) {
+    const a = shown(n), b = shown(byKey.get(key));
+    if (a !== b && !links.some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a))) { links.push({ a, b }); a.near.push(b); b.near.push(a); }
+  }
+  nodes = nodes.filter((n) => mode !== 'main' || n.depth === 1);
+  place();
+  for (const n of nodes) {
+    const e = n.e = document.createElement('div'); e.className = 'n';
+    const b = document.createElement('b'); b.append(n.card.title);
+    const i = document.createElement('i'); i.textContent = n.card.label ?? ''; b.append(i);
+    const p = document.createElement('p'); p.textContent = n.card.summary;
+    const q = document.createElement('p'); q.textContent = n.card.detail;
+    e.append(b, p, q); sky.append(e);
+    n.w = n.depth === 1 || mode === 'all' ? (n.card.title.length + (n.card.label ?? '').length) * 7.4 + 40 : 10;
+    n.half = 36 + p.offsetHeight + 10; n.full = n.half + q.offsetHeight + 10;
+    n.h = n.w > 10 ? 38 : 10;
+  }
+  fit();
+}
+/* Positions: worked out once, and the same every time. Groups push apart, links pull together. */
+function place() {
+  const tops = nodes.filter((n) => n.depth === 1), top = (n) => { while (n.up) n = n.up; return n; };
+  const count = (n) => n.kids.reduce((s, k) => s + 1 + count(k), 0);
+  tops.forEach((n, i) => { const r = 210 * Math.sqrt(i + .3), a = i * 2.39996; n.x = r * Math.cos(a) * 1.3; n.y = r * Math.sin(a); n.r = mode === 'main' ? 95 : 105 + (mode === 'all' ? 52 : 17) * Math.sqrt(count(n)); });
+  for (let turn = 0; turn < 400; turn++) {
+    const cool = 1 - turn / 400;
+    for (const l of links) { const a = top(l.a), b = top(l.b); if (a === b) continue; for (const d of ['x', 'y']) { const p = (b[d] - a[d]) * .02 * cool; a[d] += p; b[d] -= p; } }
+    for (const n of tops) { n.x *= 1 - .006 * cool; n.y *= 1 - .012 * cool; }
+    for (const a of tops) for (const b of tops) if (a !== b) { const dx = b.x - a.x, dy = (b.y - a.y) * 1.35, d = Math.hypot(dx, dy) || 1, over = a.r + b.r - d; if (over > 0) { a.x -= dx / d * over / 4; b.x += dx / d * over / 4; a.y -= dy / d * over / 5; b.y += dy / d * over / 5; } }
+  }
+  const ring = (n, rx, ry, from) => n.kids.forEach((k, i) => {
+    const a = from + i / n.kids.length * Math.PI * 2; k.x = n.x + Math.cos(a) * rx; k.y = n.y + Math.sin(a) * ry;
+    k.kids.forEach((m, j) => { const b = a + (j - (k.kids.length - 1) / 2) * (mode === 'all' ? .5 : .35); m.x = k.x + Math.cos(b) * (mode === 'all' ? 170 : 34); m.y = k.y + Math.sin(b) * (mode === 'all' ? 110 : 30); });
+  });
+  tops.forEach((n, i) => ring(n, mode === 'all' ? n.r : n.r * .82, mode === 'all' ? n.r * .62 : n.r * .55, i * .7 + .5));
+}
+function fit() {
+  const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y), [a, b, c, d] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  cam.x.t = (a + b) / 2; cam.y.t = (c + d) / 2; cam.k.t = Math.min(1.5, (innerWidth - 220) / (b - a + 1), (innerHeight - 190) / (d - c + 1));
+  for (const s of Object.values(cam)) { s.v = s.t; s.s = 0; }
+}
+function show(n) {
+  if (open === n) return;
+  open = n;
+  for (const m of nodes) m.o.t = m === n ? 1 : n?.near.includes(m) ? .42 : 0;
+  pulses = n ? links.filter((l) => l.a === n || l.b === n).map((l) => ({ from: n, to: l.a === n ? l.b : l.a, start: performance.now() })) : [];
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const W = innerWidth, H = innerHeight, ratio = devicePixelRatio;
+  if (canvas.width !== W * ratio || canvas.height !== H * ratio) { canvas.width = W * ratio; canvas.height = H * ratio; }
+  const w = still ? 200 : 14;
+  for (const s of Object.values(cam)) step(s, w, dt);
+  step(dive, still ? 200 : 11, dt);
+  const k = cam.k.v, css = getComputedStyle(document.documentElement), line = css.getPropertyValue('--line'), accent = css.getPropertyValue('--accent'), dim = css.getPropertyValue('--text-dim');
+  for (const n of nodes) {
+    step(n.o, w, dt);
+    const o = n.o.v, small = n.w <= 10;
+    const rest = small ? Math.min(14, 7 + 3 * k) * (n.depth > 2 ? .6 : 1) : Math.min(1.15, Math.max(.62, k ** .5));
+    n.sw = small ? rest + (284 - rest) * Math.min(1, o * 2.4) : (n.w + (Math.max(284, n.w) - n.w) * Math.min(1, o * 2.4));
+    n.sh = small ? rest + (o < .43 ? o / .42 * (38 - rest) : 38 - rest + (o - .42) / .58 * (n.full - 38)) : o < .43 ? 38 + o / .42 * (n.half - 38) : n.half + (o - .42) / .58 * (n.full - n.half);
+    n.scale = small ? 1 : rest + (1 - rest) * Math.min(1, o * 2);
+    n.dx.t = n.dy.t = 0;
+    n.px = (n.x - cam.x.v) * k + W / 2; n.py = (n.y - cam.y.v) * k + H / 2 + 20;
+    /* An open card never hangs outside the window. */
+    const hx = n.sw * n.scale / 2 + 12, hy = n.sh * n.scale / 2 + 12;
+    if (o > .02 && n.px > 0 && n.px < W && n.py > 0 && n.py < H) { const f = Math.min(1, o * 3); n.px += (Math.min(W - hx, Math.max(hx, n.px)) - n.px) * f; n.py += (Math.min(H - hy, Math.max(hy + 80, n.py)) - n.py) * f; }
+  }
+  /* Focus and context: neighbours step aside just enough to stay readable. */
+  if (open) for (const n of nodes) if (n !== open) {
+    const needX = (open.sw + n.sw * n.scale) / 2 + 12, needY = (open.sh + n.sh * n.scale) / 2 + 12, dx = n.px - open.px, dy = n.py - open.py;
+    if (Math.abs(dx) < needX && Math.abs(dy) < needY) { const ox = needX - Math.abs(dx), oy = needY - Math.abs(dy); if (ox < oy) n.dx.t = ox * (dx < 0 ? -1 : 1); else n.dy.t = oy * (dy < 0 ? -1 : 1); }
+  }
+  for (const n of nodes) { step(n.dx, w, dt); step(n.dy, w, dt); n.px += n.dx.v; n.py += n.dy.v; }
+  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, W, H);
+  const curve = (a, b) => { const mx = (a.px + b.px) / 2 + (b.py - a.py) * .12, my = (a.py + b.py) / 2 - (b.px - a.px) * .12; return [mx, my]; };
+  for (const n of nodes) if (n.up) { g.beginPath(); g.moveTo(n.up.px, n.up.py); g.lineTo(n.px, n.py); g.strokeStyle = line; g.globalAlpha = .55; g.lineWidth = 1; g.stroke(); }
+  for (const l of links) { const on = open && (l.a === open || l.b === open), [mx, my] = curve(l.a, l.b); g.beginPath(); g.moveTo(l.a.px, l.a.py); g.quadraticCurveTo(mx, my, l.b.px, l.b.py); g.strokeStyle = accent; g.globalAlpha = on ? .95 : open ? .16 : .38; g.lineWidth = on ? 1.6 : 1; g.stroke(); }
+  if (!still) for (const p of pulses) { const l = links.find((x) => (x.a === p.from && x.b === p.to) || (x.b === p.from && x.a === p.to)), [mx, my] = curve(l.a, l.b); let t = Math.min(1, (now - p.start) / 700); if (t >= 1) { if (now - p.start > 2200) p.start = now; continue; } t = t * t * (3 - 2 * t);
+    for (let i = 0; i < 9; i++) { const q = Math.max(0, t - i * .018), x = (1 - q) ** 2 * p.from.px + 2 * q * (1 - q) * mx + q * q * p.to.px, y = (1 - q) ** 2 * p.from.py + 2 * q * (1 - q) * my + q * q * p.to.py; g.globalAlpha = 1 - i / 9; g.fillStyle = accent; g.beginPath(); g.arc(x, y, 4 - i * .35, 0, 7); g.fill(); } }
+  g.font = '11px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
+  for (const n of nodes) {
+    const small = n.w <= 10, card = !small || n.o.v > .02;
+    if (small && !card) {
+      g.globalAlpha = 1; g.fillStyle = n.near.length ? accent : dim; g.beginPath(); g.arc(n.px, n.py, n.sw / 2, 0, 7); g.fill();
+      if (k > (n.depth > 2 ? 2.1 : 1.15)) { g.globalAlpha = Math.min(1, (k - (n.depth > 2 ? 2.1 : 1.15)) * 4) * (open ? .35 : .9); g.fillStyle = dim; const left = n.up && n.px < n.up.px; g.textAlign = left ? 'right' : 'left'; g.fillText(n.card.title, n.px + (left ? -11 : 11), n.py); }
+    }
+    n.e.style.visibility = card ? 'visible' : 'hidden';
+    if (card) { n.e.style.width = `${n.sw}px`; n.e.style.height = `${n.sh}px`; n.e.style.transform = `translate(${n.px - n.sw / 2}px, ${n.py - n.sh / 2}px) scale(${n.scale})`; n.e.style.zIndex = n === open ? 9999 : Math.round(n.o.v * 100); n.e.classList.toggle('lit', n === open || n.o.v > .2); n.e.style.opacity = open && n.o.t === 0 ? .5 : 1; }
+  }
+  if (inside && dive.v > .002) {
+    const d = dive.v, x = (inside.px - inside.sw / 2) * (1 - d), y = (inside.py - inside.sh / 2) * (1 - d) + 50 * d;
+    Object.assign(big.style, { visibility: 'visible', left: `${x}px`, top: `${y}px`, width: `${inside.sw + (W - inside.sw) * d}px`, height: `${inside.sh + (H - 50 - inside.sh) * d}px` });
+    big.firstChild.style.opacity = Math.max(0, d * 2 - 1);
+  } else big.style.visibility = 'hidden';
+  requestAnimationFrame(frame);
+}
+function radar(names, values, other) {
+  const at = (i, r) => { const a = i / names.length * Math.PI * 2 - Math.PI / 2; return [180 + Math.cos(a) * r, 150 + Math.sin(a) * r]; };
+  const poly = (f) => names.map((_, i) => at(i, f(i)).map((v) => v.toFixed(1)).join()).join(' ');
+  return `<svg viewBox="0 0 360 300" role="img" aria-label="Radar chart">${[.33, .66, 1].map((r) => `<polygon points="${poly(() => 105 * r)}" fill="none" stroke="var(--line)"/>`).join('')}
+  ${other ? `<polygon points="${poly((i) => 105 * other[i])}" fill="none" stroke="var(--text-dim)" stroke-dasharray="4 4"/>` : ''}<polygon points="${poly((i) => 105 * values[i])}" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2"/>
+  ${names.map((n, i) => { const [x, y] = at(i, 125); return `<text x="${x}" y="${y + 4}" fill="var(--text)" font-size="12" font-family="ui-monospace, monospace" text-anchor="${x < 175 ? 'end' : x > 185 ? 'start' : 'middle'}">${n}</text>`; }).join('')}</svg>`;
+}
+function scores(n) {
+  if (topic === 'one-second') { let t = n; while (t.up) t = t.up; return { names: EXAMPLE.names, of: (m) => { while (m.up) m = m.up; return EXAMPLE[m.card.title]; }, note: 'Example scores, invented for this sketch' }; }
+  const inner = (m) => (m.card.children ?? []).length, raw = (m) => [m.card.share ?? 0, inner(m), (m.card.links ?? []).length, m.near.length, m.card.detail.length];
+  const same = nodes.filter((m) => m.depth === n.depth), max = raw(n).map((_, i) => Math.max(...same.map((m) => raw(m)[i]), 1e-9));
+  return { names: ['Size', 'Inner cards', 'Links out', 'All links', 'Text'], of: (m) => raw(m).map((v, i) => Math.min(1, v / max[i])), note: 'Counted from the content file' };
+}
+function enter(n) {
+  inside = n; show(n); dive.t = 1;
+  const s = scores(n), mine = s.of(n), like = nodes.filter((m) => m !== n && m.depth === n.depth && (topic !== 'one-second' || m.depth === 1)).map((m) => [Math.hypot(...s.of(m).map((v, i) => v - mine[i])), m]).sort((a, b) => a[0] - b[0])[0]?.[1];
+  const box = document.createElement('div'), left = document.createElement('div'), right = document.createElement('div');
+  const h = document.createElement('h1'); h.textContent = n.card.title;
+  const text = [n.card.summary, n.card.detail].map((t) => { const p = document.createElement('p'); p.textContent = t; return p; });
+  left.append(h, ...text);
+  const list = (name, items) => { if (!items.length) return; const t = document.createElement('h2'); t.textContent = name; left.append(t); for (const m of items) { const b = document.createElement('button'); b.textContent = m.card.title; b.onclick = () => enter(m); left.append(b); } };
+  list('Inside', n.kids); list('Connected', n.near);
+  right.innerHTML = radar(s.names, mine, like && s.of(like));
+  const note = document.createElement('small'); note.textContent = `${like ? `Dashed: ${like.card.title}, the most similar card. ` : ''}${s.note}.`; right.append(note);
+  box.append(left, right); big.replaceChildren(box);
+}
+const hit = (x, y) => [...nodes].sort((a, b) => b.o.v - a.o.v || a.depth - b.depth).find((n) => { const pad = n.w <= 10 && n.o.v < .02 ? 8 : 0; return Math.abs(x - n.px) < n.sw * n.scale / 2 + pad && Math.abs(y - n.py) < n.sh * n.scale / 2 + pad; });
+let drag = null;
+sky.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, cx: cam.x.t, cy: cam.y.t, moved: false }; sky.setPointerCapture(e.pointerId); };
+sky.onpointermove = (e) => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 4) drag.moved = true; if (drag.moved) { cam.x.t = drag.cx - dx / cam.k.v; cam.y.t = drag.cy - dy / cam.k.v; } return; }
+  const n = hit(e.clientX, e.clientY); clearTimeout(timer); timer = setTimeout(() => show(n ?? null), n ? 110 : 220);
+};
+sky.onpointerup = (e) => { if (drag && !drag.moved) { const n = hit(e.clientX, e.clientY); if (n) enter(n); } drag = null; };
+sky.onwheel = (e) => { e.preventDefault(); const k = Math.min(5, Math.max(.25, cam.k.t * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)))), x = e.clientX - innerWidth / 2, y = e.clientY - innerHeight / 2 - 20; cam.x.t += x / cam.k.t - x / k; cam.y.t += y / cam.k.t - y / k; cam.k.t = k; };
+onkeydown = (e) => { if (e.key === 'Escape') { if (inside && dive.t) dive.t = 0; else { show(null); fit(); } } };
+onresize = fit;
+function buttons(host, all, now, pick) { host.replaceChildren(...Object.entries(all).map(([id, name]) => { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', id === now); b.onclick = () => pick(id); return b; })); }
+function bar() { buttons($('topics'), TOPICS, topic, (id) => { topic = id; bar(); load(); }); buttons($('modes'), MODES, mode, (id) => { mode = id; bar(); load(); }); }
+window.sketch = { open: (t) => show(nodes.find((n) => n.card.title === t) ?? null), enter: (t) => enter(nodes.find((n) => n.card.title === t)) };
+bar(); await load(); requestAnimationFrame(frame);
+</script>
+</html>

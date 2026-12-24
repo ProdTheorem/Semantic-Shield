@@ -25,7 +25,7 @@ The smooth feel is the main goal. When it conflicts with a feature, the feel win
 - **Look:** "Instrument": dark, thin lines, technical lettering, with switchable colour palettes.
 
 ## Out of scope for now
-AI-generated content, games, a content editor, map layout, search, hand gestures, sound, accounts, mobile.
+AI-generated content, games, a content editor, search, hand gestures, sound, accounts, mobile.
 
 ## Done when (pass/fail)
 1. **Smooth.** During a scripted zoom through "One second" on my laptop, at least 95% of frames take 20 ms or less.
@@ -41,6 +41,13 @@ I choose the final speed and softness myself, using sliders and comparing with t
 3. **Findable.** Every link of the card in focus can be followed by mouse and by keyboard, whether or not its target is in view.
 4. **Checked.** A broken link in a content file is reported when loading, naming the card.
 5. **Reusable.** Links need only a content file, with no engine change.
+
+### Phase 3: a galaxy of connected cards (approved by ProdTheorem, 2026-12-24)
+1. **Smooth.** Moving, zooming, opening cards and going in: at least 95% of frames take 20 ms or less on my laptop, in One second and in this engine's code.
+2. **One unbroken zoom.** From the whole galaxy to furthest inside a card is a single continuous zoom towards the pointer, and back out the same way. Interrupting or turning back carries on from where things are.
+3. **Readable.** Nothing covers the open card, no title is cut off, and a topic looks the same every time it is opened.
+4. **Reachable.** Everything pointing does also works with the keyboard and with a tap.
+5. **Any topic.** Every content file gets a galaxy with no change to the engine.
 
 ## Stop or change direction if
 - After two focused attempts, I still would not choose to show the zoom to someone.

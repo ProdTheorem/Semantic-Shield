@@ -21,6 +21,8 @@ npm run dev
 
 There are four topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe), **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
 
+In the galaxy the four arrows go to the closest card, Enter goes in and Esc closes the open card. In the list and inside a card:
+
 | To | Do this |
 |---|---|
 | Move closer | Pinch on a trackpad, Ctrl + scroll, click, Enter or → |

@@ -58,6 +58,20 @@ export function overviewScale({ places, field, height }: Pick<GalaxyInput, 'plac
   return clamp(fits, 0.05, WIDEST);
 }
 
+/** The same places with enough empty room above them for a heading of this many pixels. */
+export function withRoomAbove(view: Pick<GalaxyInput, 'places' | 'field' | 'height'>, heading: number): Places {
+  const { spots, bounds } = view.places;
+  let above = 0;
+  const places = (): Places => ({ spots, bounds: { ...bounds, y: bounds.y - above, height: bounds.height + above } });
+  // More room can make the picture smaller, and then the same heading needs more of it.
+  for (let round = 0; round < 4; round++) {
+    const scale = overviewScale({ ...view, places: places() });
+    const free = (view.height - (bounds.height + above) * scale) / 2 + above * scale;
+    above += Math.max(0, heading - free) * (2 / scale);
+  }
+  return places();
+}
+
 /** Equal steps of zoom multiply the scale equally, which is what looks like an even speed. */
 export const scaleAt = (overview: number, zoom: number): number => overview * SPREAD ** clamp(zoom, 0, 1);
 

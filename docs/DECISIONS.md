@@ -9,6 +9,7 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - Windows narrower than 760 px get no chart, because the text wraps into its place.
 
 ## 2026-12-24 · After the review of phase 3 (five reviewers, every claim checked)
+- **The galaxy starts with a heading** (ProdTheorem): the topic's title and one-line summary in the corner, gone as soon as you zoom in. A first-time visitor could not tell what the picture was. Opening on the list was the other option.
 - **A view button also leads out of a card.** It used to light up while nothing moved.
 - **A title beside its mark on the timeline has no frame,** so only what is as wide as it lasts looks like a bar.
 - **A card from a line of dots opens beside the line,** so the pointer can slide along the dots.

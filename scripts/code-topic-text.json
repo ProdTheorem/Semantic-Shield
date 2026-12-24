@@ -511,5 +511,9 @@
   "src/layout/timeline.ts#timeInWords": {
     "summary": "Says when a card happens, for people who cannot see the axis.",
     "detail": "For example \"From minute 15 to 35\". A duration is left out, because the card's label already says it."
+  },
+  "src/layout/galaxy.ts#withRoomAbove": {
+    "summary": "Makes room for the heading above the galaxy.",
+    "detail": "It only adds empty space to the outline of the galaxy. The view centres on that outline, so everything moves down without a rule of its own."
   }
 }

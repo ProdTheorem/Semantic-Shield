@@ -115,6 +115,8 @@ header > button { font: 11px/1 var(--mono); padding: 0 12px; color: inherit; cur
 #trail button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 
 #topic {
+  max-width: 176px;
+  text-overflow: ellipsis;
   appearance: none;
   font: inherit;
   padding: 0 28px 0 12px;
@@ -189,7 +191,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 
 /* The switch takes its room from the topic menu, not from the path. */
-@media (max-width: 900px) { #topic { max-width: 120px; text-overflow: ellipsis; } }
+@media (max-width: 900px) { #topic { max-width: 120px; } }
 #view { display: flex; }
 #view button { width: 24px; padding: 5px 4px; color: inherit; background: none; border: 0; cursor: pointer; }
 #view svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; }
@@ -660,7 +662,6 @@ summary::-webkit-details-marker { display: none; }
 
 /* ---- A topic of your own ---- */
 /* A visitor's title can be longer than ours, and must not push the header apart. */
-#topic { max-width: 176px; text-overflow: ellipsis; }
 
 #own-topic {
   width: min(640px, 100vw - 32px);

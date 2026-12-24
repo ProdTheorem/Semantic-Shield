@@ -8,6 +8,10 @@
  * - **Cards:** folders and files, and inside a TypeScript file its exported functions, classes, types,
  *   interfaces and arrow functions. Other exported values, such as settings, get no card.
  * - **Order:** `main.ts` first, then by name. Inside a file, the order of the code.
+ * - **Scores:** every file card is scored on `DIMENSIONS`, each count divided by the largest among the
+ *   file cards. Length: lines of code in the file. Imports: source files it imports from. Used by:
+ *   source files that import from it. Functions: functions, methods and arrows with a name, exported or
+ *   not. Tests: test cases in the `.test.ts` file beside it.
  * - **Long lists:** at most `MAX_CARDS`. The longest are kept (`main.ts` always), and the card around
  *   them says how many are not shown. Their lines still count.
  * - **Links:** from a file to the files it imports. With more than the content format allows, the
@@ -24,6 +28,10 @@ const lineLabel = ({ lines }: { lines: number }): string => `${lines} ${lines ==
 
 const ENTRY = 'src/main.ts';
 const ROOT = 'src/';
+
+/** What file cards are compared on, in the order of their scores. */
+export const DIMENSIONS = ['Length', 'Imports', 'Used by', 'Functions', 'Tests'];
+const COUNTED_BY = 'Counted from src/ by scripts/code-topic-rules.ts';
 
 export type Kind = 'folder' | 'file' | 'function' | 'class' | 'type';
 
@@ -66,6 +74,9 @@ export interface TopicCard {
   measures?: { name: string; value: number; label: string }[];
   source?: string;
   links?: string[];
+  dimensions?: string[];
+  dimensionsSource?: string;
+  scores?: { values: number[]; from: 'measured' };
   children?: TopicCard[];
 }
 
@@ -223,6 +234,54 @@ export function pick(units: readonly Unit[]): Unit[] {
   return units.filter((unit) => kept.has(unit));
 }
 
+function countFunctions(path: string, code: string): number {
+  if (!path.endsWith('.ts')) return 0;
+  let count = 0;
+  const visit = (node: ts.Node): void => {
+    const declared = (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) && node.body;
+    const named =
+      (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) &&
+      (ts.isVariableDeclaration(node.parent) || ts.isPropertyDeclaration(node.parent));
+    if (declared || named) count++;
+    ts.forEachChild(node, visit);
+  };
+  visit(parse(path, code));
+  return count;
+}
+
+/** The `it` and `test` calls in a test file, with `.each` counted once. */
+function countTests(path: string, code: string): number {
+  let count = 0;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && /^(it|test)(\.each\([\s\S]*\))?$/.test(node.expression.getText())) count++;
+    ts.forEachChild(node, visit);
+  };
+  visit(parse(path, code));
+  return count;
+}
+
+/** The scores of the file cards, by path. */
+function scoresOf(tree: Unit, shown: ReadonlyMap<string, Unit>, sources: Sources): Map<string, number[]> {
+  const usedBy = new Map<string, number>();
+  const walk = (unit: Unit): void => {
+    for (const to of unit.imports.keys()) usedBy.set(to, (usedBy.get(to) ?? 0) + 1);
+    unit.children.forEach(walk);
+  };
+  walk(tree);
+  const counts = [...shown.values()]
+    .filter((unit) => unit.kind === 'file')
+    .map(({ path, lines, imports }) => {
+      const test = path.replace(/\.ts$/, '.test.ts');
+      const tests = test === path ? 0 : countTests(test, sources[test] ?? '');
+      const own = [lines, imports.size, usedBy.get(path) ?? 0, countFunctions(path, sources[path] ?? ''), tests];
+      return [path, own] as const;
+    });
+  const most = DIMENSIONS.map((_, index) => Math.max(1, ...counts.map(([, own]) => own[index] ?? 0)));
+  return new Map(
+    counts.map(([path, own]) => [path, own.map((count, index) => Math.round((count / (most[index] ?? 1)) * 1000) / 1000)]),
+  );
+}
+
 /** First sentence and the rest. */
 function sentences(doc: string): [string, string] {
   const end = doc.indexOf('. ');
@@ -261,6 +320,7 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
     if (targets.size > 0) links.set(unit.path, [...targets].slice(0, limits.links));
   }
   const linked = new Set([...links.values()].flat());
+  const scores = scoresOf(tree, shown, sources);
 
   // Two files can share a name. Those also show their folder, so a link says which one it means.
   const count = new Map<string, number>();
@@ -297,6 +357,8 @@ export function buildTopic(sources: Sources, texts: Readonly<Record<string, Text
       summary,
       detail: detail + note,
       kind: unit.kind === 'folder' || unit.kind === 'file' ? unit.kind : 'function',
+      ...(!around && scores.size > 0 ? { dimensions: DIMENSIONS, dimensionsSource: COUNTED_BY } : {}),
+      ...(scores.has(unit.path) ? { scores: { values: scores.get(unit.path) ?? [], from: 'measured' as const } } : {}),
       ...(kept.length === 0 ? innermost(unit, around, label, problems) : {}),
       ...(links.has(unit.path) ? { links: links.get(unit.path) } : {}),
       ...(kept.length > 0 ? { children: kept.map((child) => toCard(child, unit)) } : {}),

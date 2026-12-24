@@ -39,6 +39,8 @@ export interface LayoutInput {
   attention: (id: string) => readonly number[];
   /** 0 keeps resting cards equal; 1 gives all spare space to the card in focus. */
   openness: number;
+  /** Extra height a card wants above its inner cards, for something of its own such as a chart. */
+  headroom?: (id: string) => number;
   /** Room a card needs for longer text. Without it every card has the usual sizes. */
   extra?: (id: string) => Extra;
 }
@@ -49,6 +51,14 @@ const GAP = 6;
 const INSET = 14;
 /** The lowest a card can be with its title still whole. */
 const TITLE_FITS = 32;
+
+/** The height an inner card keeps before the card around it takes extra room: enough for its summary. */
+const INNER_ROOM = 72;
+
+/** The height at which a card can start to take extra room above its inner cards. */
+export function heightWithRoom(count: number): number {
+  return HEADER + INSET + count * INNER_ROOM + (count - 1) * GAP;
+}
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
@@ -90,7 +100,10 @@ export function computeLayout(input: LayoutInput): Map<string, Box> {
 
     const rest = 1 - takeover;
     const { title, text } = input.extra?.(shape.id) ?? NO_EXTRA;
-    const header = Math.min(box.height, (HEADER + text) * rest);
+    // Granted a pixel at a time as the card grows, so the inner cards never jump.
+    const wanted = input.headroom?.(shape.id) ?? 0;
+    const granted = Math.min(wanted, Math.max(0, box.height - heightWithRoom(count) - text));
+    const header = Math.min(box.height, (HEADER + text + granted) * rest);
     const inner = Math.max(0, box.height - header - INSET * rest);
     const gap = Math.min(GAP * rest, inner / (count * 4));
     const attention = input.attention(shape.id);

@@ -75,6 +75,9 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
+| `dimensions` | optional | Three to six names, up to 14 characters each, to compare cards on. Top card only |
+| `dimensionsSource` | optional | Where the measured scores of the topic come from, up to 60 characters. Top card only |
+| `scores` | optional | A card inside, as `{ "values": [0 to 1, one per dimension], "from": "measured" or "judged" }`. Measured needs a `source` or a `dimensionsSource`. Drawn as a radar chart beside the most similar card, where there is room |
 
 A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 

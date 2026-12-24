@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Cards can be compared on dimensions
+- A topic names three to six dimensions, and a scored card shows a radar chart with the most similar card dashed over it (smallest distance between scores, the earlier card on a tie).
+- Every score says whether it was measured or is our own judgement, and a measured one needs a source. Only this engine's own code is scored so far, because it can be counted.
+- A card with inner cards makes room above them only once they can still show their summaries. The room is given a pixel at a time, so nothing jumps.
+- Windows narrower than 760 px get no chart, because the text wraps into its place.
+
 ## 2026-12-24 · How the galaxy is built (the lead session, for ProdTheorem to try)
 - **The galaxy is the outermost step of the same zoom,** not a second view with its own camera. It is one more layout that gives every card a box, so links, keys, the path and turning back halfway keep working. ProdTheorem asked for one unbroken zoom.
 - **Going in heads for the pointer, going out always ends in the whole galaxy.** What you point at stays under the pointer until its card starts to grow. Then it moves to the middle, because it has to fill the window.

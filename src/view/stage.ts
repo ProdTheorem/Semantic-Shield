@@ -1,10 +1,12 @@
 import type { Card } from '../content/content';
-import { detailFor, factsFit, type Detail } from '../layout/detail';
+import { mostSimilar } from '../content/scores';
+import { CHART, chartFits, chartNeeds, detailFor, factsFit, type Detail } from '../layout/detail';
 import type { GalaxyBox } from '../layout/galaxy';
 import { NO_EXTRA, type Box, type Extra } from '../layout/layout';
 import type { OpenSize } from '../layout/opened';
 import { factRows, facts, figure, headColumns, icon, linkCounts, spark } from './extras';
 import { make } from './make';
+import { radar } from './radar';
 
 export interface CardView {
   card: Card;
@@ -14,6 +16,9 @@ export interface CardView {
   /** Lines of facts, 0 when it has none, and whether they show. */
   rows: number;
   factsShown: boolean;
+  /** Height it takes to show its radar chart, 0 when it has none, and whether it shows. */
+  chartNeeds: number;
+  chartShown: boolean;
   /** Room its text needs beyond the usual, in a narrow window. */
   extra: Extra;
   shown: boolean;
@@ -29,6 +34,8 @@ export interface CardView {
   headScale: number;
 }
 
+/** In a narrower window the text wraps into the place of the chart, so there is no room for it. */
+const wide = matchMedia('(min-width: 760px)');
 /** Up to this width a card inside another is a round dot. */
 const DOT = 26;
 /** How wide a card is when it opens in the galaxy. The style sheet wraps its text for this width. */
@@ -47,17 +54,30 @@ export class Stage {
   /** How wide a card must be to show a whole line of text. */
   private lineWidth = 0;
 
+  /** Cards with a chart above their inner cards. */
+  private readonly roomy = new Set<string>();
+  /** Every card with scores, in the order of the file. */
+  private readonly scored: Card[] = [];
+
   constructor(
     private readonly host: HTMLElement,
-    root: Card,
+    private readonly root: Card,
   ) {
+    const collect = (card: Card): void => {
+      if (card.scores) this.scored.push(card);
+      card.children.forEach(collect);
+    };
+    collect(root);
     this.add(root, undefined, 0);
     this.measure();
   }
 
   /** Call when the text wraps differently, before the next `draw`. */
   reserve(extras: ReadonlyMap<string, Extra>): void {
-    for (const view of this.views) view.extra = extras.get(view.card.id) ?? NO_EXTRA;
+    for (const view of this.views) {
+      view.extra = extras.get(view.card.id) ?? NO_EXTRA;
+      if (view.chartNeeds > 0) view.chartNeeds = chartNeeds(view.rows, view.card.children.length) + view.extra.text + view.extra.facts;
+    }
   }
 
   /** Call when the window has changed. */
@@ -124,6 +144,11 @@ export class Stage {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
       }
+      const chartShown = chartFits(box.height, wide.matches ? view.chartNeeds : 0, view.chartShown);
+      if (chartShown !== view.chartShown) {
+        view.chartShown = chartShown;
+        dataset.chart = String(chartShown);
+      }
       const dot = box.depth > 1 && box.width < DOT;
       // A title shows once there is room for all of it.
       const tight = settled < 1 && box.width < view.titleWidth - 1 && box.depth > 1;
@@ -151,6 +176,11 @@ export class Stage {
       style.width = `${box.width}px`;
       style.height = `${box.height}px`;
     }
+  }
+
+  /** The extra height a card wants above its inner cards. */
+  headroom(id: string): number {
+    return wide.matches && this.roomy.has(id) ? CHART.room : 0;
   }
 
   /** The cards on screen, as of the last `draw`, for the debug overlay to read. */
@@ -188,6 +218,13 @@ export class Stage {
       large.ariaHidden = 'true';
       body.append(large);
     }
+    let needs = 0;
+    const { dimensions, dimensionsSource } = this.root;
+    if (card.scores && dimensions) {
+      needs = chartNeeds(rows, card.children.length);
+      if (card.children.length > 0) this.roomy.add(card.id);
+      body.append(radar(card, dimensions, mostSimilar(card, this.scored), dimensionsSource));
+    }
     element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
@@ -196,7 +233,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, extra: NO_EXTRA, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, chartNeeds: needs, chartShown: false, extra: NO_EXTRA, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
     this.views.push(view);
     this.byId.set(card.id, view);
     this.host.append(element);

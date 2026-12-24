@@ -1,9 +1,10 @@
 import { readExtras, type Extras } from './extras';
 import { checkFields, kind } from './fields';
 import { connect, readLinks, type Wanted } from './links';
+import { readScored, type Scored } from './scores';
 
 /** One card. Cards can hold more cards, to any depth. */
-export interface Card extends Extras {
+export interface Card extends Extras, Scored {
   id: string;
   title: string;
   /** Short measure shown beside the title, such as "0.8 s". */
@@ -32,7 +33,7 @@ export function loadContent(raw: unknown): Card {
   return root;
 }
 
-function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
+function readCard(raw: unknown, id: string, wanted: Wanted[], topic?: Scored): Card {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new Error(`Card ${id} must be an object, not ${kind(raw)}`);
   }
@@ -67,6 +68,8 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
     }
   }
 
+  const scored = readScored(source, name, topic);
+
   const card: Card = {
     id,
     title: text('title'),
@@ -75,10 +78,11 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
     ...(source.label === undefined ? {} : { label: text('label') }),
     ...(share === undefined ? {} : { share }),
     ...readExtras(source, name),
+    ...scored,
     links: [],
     backlinks: [],
     reasons: {},
-    children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted)),
+    children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted, topic ?? scored)),
   };
   wanted.push(readLinks(source, card));
   return card;

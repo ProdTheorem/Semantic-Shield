@@ -129,6 +129,7 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
     ...size,
     zoom: at,
     openness: feel.openness,
+    headroom: (id: string) => stage.headroom(id),
     attention: (id: string) => (attention.get(id) ?? []).map(read),
     extra: (id: string) => extras.get(id) ?? NO_EXTRA,
     places,

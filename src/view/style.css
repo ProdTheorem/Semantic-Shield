@@ -404,8 +404,20 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card-measure:nth-child(5) { --wait: 300ms; }
 .card-source { font: 12px/24px var(--mono); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* The radar chart of a scored card. */
+.card-radar { position: absolute; width: min(420px, 100%); opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 180ms; }
+/* It only takes room once it shows. Then there is enough of it, so nothing else moves. */
+.card[data-chart='true'] .card-radar { position: static; opacity: 1; visibility: visible; }
+.card-radar svg { display: block; width: 100%; height: auto; }
+.radar-ring { fill: none; stroke: var(--line); stroke-width: 1px; }
+.radar-name { font: 12px var(--mono); fill: var(--text-dim); }
+.radar-shape { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); stroke-width: 1.5px; }
+.radar-similar { fill: none; stroke: var(--text); stroke-width: 1.25px; stroke-dasharray: 4 3; }
+.radar-caption { font: 11px/16px var(--mono); color: var(--text-dim); overflow-wrap: anywhere; }
+.radar-like { color: var(--text); }
+
 .card-figure {
-  /* At the bottom when there is a drawing above it, see below. */
+  /* At the bottom when the card has a radar chart above it, see below. */
   order: 1;
   margin-top: auto;
   align-self: flex-start;
@@ -419,11 +431,11 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 }
 /* It settles last, when the card is nearly at rest. */
 .card[data-detail='3'] .card-figure { opacity: 1; transform: none; transition: opacity 260ms 70ms, transform 560ms var(--settle) 70ms; }
-/* Without a drawing the number belongs to the text, so it follows it, closer when the card is low. */
-.card:not(:has(> .picture)) .card-figure { margin-top: 0; }
-.card:not(:has(> .picture)) .card-body::before { content: ''; order: 1; flex: 0 1 36px; }
+/* Without a chart the number belongs to the text, so it follows it, closer when the card is low. */
+.card:not(:has(.card-radar)) .card-figure { margin-top: 0; }
+.card:not(:has(.card-radar)) .card-body::before { content: ''; order: 1; flex: 0 1 36px; }
 /* What is left below is an empty screen: points in step with the ruler, for as far as there is room. */
-.card[data-detail='3']:not(:has(> .picture)):has(.card-figure) .card-body::after {
+.card[data-detail='3']:not(:has(.card-radar)):has(.card-figure) .card-body::after {
   content: '';
   order: 2;
   flex: 1 1 0;

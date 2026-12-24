@@ -11,6 +11,12 @@ for (const width of [1280, 700]) {
     await page.goto('/?topic=this-engine');
     await press(page, 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown');
     await expect(page.locator('[data-id="0.1.0"]')).toHaveAttribute('data-focus', 'true');
+    // The focus is set in the first frame, but on a slow machine the list only shows some frames later.
+    await expect(page.locator('[data-id="0.1.0"] .card-label')).toBeVisible();
+    await expect(page.locator('[data-id="0.1.0"]')).toHaveAttribute('data-shown', 'true');
+    await page.evaluate(async () => {
+      for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
+    });
     const columns = await page.$$eval('.card[data-shown="true"][data-id^="0.1."]', (cards) => {
       const places: Record<string, number[]> = {};
       for (const card of cards) {

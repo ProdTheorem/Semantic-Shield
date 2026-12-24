@@ -21,6 +21,8 @@ One JSON object, which is the top card. Every card has:
 - kind (optional): its icon, one of moment, step, idea, item, person, scene, number, folder, file, function
 - measures (optional, only on cards with no children): 2 to 5 lines, each { "name": at most 20 characters, "value": 0 to 1, "label": at most 14 characters }. Give the largest one the value 1 and the others their part of it.
 - source (optional, only on cards with no children): where the facts come from, at most 60 characters
+- dimensions (optional, top card only): 3 to 6 names, at most 14 characters each, to compare cards on. Use them only if several cards really are comparable.
+- scores (optional, not on the top card): { "values": one number from 0 to 1 per dimension, in order, "from": "measured" or "judged" }. "measured" means counted from a source, and needs a source on the card or a dimensionsSource (at most 60 characters) on the top card. "judged" is your own opinion. Never call a guess measured.
 Use no other fields. The app refuses a file with a field it does not know.
 
 SHAPE

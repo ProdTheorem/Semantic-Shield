@@ -153,10 +153,13 @@ test('the reasons make way for the card when the names would lie over it', async
   await page.setViewportSize({ width: 900, height: 700 });
   await toButter(page);
   await expect(reasons(page).first()).toBeVisible();
-  await page.setViewportSize({ width: 640, height: 700 });
+  await page.setViewportSize({ width: 740, height: 700 });
   await expect(reasons(page).first()).toBeHidden();
   await expect(names(page).first()).toHaveAccessibleName(/\. Melted butter/);
   await expect(names(page).first()).toHaveAttribute('title', /^Melted butter/);
+  // Narrower still, the names have their own place below the cards and nothing has to give way.
+  await page.setViewportSize({ width: 640, height: 700 });
+  await expect(reasons(page).first()).toBeVisible();
 });
 
 /** During a journey, places where the line starts that are not the right edge of a card on screen. */

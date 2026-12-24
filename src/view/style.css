@@ -175,13 +175,17 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 #stage.far::before { content: ''; position: absolute; inset: 0 -100vw; cursor: grab; }
 #stage.dragging, #stage.dragging::before { cursor: grabbing; }
 #stage.galaxy > .card[data-id='0'] { background: none; }
-#stage.galaxy > .card[data-id='0']::before, #stage.galaxy > .card[data-id='0']::after, #stage.galaxy > .card[data-id='0'] > * { display: none; }
+#stage.galaxy > .card[data-id='0']::before, #stage.galaxy > .card[data-id='0']::after, #stage.galaxy:not(.measuring) > .card[data-id='0'] > * { display: none; }
 .card[data-sky='card'] .card-head { grid-template-columns: [icon] auto [title] 1fr [label] auto !important; }
 .card[data-sky='card'] :is(.card-spark, .card-links) { display: none; }
+/* As wide as OPEN_WIDTH in stage.ts, less the edges of a card. */
+.card[data-narrow='true'] .card-body, .narrow .card-body { width: 302px; }
+.card[data-tight='true'] .card-head { opacity: 0; }
+.card-head { transition: opacity 120ms; }
 .card[data-sky='dot'] { background: var(--text-dim) !important; border-radius: 50%; }
 .card[data-sky='dot'][data-inner='true'] { background: var(--accent) !important; }
 #app:has(#stage.far) #scale { opacity: 0; }
-.card[data-sky='dot']::before, .card[data-sky='dot']::after, .card[data-sky='dot'] > * { display: none; }
+.card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 
 #view { display: flex; }
 #view button { font: inherit; padding: 8px 6px; color: inherit; background: none; border: 0; cursor: pointer; }

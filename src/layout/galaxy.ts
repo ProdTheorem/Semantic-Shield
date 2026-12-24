@@ -1,4 +1,5 @@
 import { computeLayout, type Box, type LayoutInput, type Shape } from './layout';
+import { openedSize, type OpenSize } from './opened';
 import type { Places } from './places';
 
 /** How much further apart the cards are when one of them fills the stage than in the overview. */
@@ -21,6 +22,15 @@ export interface GalaxyBox extends Box {
   settled: number;
   /** 1 for a card that can be seen, 0 when another card has taken over. */
   strength: number;
+  /** 0 at rest, 0.5 half open, 1 open. */
+  open: number;
+}
+
+/** How far a card is opened, how large that makes it, and how far it has stepped aside for others. */
+export interface Opening {
+  open: number;
+  size: OpenSize;
+  aside: Point;
 }
 
 export interface GalaxyInput extends LayoutInput {
@@ -32,6 +42,8 @@ export interface GalaxyInput extends LayoutInput {
    * are looking, so zooming out always ends in the whole galaxy, whatever happened on the way.
    */
   anchor: Point;
+  /** Only for cards that are open or have moved for one that is. */
+  opening?: (id: string) => Opening | undefined;
 }
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
@@ -128,7 +140,7 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
   // Cards keep their size, so their titles stay readable. Only a galaxy too large for the stage shrinks them.
   const size = Math.min(1, overview);
   const boxes = new Map<string, GalaxyBox>();
-  boxes.set(root.id, { x: 0, y: 0, width, height, depth: 0, settled: 1, strength: 1 });
+  boxes.set(root.id, { x: 0, y: 0, width, height, depth: 0, settled: 1, strength: 1, open: 0 });
   const inside = computeLayout({ ...input, zoom: Math.max(1, input.zoom), attention: input.attention });
 
   /** `around` is the card this one sits inside: where it is now, and where it is in the list. */
@@ -136,10 +148,12 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
     const spot = spots.get(card.id);
     const end = inside.get(card.id);
     if (!spot || !end) return;
-    const rest = { width: spot.width * size, height: spot.height * size };
+    const opening = input.opening?.(card.id);
+    const closed = { width: spot.width * size, height: spot.height * size };
+    const rest = opening ? openedSize(closed, opening.size, opening.open) : closed;
     const from = {
-      x: (spot.x - view.x - drift.x) * scale + field.x + field.width / 2,
-      y: (spot.y - view.y - drift.y) * scale + height / 2,
+      x: (spot.x - view.x - drift.x) * scale + field.x + field.width / 2 + (opening?.aside.x ?? 0),
+      y: (spot.y - view.y - drift.y) * scale + height / 2 + (opening?.aside.y ?? 0),
     };
     // An inner card heads for its row in the card as large as that is now, so it never sticks out of it.
     const to = around ? within(end, around) : end;
@@ -153,7 +167,7 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
     const now = { x: centre.x - box.width / 2, y: centre.y - box.height / 2, ...box, depth: spot.depth };
     // What has no row to go to fades on the way.
     const stays = end.height < 1 ? 1 - early(settled, 0.3) : 1;
-    boxes.set(card.id, { ...now, settled, strength: strength * stays });
+    boxes.set(card.id, { ...now, settled, strength: strength * stays, open: opening?.open ?? 0 });
     for (const child of card.children) place(child, settled, strength, { now, end });
   };
   const parts = root.children.map((_, index) => grown * clamp(attention[index] ?? 0, 0, 1));
@@ -197,8 +211,9 @@ export function blend(
             depth: from.depth,
             settled: mix(1, to.settled, part),
             strength: mix(1, to.strength, part),
+            open: to.open * part,
           }
-        : { ...from, settled: 1, strength: 1 },
+        : { ...from, settled: 1, strength: 1, open: 0 },
     );
   }
   return boxes;

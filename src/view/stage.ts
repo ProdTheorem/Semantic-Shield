@@ -2,6 +2,7 @@ import type { Card } from '../content/content';
 import { detailFor, factsFit, type Detail } from '../layout/detail';
 import type { GalaxyBox } from '../layout/galaxy';
 import type { Box } from '../layout/layout';
+import type { OpenSize } from '../layout/opened';
 import { factRows, facts, figure, headColumns, icon, linkCounts, spark } from './extras';
 import { make } from './make';
 
@@ -18,10 +19,17 @@ export interface CardView {
   sky: '' | 'card' | 'dot';
   /** The width its title and label need. */
   titleWidth: number;
+  /** Its size when it opens in the galaxy, and whether its text is wrapped for that. */
+  openSize: OpenSize;
+  narrow: boolean;
+  tight: boolean;
 }
 
-/** A dot turns into a card when its whole title fits, and back when it is this much narrower. */
-const DOT_SLACK = 20;
+/** Up to this width a card inside another is a round dot. */
+const DOT = 26;
+/** How wide a card is when it opens in the galaxy. The style sheet wraps its text for this width. */
+const OPEN_WIDTH = 330;
+const HEAD = 36;
 /** From here on a card inside another shows when the card around it has room for it, as in the list. */
 const IN_LIST = 0.85;
 /** What a card in the galaxy needs beside its title and label: its edges, icon and gaps. */
@@ -44,7 +52,21 @@ export class Stage {
   /** Call when the window has changed. */
   measure(): void {
     const body = this.host.querySelector<HTMLElement>('.card-body');
+    // The galaxy hides texts, and what is hidden has no size.
+    this.host.classList.add('measuring');
     this.lineWidth = body ? body.offsetWidth + 2 * body.offsetLeft : 0;
+    // All at once: one change of style, then only reading, so the page is laid out a single time.
+    this.host.classList.add('narrow');
+    for (const view of this.views) {
+      const height = (part: string): number => view.element.querySelector<HTMLElement>(part)?.offsetHeight ?? 0;
+      const half = HEAD + height('.card-summary') + 14;
+      view.openSize = { width: Math.max(OPEN_WIDTH, view.titleWidth), half, full: half + height('.card-detail') + 12 };
+    }
+    this.host.classList.remove('measuring', 'narrow');
+  }
+
+  openSize(id: string): OpenSize | undefined {
+    return this.views.find((view) => view.card.id === id)?.openSize;
   }
 
   /** How wide a card must be in the galaxy to show its whole title and label. */
@@ -62,7 +84,7 @@ export class Stage {
       if (!box) continue;
       const { style, dataset } = view.element;
 
-      const { settled, strength } = 'settled' in box ? box : { settled: 1, strength: 1 };
+      const { settled, strength, open } = 'settled' in box ? box : { settled: 1, strength: 1, open: 0 };
       const fits = !view.parent || (view.parent.shown && view.parent.detail === 3);
       const shown = box.height > 1 && strength > 0.02 && (fits || settled < IN_LIST);
       if (shown !== view.shown) {
@@ -71,7 +93,14 @@ export class Stage {
       }
       // On its way out of the galaxy a card is narrower than its lines, and would cut them off.
       const wideEnough = settled >= 1 || box.width >= this.lineWidth;
-      const detail = wideEnough ? detailFor(box.height, view.detail, view.card.children.length) : 0;
+      const narrow = !wideEnough && open > 0.02 && box.width <= view.openSize.width + 40;
+      if (narrow !== view.narrow) {
+        view.narrow = narrow;
+        dataset.narrow = String(narrow);
+      }
+      const { half, full } = view.openSize;
+      const opened = !narrow || box.height < half - 4 ? 0 : box.height < full - 4 ? 1 : 2;
+      const detail = wideEnough ? detailFor(box.height, view.detail, view.card.children.length) : opened;
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);
@@ -81,7 +110,13 @@ export class Stage {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
       }
-      const dot = box.depth > 1 && box.width < view.titleWidth - (view.sky === 'dot' ? 0 : DOT_SLACK);
+      const dot = box.depth > 1 && box.width < DOT;
+      // A title shows once there is room for all of it.
+      const tight = settled < 1 && box.width < view.titleWidth - 1 && box.depth > 1;
+      if (tight !== view.tight) {
+        view.tight = tight;
+        dataset.tight = String(tight);
+      }
       const sky = settled >= IN_LIST ? '' : dot ? 'dot' : 'card';
       if (sky !== view.sky) {
         view.sky = sky;
@@ -89,7 +124,7 @@ export class Stage {
       }
       style.opacity = strength < 1 ? String(strength) : '';
       // The card that grows lies over the ones it leaves behind.
-      style.zIndex = String(box.depth + (settled > 0 && settled < 1 ? 10 : 0));
+      style.zIndex = String(box.depth + (settled > 0 && settled < 1 ? 60 : Math.round(open * 40)));
       dataset.focus = String(view.card.id === focusId);
       dataset.inner = String(view.parent?.card.id === focusId);
       dataset.outer = String(view.card.children.some((child) => child.id === focusId));
@@ -137,7 +172,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0 };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

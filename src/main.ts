@@ -3,6 +3,7 @@ import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, heightForInner, type Shape } from './layout/layout';
+import { makeRoom, type Item } from './layout/opened';
 import { placeCards } from './layout/places';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
@@ -75,6 +76,23 @@ const prepare = (card: Shape): void => {
 };
 prepare(root);
 
+/** The card that is open in the galaxy, and how far every card is opened and has stepped aside. */
+let opened: string | undefined;
+const opening = new Map<string, { open: Spring; x: Spring; y: Spring }>();
+const partners = new Map<string, string[]>();
+/** More cards than this opening at once would hide the galaxy. Their lines still light up. */
+const MOST_PARTNERS = 4;
+const prepareOpening = (card: typeof root): string[] => {
+  const inner = card.children.flatMap(prepareOpening);
+  const own = [...card.links, ...card.backlinks];
+  // A card without links of its own shows where the cards inside it lead.
+  const family = `${card.id}.`;
+  partners.set(card.id, [...new Set(own.length > 0 ? own : inner)].filter((id) => !id.startsWith(family)));
+  if (card !== root) opening.set(card.id, { open: spring(0), x: spring(0), y: spring(0) });
+  return [...own, ...inner];
+};
+prepareOpening(root);
+
 let boxes = new Map<string, GalaxyBox>();
 const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
@@ -84,7 +102,7 @@ let lastTime = 0;
 let releaseTimer = 0;
 let pinching = false;
 
-function layoutAt(at: number, read: (s: Spring) => number): Map<string, GalaxyBox> {
+function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<string, GalaxyBox> {
   const input = {
     root,
     ...size,
@@ -94,6 +112,11 @@ function layoutAt(at: number, read: (s: Spring) => number): Map<string, GalaxyBo
     places,
     field,
     anchor: { x: read(anchor.x), y: read(anchor.y) },
+    opening: (id: string) => {
+      const [springs, size] = [opening.get(id), stage.openSize(id)];
+      if (!springs || !size) return undefined;
+      return { open: read(springs.open), size, aside: aside ? { x: read(springs.x), y: read(springs.y) } : { x: 0, y: 0 } };
+    },
   };
   const part = read(galaxy);
   const list = part < 1 ? computeLayout(input) : undefined;
@@ -109,6 +132,53 @@ const view = (): { places: typeof places; field: typeof field; height: number; a
   anchor: { x: anchor.x.target, y: anchor.y.target },
 });
 
+/** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
+function openCard(id: string | undefined): void {
+  clearTimeout(openTimer);
+  if (id === opened) return;
+  opened = id;
+  const others = id === undefined ? [] : (partners.get(id) ?? []);
+  sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
+  const half = new Set(others.slice(0, MOST_PARTNERS));
+  for (const [key, springs] of opening) springs.open.target = key === id ? 1 : half.has(key) ? 0.5 : 0;
+  if (id !== undefined) nav.pointAt(id.split('.').slice(0, 2).join('.'));
+  aim();
+}
+
+/** Gives open cards their room. Where the cards are heading decides, not where they are now. */
+function stepAside(): void {
+  const items: Item[] = [];
+  if (opened !== undefined && isFar()) {
+    for (const [id, box] of layoutAt(zoom.target, (s) => s.target, false)) {
+      if (box.open > 0 || box.depth === 1) items.push({ id, box });
+    }
+  }
+  // Cards outside the window stay there, instead of being pulled in to its edge.
+  const seen = items.filter(({ id, box }) => {
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const inView = x > field.x && x < field.x + field.width && y > 0 && y < size.height;
+    return inView || (opening.get(id)?.open.target ?? 0) > 0;
+  });
+  // The open card first, then its connected cards, then the titles.
+  const rank = (id: string): number => opening.get(id)?.open.target ?? 0;
+  seen.sort((a, b) => rank(b.id) - rank(a.id));
+  const room = makeRoom(seen, { ...field, height: size.height });
+  for (const [id, { x, y }] of opening) {
+    x.target = room.get(id)?.x ?? 0;
+    y.target = room.get(id)?.y ?? 0;
+  }
+}
+
+/** Opens what the pointer rests on. The short wait keeps cards from opening while it passes over them. */
+let openTimer = 0;
+const OPEN_AFTER = 90;
+const CLOSE_AFTER = 220;
+function openUnderPointer(): void {
+  clearTimeout(openTimer);
+  const id = cardAt(false)?.id;
+  if (id !== opened) openTimer = window.setTimeout(() => openCard(id), id === undefined ? CLOSE_AFTER : OPEN_AFTER);
+}
+
 function moveAnchor(to: Point, atOnce: boolean): void {
   for (const side of ['x', 'y'] as const) {
     anchor[side].target = to[side];
@@ -122,6 +192,14 @@ function aim(): void {
   const main = root.children[nav.focusOf(root.id) ?? -1];
   if (main && zoom.target >= 1) moveAnchor(overviewPoint(view(), main.id), zoom.value < 0.001);
   host.classList.toggle('far', isFar());
+  // On the way into a card it stays open, so that it only grows. The others close.
+  if (!isFar() && opened !== undefined) {
+    const kept = zoom.target >= 0.5 && galaxy.target === 1 ? opened : undefined;
+    openCard(undefined);
+    const springs = opening.get(kept ?? '');
+    if (springs) springs.open.target = 1;
+  }
+  stepAside();
   for (const [id, springs] of attention) {
     const focus = nav.focusOf(id);
     springs.forEach((s, index) => {
@@ -153,6 +231,12 @@ function tick(now: number): void {
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
+  // Once inside, a card is closed in the galaxy behind it, ready for the way back.
+  if (zoom.value > 0.98) for (const { open } of opening.values()) Object.assign(open, { value: 0, velocity: 0, target: 0 });
+  for (const springs of opening.values()) {
+    for (const s of [springs.open, springs.x, springs.y]) moving = step(s, speed, dt) || moving;
+  }
+  moving = sky.advance(now, reducedMotion.matches) || moving;
   draw();
   if (journey.current && journey.advance(distanceLeft())) {
     aim();
@@ -165,7 +249,7 @@ function tick(now: number): void {
 function draw(): void {
   boxes = layoutAt(zoom.value, (s) => s.value);
   const { id } = nav.place();
-  stage.draw(boxes, id);
+  stage.draw(boxes, isFar() ? (opened ?? id) : id);
   const visible = stage.visible();
   // From far away the galaxy draws the lines itself.
   const near = galaxy.value > 0.5 && zoom.value < 0.6 && !journey.current ? '' : id;
@@ -207,7 +291,7 @@ function travel(start: () => void): void {
 
 /** The child of `card` at a height on the stage, or the nearest one when `nearest` is set. */
 function childAt(card: Shape, y: number, from: Map<string, GalaxyBox>, nearest: boolean): number {
-  if (card === root && isFar()) return mainCardAt(nearest);
+  if (card === root && isFar()) return cardAt(nearest)?.index ?? -1;
   let best = -1;
   let bestDistance = Infinity;
   card.children.forEach((child, index) => {
@@ -222,17 +306,23 @@ function childAt(card: Shape, y: number, from: Map<string, GalaxyBox>, nearest: 
   return nearest || bestDistance === 0 ? best : -1;
 }
 
-/** The main card at the pointer in the galaxy, or the one that a dot there belongs to. */
-function mainCardAt(nearest: boolean): number {
-  let best = -1;
+/** The card at the pointer in the galaxy, and the place of the main card it belongs to. */
+function cardAt(nearest: boolean): { id: string; index: number } | undefined {
+  let best: { id: string; index: number } | undefined;
   let bestDistance = nearest ? Infinity : 10;
+  let bestOpen = -1;
   const look = (card: Shape, index: number): void => {
     const box = boxes.get(card.id);
     if (!box) return;
     const beside = Math.max(box.x - pointer.x, pointer.x - (box.x + box.width), 0);
     const above = Math.max(box.y - pointer.y, pointer.y - (box.y + box.height), 0);
     const distance = Math.hypot(beside, above);
-    if (distance < bestDistance) [best, bestDistance] = [index, distance];
+    // Where two lie over each other, the one that is more open is on top.
+    if (distance < bestDistance || (distance === bestDistance && box.open > bestOpen)) {
+      best = { id: card.id, index };
+      bestDistance = distance;
+      bestOpen = box.open;
+    }
     for (const child of card.children) look(child, index);
   };
   root.children.forEach(look);
@@ -282,7 +372,11 @@ function startPinch(event: WheelEvent): void {
   if (event.deltaY >= 0) return;
   // Beside the cards the pointer is on a name, which says nothing about the card at that height.
   if (event.target instanceof Node && host.contains(event.target)) {
-    nav.focusChild(childAt(nav.current(), stageY(event), boxes, isFar()));
+    const far = isFar();
+    nav.focusChild(childAt(nav.current(), stageY(event), boxes, far));
+    // Pointing at a dot means that card, not the row that happens to come up under the pointer.
+    const id = far ? cardAt(false)?.id : undefined;
+    if (id !== undefined) nav.pointAt(id);
   }
 }
 
@@ -345,7 +439,12 @@ host.addEventListener('pointermove', (event) => {
   // Cards passing under the pointer during a journey were not chosen by it.
   if (journey.current) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
+  if (isFar()) openUnderPointer();
   aim();
+});
+host.addEventListener('pointerleave', () => {
+  clearTimeout(openTimer);
+  openTimer = window.setTimeout(() => openCard(undefined), CLOSE_AFTER);
 });
 
 // Clicking a link leaves the pointer beside the cards, so a pinch works there too.
@@ -388,11 +487,26 @@ document.body.addEventListener(
 
 host.addEventListener('click', (event) => {
   if (drag?.moved) return;
-  const far = isFar();
+  stageY(event);
+  if (isFar()) {
+    const id = cardAt(false)?.id;
+    // A finger cannot point, so the first tap opens a card and the second goes in.
+    if (event.pointerType === 'touch' && id !== opened) {
+      openCard(id);
+      return;
+    }
+    if (id === undefined) return;
+    // You arrive in the list around the card you chose, with that card in focus.
+    travel(() => {
+      nav.forgetDeeper();
+      nav.goTo({ id, level: Math.max(1, id.split('.').length - 2) });
+      journey.interrupt();
+    });
+    return;
+  }
   nav.settle();
   const card = nav.current();
   if (!opensAt(card, stageY(event))) return;
-  if (far && mainCardAt(false) < 0) return;
   nav.forgetDeeper();
   nav.focusChild(childAt(card, stageY(event), boxes, true));
   zoomBy(1, first);
@@ -421,6 +535,7 @@ window.addEventListener('keydown', (event) => {
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
       journey.stop();
       aim();
+      if (isFar()) openCard(nav.place().id);
       break;
     case 'Enter':
     case 'ArrowRight':
@@ -429,6 +544,10 @@ window.addEventListener('keydown', (event) => {
       break;
     case 'Escape':
     case 'ArrowLeft':
+      if (isFar() && opened !== undefined) {
+        openCard(undefined);
+        break;
+      }
       nav.settle();
       if (event.key === 'Escape' && journey.returnsTo !== undefined) {
         travel(() => journey.back(reducedMotion.matches));

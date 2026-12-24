@@ -26,10 +26,14 @@ export interface Spot {
   chosen: Card | undefined;
   /** What can be done from here, as links and ways back. Starts with its own full stop. */
   more: string;
+  /** When the chosen card is, in a view that shows it. */
+  when?: string;
+  /** The name of the view, right after choosing it. */
+  view?: string;
 }
 
 /** What to say on arriving at a spot, leaving out what was said on arriving at the one before. */
-export function spoken({ inside, chosen, more }: Spot, before?: Spot): string {
+export function spoken({ inside, chosen, more, when = '', view }: Spot, before?: Spot): string {
   const card = chosen ?? inside;
   const known = before !== undefined && (before.chosen ?? before.inside) === card;
   const text = known ? [] : [card.summary, card.detail];
@@ -37,7 +41,7 @@ export function spoken({ inside, chosen, more }: Spot, before?: Spot): string {
   const place = chosen && (known || before?.inside !== inside) ? `${inside.title}: ` : '';
   const opened = !chosen && (!known || before?.inside !== inside);
   const name = known ? card.title + (opened ? ', open' : '') : named(card);
-  return sentences([place + name, ...text, opened ? contents(inside) : undefined]) + more;
+  return sentences([view, place + name, when, ...text, opened ? contents(inside) : undefined]) + more;
 }
 
 /** Tells a screen reader about the card you arrive at, and keeps the cards you are inside out of its way. */
@@ -52,7 +56,7 @@ export class ScreenReader {
 
   say(spot: Spot): void {
     const { before } = this;
-    if (before && before.inside === spot.inside && before.chosen === spot.chosen && before.more === spot.more) return;
+    if (before && before.inside === spot.inside && before.chosen === spot.chosen && before.more === spot.more && spot.view === undefined) return;
     this.before = spot;
     this.status.textContent = spoken(spot, before);
   }

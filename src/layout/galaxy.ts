@@ -9,7 +9,7 @@ const MARGIN = 40;
 /** A topic with few cards is not spread out more than this. */
 const WIDEST = 1.7;
 /** The zoom at which the card in focus starts to grow into the stage. */
-const GROWS_FROM = 0.3;
+export const GROWS_FROM = 0.3;
 
 export interface Point {
   x: number;
@@ -112,20 +112,16 @@ export function anchorForDrag(view: View, moved: Point, zoom: number): Point {
   );
 }
 
-/**
- * The outermost level as a galaxy. Up to zoom 1 the card in focus grows until it fills the stage and
- * the dots around it glide to their rows inside it. From there on it is the same layout as the list.
- */
-export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
-  const { root, width, height, places, field } = input;
-  const { spots, bounds } = places;
+/** Turns a place in the galaxy into one on the stage, wherever the view is now. */
+export type Project = (place: Point) => Point;
+
+export function projection(input: Pick<GalaxyInput, 'root' | 'zoom' | 'anchor' | 'attention' | keyof View>): Project {
+  const { root, height, field } = input;
+  const { spots, bounds } = input.places;
   const zoom = clamp(input.zoom, 0, 1);
   const overview = overviewScale(input);
   const scale = scaleAt(overview, zoom);
   const attention = input.attention(root.id);
-  // Only from here on does the card in focus take over, so moving around in the overview stays calm.
-  const grown = clamp((zoom - GROWS_FROM) / (1 - GROWS_FROM), 0, 1) ** 1.5;
-
   const middle = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   const moved = reach(overview, zoom);
   const view = { x: middle.x + input.anchor.x * moved, y: middle.y + input.anchor.y * moved };
@@ -133,12 +129,35 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
   let drift = { x: 0, y: 0 };
   root.children.forEach((card, index) => {
     const spot = spots.get(card.id);
-    const part = clamp(attention[index] ?? 0, 0, 1) * grown;
+    const part = clamp(attention[index] ?? 0, 0, 1) * grownAt(zoom);
     if (spot) drift = { x: drift.x + (spot.x - view.x) * part, y: drift.y + (spot.y - view.y) * part };
   });
+  return ({ x, y }) => ({
+    x: (x - view.x - drift.x) * scale + field.x + field.width / 2,
+    y: (y - view.y - drift.y) * scale + height / 2,
+  });
+}
+
+/** Only from here on does the card in focus take over, so moving around in the overview stays calm. */
+const grownAt = (zoom: number): number => clamp((zoom - GROWS_FROM) / (1 - GROWS_FROM), 0, 1) ** 1.5;
+
+/**
+ * The outermost level as a galaxy. Up to zoom 1 the card in focus grows until it fills the stage and
+ * the dots around it glide to their rows inside it. From there on it is the same layout as the list.
+ */
+export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
+  const { root, width, height } = input;
+  const { spots } = input.places;
+  const zoom = clamp(input.zoom, 0, 1);
+  const overview = overviewScale(input);
+  const attention = input.attention(root.id);
+  const grown = grownAt(zoom);
+  const project = projection(input);
 
   // Cards keep their size, so their titles stay readable. Only a galaxy too large for the stage shrinks them.
   const size = Math.min(1, overview);
+  // What is as wide as it lasts grows with the distances, until a card starts to fill the stage.
+  const long = scaleAt(overview, Math.min(zoom, GROWS_FROM));
   const boxes = new Map<string, GalaxyBox>();
   boxes.set(root.id, { x: 0, y: 0, width, height, depth: 0, settled: 1, strength: 1, open: 0 });
   const inside = computeLayout({ ...input, zoom: Math.max(1, input.zoom), attention: input.attention });
@@ -149,12 +168,10 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
     const end = inside.get(card.id);
     if (!spot || !end) return;
     const opening = input.opening?.(card.id);
-    const closed = { width: spot.width * size, height: spot.height * size };
+    const closed = { width: spot.width * (spot.long ? long : size), height: spot.height * size };
     const rest = opening ? openedSize(closed, opening.size, opening.open) : closed;
-    const from = {
-      x: (spot.x - view.x - drift.x) * scale + field.x + field.width / 2 + (opening?.aside.x ?? 0),
-      y: (spot.y - view.y - drift.y) * scale + height / 2 + (opening?.aside.y ?? 0),
-    };
+    const at = project(spot);
+    const from = { x: at.x + (opening?.aside.x ?? 0), y: at.y + (opening?.aside.y ?? 0) };
     // An inner card heads for its row in the card as large as that is now, so it never sticks out of it.
     const to = around ? within(end, around) : end;
     // The width leads, so that text has its full lines before there is height to show them. A dot
@@ -215,6 +232,21 @@ export function blend(
           }
         : { ...from, settled: 1, strength: 1, open: 0 },
     );
+  }
+  return boxes;
+}
+
+/** Every card on its way from one far view to another. */
+export function between(one: Map<string, GalaxyBox> | undefined, other: Map<string, GalaxyBox> | undefined, part: number): Map<string, GalaxyBox> {
+  if (!one || !other) return one ?? other ?? new Map();
+  const boxes = new Map<string, GalaxyBox>();
+  for (const [id, a] of one) {
+    const b = other.get(id) ?? a;
+    const at = (side: 'x' | 'y' | 'width' | 'height' | 'settled' | 'strength' | 'open'): number => mix(a[side], b[side], part);
+    boxes.set(id, {
+      x: at('x'), y: at('y'), width: at('width'), height: at('height'), depth: a.depth,
+      settled: at('settled'), strength: at('strength'), open: at('open'),
+    });
   }
   return boxes;
 }

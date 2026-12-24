@@ -1,5 +1,6 @@
 import type { Card } from '../content/content';
-import type { GalaxyBox } from '../layout/galaxy';
+import type { GalaxyBox, Project } from '../layout/galaxy';
+import type { Axis } from '../layout/timeline';
 import { spring, step } from '../motion/spring';
 
 /** Names of the inner cards show once there is this much more room between them than in the overview. */
@@ -11,6 +12,8 @@ const PULSE_MS = 650;
 const TAIL = 0.16;
 const TAIL_DOTS = 10;
 const LIGHT_SPEED = 14;
+const AXIS_TOP = 14;
+const MARK = { least: 3, height: 26, above: 6 };
 
 interface Link {
   from: string;
@@ -94,7 +97,7 @@ export class Sky {
   }
 
   /** `strength` is 0 when the galaxy cannot be seen. Then a frame costs nothing here. */
-  draw(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number): void {
+  draw(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number, onTime = 0): void {
     const { pen, field, colours } = this;
     if (!pen || (strength <= 0 && this.empty)) return;
     const ratio = window.devicePixelRatio;
@@ -118,11 +121,58 @@ export class Sky {
 
     pen.strokeStyle = colours.accent;
     // The others step back while some are lit.
-    pen.globalAlpha = (0.45 - 0.25 * this.light.value) * strength;
+    // On a timeline they would cross the axis, so only the lit ones are clear there.
+    pen.globalAlpha = (0.45 - 0.25 * this.light.value) * strength * (1 - 0.75 * onTime);
     this.lines(pen, boxes, this.links);
     this.pulses(pen, boxes, strength);
 
-    this.names(boxes, zoom, strength);
+    this.names(boxes, zoom, strength, onTime > 0.5);
+  }
+
+  /** The axis of the timeline. Drawn right after `draw`, on the same canvas. */
+  axis({ ticks, marks, note, untimed }: Axis, project: Project, strength: number): void {
+    const { pen, field, colours } = this;
+    if (!pen) return;
+    const bottom = untimed === undefined ? field.height : Math.min(field.height, project({ x: 0, y: untimed }).y - 8);
+    pen.font = this.font;
+    pen.textBaseline = 'middle';
+    pen.strokeStyle = colours.line;
+    pen.globalAlpha = strength;
+    pen.beginPath();
+    for (const { x } of ticks) {
+      const across = Math.round(project({ x, y: 0 }).x) + 0.5;
+      pen.moveTo(across, AXIS_TOP + 10);
+      pen.lineTo(across, bottom);
+    }
+    pen.stroke();
+    pen.fillStyle = colours.dim;
+    pen.textAlign = 'center';
+    // The words stay at the top while the axis moves under them, and never run out of the window.
+    for (const { x, label } of ticks) {
+      const half = pen.measureText(label).width / 2 + 4;
+      const across = project({ x, y: 0 }).x;
+      if (across < field.x || across > field.x + field.width) continue;
+      pen.fillText(label, Math.min(field.x + field.width - half, Math.max(field.x + half, across)), AXIS_TOP);
+    }
+    pen.textAlign = 'left';
+    const left = Math.max(field.x + 12, project({ x: 0, y: 0 }).x);
+    if (note !== '') pen.fillText(note, left, field.height - 12);
+    if (untimed !== undefined) pen.fillText('no time', left, project({ x: 0, y: untimed }).y);
+    pen.fillStyle = colours.accent;
+    for (const mark of marks) {
+      const from = project(mark);
+      const to = project({ x: mark.x + mark.width, y: mark.y });
+      const width = Math.max(MARK.least, to.x - from.x);
+      const left = from.x + (to.x - from.x - width) / 2;
+      const height = mark.above ? MARK.above : MARK.height;
+      const top = from.y - height / 2;
+      // A clear edge where it starts and ends, and in between only a tint, so that it stays in the background.
+      pen.globalAlpha = 0.22 * strength;
+      pen.fillRect(left, top, width, height);
+      pen.globalAlpha = strength;
+      pen.fillRect(left, top, MARK.least, height);
+      pen.fillRect(left + width - MARK.least, top, MARK.least, height);
+    }
   }
 
   private lines(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, links: readonly Link[]): void {
@@ -173,7 +223,16 @@ export class Sky {
     return [a, bend, b];
   }
 
-  private names(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number): void {
+  /** Whether another dot of the same card is on the same line and closer than `room`. */
+  private crowded(boxes: ReadonlyMap<string, GalaxyBox>, from: string, to: string, at: Point, room: number): boolean {
+    return this.families.some((other) => {
+      if (other.from !== from || other.to === to) return false;
+      const next = middle(boxes, other.to);
+      return next !== undefined && Math.abs(next.y - at.y) < 10 && Math.abs(next.x - at.x) < room;
+    });
+  }
+
+  private names(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number, inLine: boolean): void {
     const { pen, colours } = this;
     const near = (zoom - NAMES_FROM) / (NAMES_FULL - NAMES_FROM);
     if (!pen || near <= 0) return;
@@ -187,8 +246,10 @@ export class Sky {
       // A dot that is becoming a row gets its title there instead.
       const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8));
       if (alpha <= 0) continue;
+      // Dots in a line have no room for their names until they are far enough apart.
+      if (inLine && this.crowded(boxes, from, to, b, pen.measureText(title).width + 24)) continue;
       pen.globalAlpha = alpha;
-      const left = b.x < a.x;
+      const left = !inLine && b.x < a.x;
       pen.textAlign = left ? 'right' : 'left';
       pen.fillText(title, b.x + (left ? -1 : 1) * (box.width / 2 + 6), b.y);
     }

@@ -257,6 +257,11 @@ test.describe('reflow', () => {
     expect(await measured()).toBe(0);
     await page.setViewportSize({ width: 640, height: 800 });
     await expect.poll(measured).toBe(1);
+    // From 801 to 1280 px the cards keep their width, but the text column gets wider.
+    await page.setViewportSize({ width: 801, height: 800 });
+    await expect.poll(measured).toBe(2);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(measured).toBe(3);
   });
 
   test('a normal window keeps its usual sizes', async ({ page }) => {
@@ -344,6 +349,14 @@ test.describe('the keyboard in the path', () => {
     expect(await held(page)).toBe('One second');
     await press(page, 'd');
     await expect(page.locator('#debug-overlay')).toBeVisible();
+  });
+
+  test('Tab is only suggested where it leads to the linked cards', async ({ page }) => {
+    await page.goto('/');
+    await press(page, 'Enter', 'Enter');
+    await trail(page).getByRole('button', { name: 'Heartbeat' }).focus();
+    await press(page, 'Enter');
+    await expect(status(page)).toHaveText(/1 linked card$/);
   });
 
   test('a click in the path does not hold the keyboard', async ({ page }) => {

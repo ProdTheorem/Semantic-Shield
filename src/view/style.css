@@ -166,14 +166,15 @@ header, footer {
 
 .card-head {
   position: absolute;
-  inset: 0 14px auto;
+  inset: 0 max(14px, var(--names-over, 0px) + 8px) auto 14px;
   height: 36px;
   display: flex;
   align-items: center;
   gap: 12px;
   white-space: nowrap;
 }
-.card-title { margin-right: auto; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+/* In a row too short for everything, the title gives way, so that the label stays on the card. */
+.card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-right: auto; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
 .card-label { font: 12px/1 var(--mono); color: var(--text-dim); transition: color 165ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-label { color: var(--accent); }
 
@@ -333,6 +334,7 @@ summary { cursor: pointer; padding: 8px 0; }
   #links { grid-row: 3; position: static; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg { display: none; }
+  .card-head { right: 14px; }
   .link-tags { grid-area: 1 / 1; align-content: start; position: static; width: auto !important; transform: none !important; padding-top: 8px; }
   .card-body { width: min(600px, var(--stage-width) - 112px); }
 }

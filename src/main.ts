@@ -107,7 +107,9 @@ function speak(): void {
   const inside = cards.get(nav.current().id);
   if (!inside || journey.current) return;
   const chosen = id === inside.id ? undefined : cards.get(id);
-  reader.say({ inside, chosen, more: links.describe(id, journey.returnsTo) });
+  // The names come before the header in the page, so from the path or a control, Tab leads away from them.
+  const tabReaches = !document.querySelector('header')?.contains(document.activeElement);
+  reader.say({ inside, chosen, more: links.describe(id, journey.returnsTo, tabReaches) });
 }
 
 /** After every move someone made on purpose. */
@@ -237,8 +239,16 @@ function reserveRoom(): void {
   host.style.minHeight = `${Math.max(...needed) + 2}px`;
 }
 
+/** The widths the text was last wrapped for. */
+let wrappedFor = '';
+
 function measure(): void {
-  if (host.clientWidth !== size.width) reserveRoom();
+  // The text goes by the window, which can change width while the cards keep theirs.
+  const widths = `${host.clientWidth} ${window.innerWidth}`;
+  if (widths !== wrappedFor) {
+    wrappedFor = widths;
+    reserveRoom();
+  }
   size = { width: host.clientWidth, height: host.clientHeight };
   draw();
   debug.redraw();
@@ -247,6 +257,7 @@ function measure(): void {
 // Measure before listening, so the very first pointer movement already finds a card.
 measure();
 new ResizeObserver(measure).observe(host);
+window.addEventListener('resize', measure);
 
 host.addEventListener('pointermove', (event) => {
   pointerY = stageY(event);

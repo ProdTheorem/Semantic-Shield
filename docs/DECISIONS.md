@@ -10,7 +10,7 @@ From the expert review. Three problems were measured first; `accessibility.spec.
 - **At 720 px and narrower the names of links lie below the cards,** because beside them they covered labels. At 600 px and narrower (300% and 400% zoom) titles wrap, the header takes more lines, and only the page scrolls (**reflow**, WCAG 1.4.10).
 - **Low windows are now high enough for measured lines and the source.** At 200% zoom these never appeared. A move with the keys or a click scrolls the page to the card.
 - **After going back through the path, the keyboard is on the card you went to.**
-- **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still cover the right edge of the cards, as decided under linked cards.
+- **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still lie over the right edge of the cards, as decided under linked cards, but the title rows end before them, so no label is covered.
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:

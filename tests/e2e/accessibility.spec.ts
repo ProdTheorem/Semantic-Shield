@@ -158,6 +158,16 @@ const unreadable = (page: Page) =>
         if (edge && (area.right > edge.right + 0.5 || area.bottom > edge.bottom + 3 || area.top < edge.top - 3)) {
           problems.push({ what: 'cut off by its card', text });
         }
+        // Whatever lies over text hides it, also where it has no text of its own.
+        const over = [...document.querySelectorAll<HTMLElement>('.link-tags[data-shown="true"] .link')];
+        if (card) over.push(...open.filter((other) => other.dataset.id?.startsWith(`${card.dataset.id}.`)));
+        for (const other of over) {
+          if (other.contains(element)) continue;
+          const box = other.getBoundingClientRect();
+          const width = Math.min(area.right, box.right) - Math.max(area.left, box.left);
+          const height = Math.min(area.bottom, box.bottom) - Math.max(area.top, box.top);
+          if (width > 1 && height > 1) problems.push({ what: `is hidden by "${other.ariaLabel ?? other.dataset.id}"`, text });
+        }
         texts.push({ element, area });
       }
     }
@@ -180,6 +190,12 @@ const windows = [
   ['the-general', 427, 267],
   ['the-general', 640, 400],
   ['swedish-pancakes', 320, 640],
+  // Where text was found hidden or cut off, and both sides of the widths where the page changes.
+  ['the-general', 390, 800],
+  ['the-general', 640, 800],
+  ['the-general', 721, 800],
+  ['the-general', 900, 800],
+  ['the-general', 964, 800],
 ] as const;
 
 test.describe('reflow', () => {
@@ -224,6 +240,24 @@ test.describe('reflow', () => {
       expect([...new Set(problems)]).toEqual([]);
     });
   }
+
+  test('text is measured when the width changes, never during a zoom', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/?topic=the-general');
+    await page.evaluate(() => {
+      const count = window as unknown as { measured: number };
+      count.measured = 0;
+      new MutationObserver((changes) => {
+        for (const { addedNodes } of changes) for (const node of addedNodes) count.measured += Number((node as Element).className === 'ruler');
+      }).observe(document.getElementById('stage') as HTMLElement, { childList: true });
+    });
+    const measured = () => page.evaluate(() => (window as unknown as { measured: number }).measured);
+    await press(page, 'ArrowDown', 'Enter');
+    await expect(page.locator('[data-id="0.0"]')).toHaveCSS('height', '712px');
+    expect(await measured()).toBe(0);
+    await page.setViewportSize({ width: 640, height: 800 });
+    await expect.poll(measured).toBe(1);
+  });
 
   test('a normal window keeps its usual sizes', async ({ page }) => {
     await page.goto('/?topic=the-general');

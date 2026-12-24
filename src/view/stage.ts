@@ -40,6 +40,7 @@ const AROUND_TITLE = 74;
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
 export class Stage {
   private readonly views: CardView[] = [];
+  private readonly byId = new Map<string, CardView>();
   /** How wide a card must be to show a whole line of text. */
   private lineWidth = 0;
 
@@ -68,7 +69,7 @@ export class Stage {
   }
 
   openSize(id: string): OpenSize | undefined {
-    return this.views.find((view) => view.card.id === id)?.openSize;
+    return this.byId.get(id)?.openSize;
   }
 
   /** How wide a card must be in the galaxy to show its whole title and label. */
@@ -95,14 +96,14 @@ export class Stage {
       }
       // On its way out of the galaxy a card is narrower than its lines, and would cut them off.
       const wideEnough = settled >= 1 || box.width >= this.lineWidth;
-      const narrow = !wideEnough && open > 0.02 && box.width <= view.openSize.width + 40;
+      const narrow = settled < 1 && open > 0.02 && box.width <= view.openSize.width + 40;
       if (narrow !== view.narrow) {
         view.narrow = narrow;
         dataset.narrow = String(narrow);
       }
       const { half, full } = view.openSize;
       const opened = !narrow || box.height < half - 4 ? 0 : box.height < full - 4 ? 1 : 2;
-      const detail = wideEnough ? detailFor(box.height, view.detail, view.card.children.length) : opened;
+      const detail = wideEnough && !narrow ? detailFor(box.height, view.detail, view.card.children.length) : opened;
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);
@@ -181,6 +182,7 @@ export class Stage {
 
     const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
     this.views.push(view);
+    this.byId.set(card.id, view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);
   }

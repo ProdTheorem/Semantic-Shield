@@ -111,8 +111,71 @@ test('phase 3, reachable: the arrow keys open cards and dots, Enter goes in, Esc
   await expect(here(page)).not.toHaveText('One second');
 });
 
+test('turning back on the way into a card leaves nothing open', async ({ page }) => {
+  await start(page);
+  const before = await cards(page);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(60);
+  await page.keyboard.press('Escape');
+  await rest(page);
+  expect(await cards(page)).toEqual(before);
+});
+
+test('a drag that starts on a card does not open it', async ({ page }) => {
+  await start(page);
+  const { x, y } = await centre(page, (await cards(page))[0]?.id ?? '');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 10, { steps: 3 });
+  await rest(page);
+  expect(tall(await cards(page))).toEqual([]);
+  await page.mouse.up();
+});
+
+test('open cards make room again when the window changes size', async ({ page }) => {
+  await start(page);
+  await page.keyboard.press('ArrowDown');
+  await rest(page);
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await rest(page);
+  const all = await cards(page);
+  for (const open of tall(all)) {
+    expect(overlaps(open, all)).toEqual([]);
+    expect(open.left >= 0 && open.top >= 0 && open.right <= 1000 && open.bottom <= 640, `${open.id} is inside the window`).toBe(true);
+  }
+  expect(tall(all).length).toBeGreaterThan(0);
+});
+
+test('a link to a main card arrives inside it, where the way back shows', async ({ page }) => {
+  await start(page, 'this-engine');
+  await page.getByText('main.ts', { exact: true }).first().click();
+  await rest(page);
+  await page.getByRole('button', { name: /^Go to layout\.ts/ }).click();
+  await rest(page);
+  await page.getByRole('button', { name: /^Linked from main\.ts/ }).click();
+  await rest(page);
+  await rest(page);
+  await expect(here(page)).toHaveText('main.ts');
+});
+
 test.describe('with a finger', () => {
   test.use({ hasTouch: true });
+  test('an open card shows its whole text on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page);
+    const id = (await cards(page))[0]?.id ?? '';
+    const { x, y } = await centre(page, id);
+    await page.touchscreen.tap(x, y);
+    await rest(page);
+    const room = await page.locator(`.card[data-id="${id}"]`).evaluate((element) => {
+      const detail = element.querySelector('.card-detail') as HTMLElement;
+      return { left: element.getBoundingClientRect().bottom - detail.getBoundingClientRect().bottom, seen: getComputedStyle(detail).opacity };
+    });
+    expect(room.seen).toBe('1');
+    expect(room.left).toBeGreaterThan(0);
+  });
   test('phase 3, reachable: the first tap opens a card and the second goes in', async ({ page }) => {
     await start(page);
     const id = (await cards(page))[0]?.id ?? '';

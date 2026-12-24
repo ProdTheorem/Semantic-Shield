@@ -44,7 +44,8 @@ const { name: topic, card: root } = chosen;
 const host = byId('stage');
 const status = byId('status');
 const nav = new Navigator(root);
-const journey = new Journey(nav);
+/** In the galaxy the cards of the topic are inside it, so a link to one of them arrives a level deeper. */
+const journey = new Journey(nav, () => Number(galaxy.target === 1));
 const stage = new Stage(host, root);
 const sky = new Sky(host, root);
 const widths = stage.titleWidths();
@@ -200,6 +201,8 @@ function aim(): void {
     const springs = opening.get(kept ?? '');
     if (springs) springs.open.target = 1;
   }
+  // Back in the galaxy before the way in was finished: the card that stayed open closes too.
+  if (isFar() && opened === undefined) for (const { open } of opening.values()) open.target = 0;
   stepAside();
   for (const [id, springs] of attention) {
     const focus = nav.focusOf(id);
@@ -404,9 +407,14 @@ function measure(): void {
 
 // Measure before listening, so the very first pointer movement already finds a card.
 measure();
-new ResizeObserver(measure).observe(host);
+const resized = (): void => {
+  measure();
+  // Open cards need room in the new window.
+  aim();
+};
+new ResizeObserver(resized).observe(host);
 // The window can change while the column of cards keeps its size.
-window.addEventListener('resize', measure);
+window.addEventListener('resize', resized);
 
 /** Where a drag started, and whether it has moved enough to be one instead of a click. */
 let drag: { x: number; y: number; from: Point; moved: boolean } | undefined;
@@ -414,6 +422,7 @@ const DRAG_FROM = 4;
 host.addEventListener('pointerdown', (event) => {
   drag = undefined;
   if (event.button !== 0 || !isFar()) return;
+  clearTimeout(openTimer);
   drag = { x: event.clientX, y: event.clientY, from: view().anchor, moved: false };
 });
 window.addEventListener('pointerup', () => {

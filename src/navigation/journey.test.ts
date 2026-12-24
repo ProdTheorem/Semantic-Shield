@@ -137,3 +137,15 @@ it('has nothing to return to when broken off before leaving', () => {
   expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
   expect(journey.returnsTo).toBeUndefined();
 });
+
+it('still returns to the right card when an Escape is broken off before leaving', () => {
+  journey.follow('0.1.0');
+  finish();
+  journey.follow('0.0.0');
+  finish();
+  journey.back();
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual({ id: '0.0.0', level: 1 });
+  expect(journey.returnsTo).toBe('0.1.0');
+});

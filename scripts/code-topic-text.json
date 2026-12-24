@@ -10,7 +10,7 @@
   },
   "src/content/": {
     "summary": "Loads a topic file and checks it before anything is drawn.",
-    "detail": "Content is data, not code: a new JSON file gives a new experience. Mistakes stop the app at once and name the card, instead of showing up later as a broken view."
+    "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work."
   },
   "src/content/content.ts": {
     "summary": "Turns raw JSON into cards, or says what is wrong with it.",
@@ -290,7 +290,7 @@
   },
   "src/view/extras.ts": {
     "summary": "Draws icons, tiny charts, measured lines and link counts.",
-    "detail": "They let a closed card say something before you open it."
+    "detail": "Icons, tiny charts and link counts let a closed card say something before you open it."
   },
   "src/view/extras.ts#icon": {
     "summary": "Draws the icon for a kind.",
@@ -301,8 +301,8 @@
     "detail": "A missing number stays missing. Drawn as zero, it would say something that is not true."
   },
   "src/view/extras.ts#spark": {
-    "summary": "Draws the tiny chart, one bar for each card inside.",
-    "detail": "It fades when the inner cards appear, because they say the same thing better."
+    "summary": "Draws the tiny chart: the measured lines, or the cards inside.",
+    "detail": "It draws nothing with fewer than two numbers, and fades when the inner cards appear, because they say the same thing better."
   },
   "src/view/extras.ts#linkCount": {
     "summary": "Counts the links out of a card and into it.",
@@ -314,6 +314,6 @@
   },
   "src/view/extras.ts#factRows": {
     "summary": "How many lines the facts need.",
-    "detail": "The layout uses it to know when they fit."
+    "detail": "The stage uses it to know when they fit."
   }
 }

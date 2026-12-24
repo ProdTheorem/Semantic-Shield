@@ -23,6 +23,10 @@ describe('loadTopics', () => {
   });
 });
 
+it('reads a file that starts with a byte-order mark, as some editors save it', () => {
+  expect(loadTopics({ '../content/marked.json': `\uFEFF${good}` }).broken).toEqual([]);
+});
+
 describe('chooseTopic', () => {
   const loaded = loadTopics(files);
 

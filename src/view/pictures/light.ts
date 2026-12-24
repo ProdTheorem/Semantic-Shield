@@ -194,4 +194,3 @@ const second: Picture = {
 };
 
 export const light = { 'light-lamp': lamp, 'light-wall': wall, 'light-second': second } satisfies Record<string, Picture>;
-

@@ -149,4 +149,3 @@ export const wing = {
     movesFrom: 2,
   },
 } satisfies Record<string, Picture>;
-

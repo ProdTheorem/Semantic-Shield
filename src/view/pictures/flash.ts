@@ -225,4 +225,3 @@ const freeze: Picture = {
 };
 
 export const flash = { 'flash-charge': charge, 'flash-tube': gas, 'flash-freeze': freeze } satisfies Record<string, Picture>;
-

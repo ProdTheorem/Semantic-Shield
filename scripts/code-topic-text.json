@@ -304,10 +304,6 @@
     "summary": "Draws the tiny chart: the measured lines, or the cards inside.",
     "detail": "It draws nothing with fewer than two numbers, and fades when the inner cards appear, because they say the same thing better."
   },
-  "src/view/extras.ts#linkCount": {
-    "summary": "Counts the links out of a card and into it.",
-    "detail": "It hints that there is somewhere to go before you open the card."
-  },
   "src/view/extras.ts#facts": {
     "summary": "Builds the measured lines and the source.",
     "detail": "Only for cards without inner cards. In the others, the inner cards take that space."
@@ -407,5 +403,81 @@
   "src/view/own-topic.ts#buildOwnTopic": {
     "summary": "Adds the entry to the topic menu and builds its panel.",
     "detail": "The menu entry opens a panel for pasting or dropping a topic."
+  },
+  "src/view/extras.ts#linkCounts": {
+    "summary": "Counts the links out of a card and into it.",
+    "detail": "It hints that there is somewhere to go before you open the card."
+  },
+  "src/layout/detail.ts#heightForAll": {
+    "summary": "The height at which a card has shown all it has.",
+    "detail": "In a short window the page scrolls, so every card can still reach this height."
+  },
+  "src/layout/galaxy.ts": {
+    "summary": "Gives every card its box in the galaxy, at any zoom.",
+    "detail": "The galaxy is the outermost step of the same zoom. Its boxes blend into those of the list as you go in."
+  },
+  "src/layout/galaxy.ts#GalaxyBox": {
+    "summary": "A box that also says how far a card is on its way.",
+    "detail": "On its way from a dot in the galaxy to a row in the list, and from closed to open."
+  },
+  "src/layout/galaxy.ts#GalaxyInput": {
+    "summary": "What the galaxy needs to know besides the zoom.",
+    "detail": "The places of the cards, the room in the window, and the one point that stays still while zooming."
+  },
+  "src/layout/galaxy.ts#anchorForZoom": {
+    "summary": "Keeps what is under the pointer in place while zooming in.",
+    "detail": "It moves the still point, so zooming out always ends in the whole galaxy."
+  },
+  "src/layout/galaxy.ts#anchorForDrag": {
+    "summary": "Moves the galaxy along with the hand.",
+    "detail": "The closer you are, the less the still point has to move for the same drag."
+  },
+  "src/layout/galaxy.ts#overviewPoint": {
+    "summary": "Where a card lies when the whole galaxy shows.",
+    "detail": "The way out of a card leads back to this point."
+  },
+  "src/layout/nearby.ts": {
+    "summary": "Finds the card an arrow key leads to.",
+    "detail": "Each arrow has its own quarter of the plane, and the closest card in it wins. A test checks that every card can be reached."
+  },
+  "src/layout/nearby.ts#Direction": {
+    "summary": "Up, down, left or right.",
+    "detail": "One for each arrow key."
+  },
+  "src/layout/opened.ts": {
+    "summary": "Makes room for the cards that open in the galaxy.",
+    "detail": "The open card is placed first and the others step aside, each to the closest free spot."
+  },
+  "src/layout/opened.ts#OpenSize": {
+    "summary": "How large a card is when half open and fully open.",
+    "detail": "Half open it shows its title and summary, fully open all its text."
+  },
+  "src/layout/opened.ts#Item": {
+    "summary": "A card and the box it wants.",
+    "detail": "The order of the list decides who is placed first."
+  },
+  "src/layout/opened.ts#makeRoom": {
+    "summary": "How far each card steps aside, so that none covers another.",
+    "detail": "The cards are placed one by one, each at the closest free spot. It runs when something opens, not on every frame."
+  },
+  "src/layout/places.ts": {
+    "summary": "Works out where the cards of a topic lie in the galaxy.",
+    "detail": "Linked cards end up closer together. There is no chance in it, so a topic looks the same every time."
+  },
+  "src/layout/places.ts#Spot": {
+    "summary": "The middle of a card, its size and its depth.",
+    "detail": "The sizes are those in the overview, before anything opens."
+  },
+  "src/layout/places.ts#Places": {
+    "summary": "All spots, and the smallest rectangle around them.",
+    "detail": "The rectangle decides how far away you must be to see everything."
+  },
+  "src/view/sky.ts": {
+    "summary": "Draws what lies behind the cards of the galaxy.",
+    "detail": "Lines, names of dots and the running light change on every frame, so they share one canvas."
+  },
+  "src/view/sky.ts#Sky": {
+    "summary": "The canvas behind the cards, and the light on its lines.",
+    "detail": "When a card opens, a light runs along its links once, away from it."
   }
 }

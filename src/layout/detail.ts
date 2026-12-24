@@ -1,4 +1,4 @@
-import { heightForInner, heightWithRoom } from './layout';
+import { heightForInner, heightWithRoom, NO_EXTRA, type Extra } from './layout';
 
 /** How much a card shows: 0 title, 1 summary, 2 detail, 3 inner cards or the large measure. */
 export type Detail = 0 | 1 | 2 | 3;
@@ -11,8 +11,10 @@ const SLACK = 10;
 export const FACTS = { top: 142, row: 24, below: 108 };
 
 /** The heights where a card gains a detail and loses it again. The slack lies in between. */
-export function switchHeights(level: 1 | 2 | 3, innerCards = 0): { gains: number; loses: number } {
-  const loses = level < 3 ? NEEDED[level as 1 | 2] : innerCards > 0 ? heightForInner(innerCards) : FIGURE;
+export function switchHeights(level: 1 | 2 | 3, innerCards = 0, extra = NO_EXTRA): { gains: number; loses: number } {
+  let loses = innerCards > 0 ? heightForInner(innerCards, extra) : FIGURE + extra.text;
+  if (level === 1) loses = NEEDED[1] + extra.summary;
+  if (level === 2) loses = NEEDED[2] + extra.text;
   return { gains: loses + SLACK, loses };
 }
 
@@ -20,18 +22,27 @@ export function switchHeights(level: 1 | 2 | 3, innerCards = 0): { gains: number
  * Picks the detail that fits a height. A card needs a little extra room to gain detail and keeps it
  * until it no longer fits (hysteresis), so it cannot flicker when it rests right on a threshold.
  */
-export function detailFor(height: number, previous: Detail, innerCards = 0): Detail {
+export function detailFor(height: number, previous: Detail, innerCards = 0, extra = NO_EXTRA): Detail {
   for (const level of [3, 2, 1] as const) {
-    const { gains, loses } = switchHeights(level, innerCards);
+    const { gains, loses } = switchHeights(level, innerCards, extra);
     if (height >= (level > previous ? gains : loses)) return level;
   }
   return 0;
 }
 
+const factsNeed = (rows: number, extra: Extra): number =>
+  FACTS.top + extra.text + rows * FACTS.row + extra.facts + FACTS.below;
+
+/** The height at which a card has shown everything it has, whichever way it got there. */
+export function heightForAll(innerCards: number, rows: number, extra = NO_EXTRA): number {
+  if (innerCards > 0) return switchHeights(3, innerCards, extra).gains;
+  return rows > 0 ? factsNeed(rows, extra) + SLACK : switchHeights(3, 0, extra).gains;
+}
+
 /** Whether measured lines fit between the text and the large measure, with the same slack. */
-export function factsFit(height: number, rows: number, shown: boolean): boolean {
+export function factsFit(height: number, rows: number, shown: boolean, extra = NO_EXTRA): boolean {
   if (rows === 0) return false;
-  const needed = FACTS.top + rows * FACTS.row + FACTS.below;
+  const needed = factsNeed(rows, extra);
   return height >= (shown ? needed : needed + SLACK);
 }
 

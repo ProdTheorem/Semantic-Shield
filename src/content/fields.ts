@@ -22,21 +22,27 @@ function distance(a: string, b: string): number {
 }
 
 /** The field a misspelled name was probably meant to be, if one is close. */
-function meant(wrong: string): string | undefined {
+function meant(wrong: string, fields: readonly string[]): string | undefined {
   const written = wrong.toLowerCase();
-  const [best] = FIELDS.map((field) => ({ field, far: distance(written, field) })).sort((a, b) => a.far - b.far);
+  const [best] = fields.map((field) => ({ field, far: distance(written, field) })).sort((a, b) => a.far - b.far);
   return best && best.far <= CLOSE && best.far < written.length ? best.field : undefined;
+}
+
+/** Says which fields are not among the known ones, if any. */
+export function unknownFields(source: Record<string, unknown>, fields: readonly string[]): string | undefined {
+  const said = Object.keys(source)
+    .filter((field) => !fields.includes(field))
+    .map((field) => {
+      const guess = meant(field, fields);
+      return `unknown field "${field}"${guess ? ` (did you mean ${guess}?)` : ''}`;
+    });
+  return said.length > 0 ? said.join(', ') : undefined;
 }
 
 /** Stops at fields the engine does not know, which it would otherwise silently leave out. */
 export function checkFields(source: Record<string, unknown>, name: string): void {
-  const unknown = Object.keys(source).filter((field) => !(FIELDS as readonly string[]).includes(field));
-  if (unknown.length === 0) return;
-  const said = unknown.map((field) => {
-    const guess = meant(field);
-    return `unknown field "${field}"${guess ? ` (did you mean ${guess}?)` : ''}`;
-  });
-  throw new Error(`${name}: ${said.join(', ')}`);
+  const unknown = unknownFields(source, FIELDS);
+  if (unknown) throw new Error(`${name}: ${unknown}`);
 }
 
 /** What a value is, in the words an error message uses. */

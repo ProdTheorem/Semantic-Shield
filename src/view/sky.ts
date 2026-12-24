@@ -1,0 +1,201 @@
+import type { Card } from '../content/content';
+import type { GalaxyBox } from '../layout/galaxy';
+import { spring, step } from '../motion/spring';
+
+/** Names of the inner cards show once there is this much more room between them than in the overview. */
+const NAMES_FROM = 0.12;
+const NAMES_FULL = 0.24;
+
+/** How long a pulse takes from one card to the other, and how long its tail is, as a part of the way. */
+const PULSE_MS = 650;
+const TAIL = 0.16;
+const TAIL_DOTS = 10;
+const LIGHT_SPEED = 14;
+
+interface Link {
+  from: string;
+  to: string;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** The lines and the names of the dots, on one canvas behind the cards of the galaxy. */
+export class Sky {
+  private readonly canvas = document.createElement('canvas');
+  private readonly pen = this.canvas.getContext('2d');
+  private readonly families: { from: string; to: string; title: string; depth: number }[] = [];
+  private readonly links: Link[] = [];
+  /** The lines of the open card, pointing away from it, and since when. */
+  private lit: Link[] = [];
+  private litAt = 0;
+  private readonly light = spring(0);
+  private last = 0;
+  private colours = { line: '', accent: '', dim: '' };
+  private font = '';
+  private field = { x: 0, width: 0, height: 0 };
+  private empty = true;
+
+  constructor(host: HTMLElement, root: Card) {
+    this.canvas.className = 'sky';
+    this.canvas.ariaHidden = 'true';
+    host.prepend(this.canvas);
+    const collect = (card: Card, depth: number): void => {
+      for (const child of card.children) {
+        if (depth > 0) this.families.push({ from: card.id, to: child.id, title: child.title, depth });
+        collect(child, depth + 1);
+      }
+      for (const to of card.links) this.links.push({ from: card.id, to });
+    };
+    collect(root, 0);
+    // Reading colours from the page is slow, so it happens when the palette changes and not in a frame.
+    const read = (): void => {
+      const style = getComputedStyle(document.documentElement);
+      const colour = (name: string): string => style.getPropertyValue(name).trim();
+      this.colours = { line: colour('--line'), accent: colour('--accent'), dim: colour('--text-dim') };
+      this.font = `11px ${colour('--mono')}`;
+    };
+    read();
+    new MutationObserver(read).observe(document.documentElement, { attributeFilter: ['data-palette'] });
+  }
+
+  resize(field: { x: number; width: number }, height: number): void {
+    this.field = { ...field, height };
+    const ratio = window.devicePixelRatio;
+    this.canvas.width = Math.round(field.width * ratio);
+    this.canvas.height = Math.round(height * ratio);
+    Object.assign(this.canvas.style, { left: `${field.x}px`, width: `${field.width}px`, height: `${height}px` });
+    this.empty = true;
+  }
+
+  /** Lights up the lines from any of these cards to any of those, and sends a pulse along them. */
+  shine(from: ReadonlySet<string>, to: ReadonlySet<string>): void {
+    const lit = this.links.flatMap((link) => {
+      if (from.has(link.from) && to.has(link.to)) return [link];
+      return from.has(link.to) && to.has(link.from) ? [{ from: link.to, to: link.from }] : [];
+    });
+    this.light.target = Number(lit.length > 0);
+    // The old lines stay while their light goes out.
+    if (lit.length === 0) return;
+    this.light.value = 0;
+    this.lit = lit;
+    this.litAt = performance.now();
+  }
+
+  /** Moves the light on. Returns true while there is more to show. */
+  advance(now: number, still: boolean): boolean {
+    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+    this.last = now;
+    if (still) this.litAt = -Infinity;
+    const changing = step(this.light, LIGHT_SPEED, dt);
+    return changing || now - this.litAt < PULSE_MS;
+  }
+
+  /** `strength` is 0 when the galaxy cannot be seen. Then a frame costs nothing here. */
+  draw(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number): void {
+    const { pen, field, colours } = this;
+    if (!pen || (strength <= 0 && this.empty)) return;
+    const ratio = window.devicePixelRatio;
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    pen.clearRect(0, 0, field.width, field.height);
+    this.empty = strength <= 0;
+    if (this.empty) return;
+    pen.translate(-field.x, 0);
+    pen.lineWidth = 1;
+
+    pen.strokeStyle = colours.line;
+    pen.globalAlpha = 0.7 * strength;
+    pen.beginPath();
+    for (const { from, to } of this.families) {
+      const [a, b] = [middle(boxes, from), middle(boxes, to)];
+      if (!a || !b) continue;
+      pen.moveTo(a.x, a.y);
+      pen.lineTo(b.x, b.y);
+    }
+    pen.stroke();
+
+    pen.strokeStyle = colours.accent;
+    // The others step back while some are lit.
+    pen.globalAlpha = (0.45 - 0.25 * this.light.value) * strength;
+    this.lines(pen, boxes, this.links);
+    this.pulses(pen, boxes, strength);
+
+    this.names(boxes, zoom, strength);
+  }
+
+  private lines(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, links: readonly Link[]): void {
+    pen.beginPath();
+    for (const link of links) {
+      const curve = this.curve(boxes, link);
+      if (!curve) continue;
+      const [a, bend, b] = curve;
+      pen.moveTo(a.x, a.y);
+      pen.quadraticCurveTo(bend.x, bend.y, b.x, b.y);
+    }
+    pen.stroke();
+  }
+
+  private pulses(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, strength: number): void {
+    if (this.light.value <= 0) return;
+    pen.globalAlpha = 0.9 * this.light.value * strength;
+    pen.lineWidth = 1.5;
+    this.lines(pen, boxes, this.lit);
+    pen.lineWidth = 1;
+    const part = (this.last - this.litAt) / PULSE_MS;
+    if (part >= 1) return;
+    pen.fillStyle = this.colours.accent;
+    for (const link of this.lit) {
+      const curve = this.curve(boxes, link);
+      if (!curve) continue;
+      const [a, bend, b] = curve;
+      for (let dot = 0; dot < TAIL_DOTS; dot++) {
+        // Runs the tail in at the far end too, so the light arrives instead of vanishing.
+        const along = part * (1 + TAIL) - (dot / TAIL_DOTS) * TAIL;
+        if (along < 0 || along > 1) continue;
+        const t = along * along * (3 - 2 * along);
+        const at = (from: number, over: number, to: number): number => (1 - t) ** 2 * from + 2 * t * (1 - t) * over + t * t * to;
+        pen.globalAlpha = strength * (1 - dot / TAIL_DOTS);
+        pen.beginPath();
+        pen.arc(at(a.x, bend.x, b.x), at(a.y, bend.y, b.y), 3.5 - (dot / TAIL_DOTS) * 2.5, 0, 2 * Math.PI);
+        pen.fill();
+      }
+    }
+  }
+
+  /** A slight bend keeps a link apart from the straight lines to the dots. It is the same both ways. */
+  private curve(boxes: ReadonlyMap<string, GalaxyBox>, { from, to }: Link): [Point, Point, Point] | undefined {
+    const [a, b] = [middle(boxes, from), middle(boxes, to)];
+    if (!a || !b) return undefined;
+    const way = from < to ? 1 : -1;
+    const bend = { x: (a.x + b.x) / 2 + way * (b.y - a.y) * 0.12, y: (a.y + b.y) / 2 - way * (b.x - a.x) * 0.12 };
+    return [a, bend, b];
+  }
+
+  private names(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number): void {
+    const { pen, colours } = this;
+    const near = (zoom - NAMES_FROM) / (NAMES_FULL - NAMES_FROM);
+    if (!pen || near <= 0) return;
+    pen.font = this.font;
+    pen.textBaseline = 'middle';
+    pen.fillStyle = colours.dim;
+    for (const { from, to, title, depth } of this.families) {
+      if (depth > 1) continue;
+      const [a, b, box] = [middle(boxes, from), middle(boxes, to), boxes.get(to)];
+      if (!a || !b || !box) continue;
+      // A dot that is becoming a row gets its title there instead.
+      const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8));
+      if (alpha <= 0) continue;
+      pen.globalAlpha = alpha;
+      const left = b.x < a.x;
+      pen.textAlign = left ? 'right' : 'left';
+      pen.fillText(title, b.x + (left ? -1 : 1) * (box.width / 2 + 6), b.y);
+    }
+  }
+}
+
+function middle(boxes: ReadonlyMap<string, GalaxyBox>, id: string): Point | undefined {
+  const box = boxes.get(id);
+  return box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}

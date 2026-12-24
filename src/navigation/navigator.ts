@@ -47,13 +47,19 @@ export class Navigator {
   /** Points every level at the card in `place`, and heads for its depth. */
   goTo({ id, level }: Place): void {
     const path = this.pathTo(id);
+    this.pointAt(id);
+    // Seen from inside, a card is only in focus itself while none of its children is.
+    if (level === path.length - 1) this.focus.delete(id);
+    this.raw = level;
+  }
+
+  /** Turns every level towards this card without going there, so that zooming in ends in it. */
+  pointAt(id: string): void {
+    const path = this.pathTo(id);
     path.slice(1).forEach((card, index) => {
       const parent = path[index];
       if (parent) this.focus.set(parent.id, parent.children.indexOf(card));
     });
-    // Seen from inside, a card is only in focus itself while none of its children is.
-    if (level === path.length - 1) this.focus.delete(id);
-    this.raw = level;
   }
 
   zoomTo(level: number): void {

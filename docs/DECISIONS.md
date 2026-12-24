@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A mystery as a topic: The Silver Herring (Claude, ProdTheorem away)
+A game was an idea on the storyboard from the start. This one is only a content file: reading at different depths and following links is the game (**emergent gameplay**: play that comes from rules already there).
+- **Depth is honesty.** A closed card gives the innocent version, its summary a doubt, its detail a fact.
+- **One rule makes it fair,** and the first card states it: people may lie, but whatever is written down, weighed or timed does not.
+- **The answer sits two cards deeper than its question,** because resting the pointer on a card already opens it. No link leads there, since links show their way back.
+- **The logic is in [hotel-mystery-solution.md](hotel-mystery-solution.md), which gives everything away.** Play first.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

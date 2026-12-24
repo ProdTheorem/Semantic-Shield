@@ -1,0 +1,230 @@
+{
+  "kind": "scene", "title": "The Silver Herring", "label": "5 suspects",
+  "summary": "A locked library, a locked glass case, and no fish.",
+  "detail": "The Saltmarsh Hotel, one wet Friday. Five people and a spaniel are in the house. One person did it, alone. People may lie here. Whatever is written down, weighed or timed does not.",
+  "children": [
+    {
+      "kind": "moment", "title": "The evening", "label": "6 moments",
+      "summary": "An ordinary Friday, until ten minutes to midnight.",
+      "detail": "Everyone agrees on the times. They have not thought very hard about what the times mean.",
+      "children": [
+        {
+          "key": "valuation", "kind": "moment", "title": "The valuation", "label": "18:00",
+          "summary": "An expert from the museum says the silver herring is real.",
+          "detail": "Dr Corvane weighs it, 1.9 kg, and notes its one eye. The other fell out in 1931. She locks the case and has the key back on its hook in reception by 18:20. The museum will buy the herring tomorrow.",
+          "links": ["photograph"]
+        },
+        {
+          "key": "music", "kind": "moment", "title": "Music before dinner", "label": "18:45",
+          "summary": "Mr Thrupp practises, and the whole house can hear him.",
+          "detail": "A suite for cello comes from room 5 until 19:16. It is sad, and there is a lot of it. Nobody knocks, in case they are asked to stay and listen.",
+          "links": ["room5"]
+        },
+        {
+          "key": "photograph", "kind": "moment", "title": "The photograph", "label": "19:30",
+          "summary": "Five people smile around a silver fish.",
+          "detail": "The camera works by itself, so all five are in it. A bucket on top of the case spoiled the view, and was moved. The fish looks its best, facing the camera, with both eyes shining."
+        },
+        {
+          "kind": "moment", "title": "Locked for the night", "label": "22:00",
+          "summary": "Mrs Pell locks the library, with the fish in its case.",
+          "detail": "All five have just looked in to wish it good night. It has been raining since 21:30. The library has one key, and she wears it on a ribbon round her neck until ten to midnight.",
+          "links": ["ceiling"]
+        },
+        {
+          "kind": "moment", "title": "A crash in the dark", "label": "23:40",
+          "summary": "Breaking glass, everyone says. They all come running.",
+          "detail": "It came from the back stairs, two floors below the library. On the steps lie three broken plates, a fork and a good deal of icing sugar. There is no glass at all.",
+          "links": ["tull"]
+        },
+        {
+          "kind": "moment", "title": "The empty case", "label": "23:50",
+          "summary": "Mrs Pell unlocks the library, just to be sure. The fish has gone.",
+          "detail": "The door was locked. The windows are bolted on the inside. The case is still locked too. All five look shocked, though one of them is shocked for a different reason.",
+          "links": ["case"]
+        }
+      ]
+    },
+    {
+      "kind": "person", "title": "The people", "label": "5 people",
+      "summary": "Three run the hotel, two are guests, and none is quite honest.",
+      "detail": "Each of them was asked about the evening. Each had an answer ready, and each answer had a small hole in it.",
+      "children": [
+        {
+          "kind": "person", "title": "Wilhelmina Pell", "label": "owner",
+          "summary": "She says the hotel is doing very well.",
+          "detail": "Her bank disagrees. On Monday she doubled the insurance on the herring, but the museum had asked for that. The sale would pay all she owes tomorrow. Insurers take rather longer.",
+          "links": ["call"]
+        },
+        {
+          "key": "corvane", "kind": "person", "title": "Dr Ines Corvane", "label": "valuer",
+          "summary": "She says she went up for a short rest before dinner.",
+          "detail": "She never got there, and is too proud to say why. Her bag is heavier than when she came, too: 2.4 kg of pebbles from the beach. She will show you them. She will show you all of them.",
+          "links": ["bell"]
+        },
+        {
+          "key": "tull", "kind": "person", "title": "Ambrose Tull", "label": "porter",
+          "summary": "He says he was asleep at 23:40. There is icing sugar on his sleeve.",
+          "detail": "He was on the back stairs with a tray of cake and no lamp, so as not to be seen. He has done this for nineteen years. On every subject but cake he is an honest man.",
+          "measures": [{ "name": "Cake he admits to", "value": 0.333, "label": "1 slice" }, { "name": "Cake that is gone", "value": 1, "label": "3 slices" }],
+          "links": ["pier"]
+        },
+        {
+          "kind": "person", "title": "Lucian Thrupp", "label": "cellist",
+          "summary": "He says he practised before dinner and went to bed at eleven.",
+          "detail": "The whole house heard the first part. He is paid by the evening and owes money by the month. Like Dr Corvane, he leaves on the first ferry. He has asked twice if it is ever late.",
+          "links": ["music"]
+        },
+        {
+          "kind": "person", "title": "Lottie Quince", "label": "cook",
+          "summary": "She says nothing is missing from her kitchen.",
+          "detail": "Something is: the centrepiece for tomorrow's farewell lunch, three days' work. She had shown it to everyone at tea. She thinks she knows who ate it, and is too kind to say.",
+          "links": ["custard"]
+        }
+      ]
+    },
+    {
+      "kind": "scene", "title": "The hotel", "label": "6 places",
+      "summary": "Old, draughty, and good at keeping things to itself.",
+      "detail": "Everyone wants to show you the library, because that is where the fish is not. The other five places feel rather left out.",
+      "children": [
+        {
+          "kind": "scene", "title": "The library", "label": "top floor",
+          "summary": "One door, one key, and no broken windows.",
+          "detail": "The silver herring has lived up here for a hundred years. Nothing is out of place, which is more than anyone can say for the roof.",
+          "children": [
+            {
+              "key": "case", "kind": "item", "title": "The glass case", "label": "1 wet shelf",
+              "summary": "Still locked, with not a scratch on the lock.",
+              "detail": "The lid has an old crack, wide enough for a coin. The shelf under it is wet, with a grey puddle where the fish stood. Some of it has run out below the door of the case."
+            },
+            {
+              "kind": "item", "title": "The carpet", "label": "sticky",
+              "summary": "Colonel, the spaniel, will not leave it alone.",
+              "detail": "He is licking the spot right under the case, with his eyes closed. He has never before shown any interest in rain, silver or museums.",
+              "links": ["kitchen"]
+            },
+            {
+              "key": "ceiling", "kind": "item", "title": "The ceiling", "label": "1 dry bucket",
+              "summary": "It leaks, just above the case. The staff have a system.",
+              "detail": "The system is a bucket on top of the case, whenever it looks like rain. Tonight the bucket is behind the curtain, where someone put it at half past seven. It is perfectly dry.",
+              "links": ["photograph"]
+            }
+          ]
+        },
+        {
+          "key": "kitchen", "kind": "scene", "title": "The kitchen", "label": "ground floor",
+          "summary": "Warm, tidy, and run like a ship.",
+          "detail": "Lottie cools things on a shelf that is open to the passage, and she works with her back to it. Anyone walking past could reach in. The library is four minutes away, all of it stairs.",
+          "children": [
+            {
+              "kind": "item", "title": "The notebook", "label": "gone by 19:05",
+              "summary": "Lottie writes down everything, including her suspicions.",
+              "detail": "\"18:45. Sugar fish on the shelf to dry. Hollow, silvered, and two fine eyes, which is one more than the real one. 19:05. Fish gone! Ambrose again.\"",
+              "links": ["music"]
+            },
+            {
+              "key": "custard", "kind": "item", "title": "The custard", "label": "0 lumps",
+              "summary": "Leave it for one minute and it is ruined.",
+              "detail": "She stirred it from 18:46 to 19:26 by the kitchen timer, writing with her other hand, and there is not one lump. Then she ran. She is in the photograph, just, with the spoon still in her hand."
+            }
+          ]
+        },
+        {
+          "kind": "scene", "title": "Reception", "label": "unattended",
+          "summary": "A desk, a bell, and a row of keys on hooks.",
+          "detail": "The porter was out from 18:30 to 19:22. All that time the key to the glass case hung here, under a sign that says \"Please do not\".",
+          "children": [
+            {
+              "key": "call", "kind": "item", "title": "The call register", "label": "44 min",
+              "summary": "One long call to the bank, from the telephone in the office.",
+              "detail": "The operator timed it, 18:41 to 19:25, and added: \"Mrs Pell, talking throughout.\" The cord is one metre long. The answer was no."
+            },
+            {
+              "kind": "item", "title": "The luggage list", "label": "2 heavier bags",
+              "summary": "Bags for the morning ferry are weighed the night before.",
+              "detail": "The ferry charges by the kilo. At 21:00 both guests had more to carry than when they came. The porter wrote it down and, being a porter, asked nothing.",
+              "measures": [
+                { "name": "Corvane, arriving", "value": 0.698, "label": "9.0 kg" },
+                { "name": "Corvane, leaving", "value": 0.884, "label": "11.4 kg" },
+                { "name": "Cello case, arriving", "value": 0.853, "label": "11.0 kg" },
+                { "name": "Cello case, leaving", "value": 1, "label": "12.9 kg" }
+              ],
+              "links": ["valuation", "corvane"]
+            }
+          ]
+        },
+        {
+          "kind": "scene", "title": "The lift", "label": "out of order",
+          "summary": "It stopped between two floors before dinner.",
+          "detail": "It does this about once a month, and nobody mentions it to the guests. This time there was a guest in it, who has not mentioned it either.",
+          "children": [
+            {
+              "key": "bell", "kind": "item", "title": "The alarm bell", "label": "14 rings",
+              "summary": "Dr Corvane now remembers a short wait.",
+              "detail": "The lift times its own alarms: 14 of them, from 18:41 until the porter came back and let her out at 19:22. Mrs Pell heard ringing, and took it for the bank.",
+              "measures": [{ "name": "The wait, she says", "value": 0.244, "label": "10 min" }, { "name": "The wait, timed", "value": 1, "label": "41 min" }]
+            },
+            {
+              "kind": "item", "title": "The back of the certificate", "label": "3 foghorns",
+              "summary": "To pass the time, she wrote down every sound she heard.",
+              "detail": "\"Cello, from room 5, just beside me. Foghorn. More cello. Foghorn. Still cello. Foghorn. Nobody is coming.\" It is signed and dated, as a valuer would.",
+              "links": ["pier"]
+            }
+          ]
+        },
+        {
+          "key": "pier", "kind": "scene", "title": "The pier", "label": "ferry late",
+          "summary": "The porter says he met the evening ferry, and that it was late.",
+          "detail": "The harbour book has him there from 18:40 to 19:12, ten minutes' walk away. On the same page: \"Foghorn dead since 14:00. New part came on the ferry. Working again 20:00.\""
+        },
+        {
+          "key": "room5", "kind": "scene", "title": "Room 5", "label": "31 min",
+          "summary": "A chair, a music stand and a fine view of the pier.",
+          "detail": "There is a tape recorder too, for studying his mistakes, he says. A reel lasts 31 minutes. With the window open you hear the whole harbour, so he has asked for a quieter room."
+        }
+      ]
+    },
+    {
+      "kind": "idea", "title": "The answer", "label": "4 questions",
+      "summary": "Stay out until you can answer all four.",
+      "detail": "When was the herring taken? How did a locked case end up empty? Who did it? And where is the herring now? Most people get the first one wrong.",
+      "children": [
+        {
+          "kind": "idea", "title": "When and how", "label": "2 answers",
+          "summary": "This gives away the trick, but not the thief.",
+          "detail": "Last chance to turn back. If you are stuck, compare the valuation with the photograph, and then ask what the dog knows.",
+          "children": [
+            {
+              "kind": "idea", "title": "At ten o'clock", "label": "what they saw",
+              "summary": "All five of them saw a fish. It was not the herring.",
+              "detail": "It was the cook's sugar fish, with one eye too many. The thief took it from the shelf between 18:45 and 19:05, and swapped the two before the photograph. Alibis for midnight prove nothing."
+            },
+            {
+              "kind": "idea", "title": "After ten o'clock", "label": "what fell",
+              "summary": "Nobody opened the case. Something got in all the same.",
+              "detail": "Rain. It came through the ceiling, past the bucket that was not there, and in by the cracked lid. The sugar fish melted, and the dog had most of it. The thief had not planned that at all."
+            }
+          ]
+        },
+        {
+          "kind": "idea", "title": "Who and where", "label": "2 answers",
+          "summary": "This one does give away the thief.",
+          "detail": "Last chance to turn back. If you are stuck, ask where each of the five was when the kitchen shelf was robbed, and how you know.",
+          "children": [
+            {
+              "kind": "person", "title": "The thief", "label": "1 name",
+              "summary": "Four were busy, and it is on record. One was only heard.",
+              "detail": "Lucian Thrupp. The cello was a tape, made while the foghorn still worked. That evening it did not. He meant to be on the first ferry before anyone looked the fish in the eye."
+            },
+            {
+              "kind": "item", "title": "The herring", "label": "1.9 kg",
+              "summary": "It never left the hotel, though it was packed.",
+              "detail": "It was in the cello case, which had gained exactly its weight. By breakfast it was back on its shelf. The museum paid, Mrs Pell mended the roof, and Colonel was sick on the carpet."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

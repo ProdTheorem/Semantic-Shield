@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "1861 lines",
+  "label": "1865 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -8,7 +8,7 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "264 lines",
+      "label": "265 lines",
       "share": 0.142,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
@@ -18,12 +18,12 @@
         {
           "name": "This part",
           "value": 0.142,
-          "label": "264 lines"
+          "label": "265 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "1861 lines"
+          "label": "1865 lines"
         }
       ],
       "links": [
@@ -856,15 +856,15 @@
     },
     {
       "title": "navigation",
-      "label": "168 lines",
-      "share": 0.09,
+      "label": "170 lines",
+      "share": 0.091,
       "summary": "Knows where you are heading: how deep, and into which card.",
       "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test.",
       "kind": "folder",
       "children": [
         {
           "title": "journey.ts",
-          "label": "67 lines",
+          "label": "68 lines",
           "share": 0.036,
           "summary": "Travels along a link and remembers the way back.",
           "detail": "A jump would lose your place, so it goes out until both ends share a view, across, and in again.",
@@ -875,7 +875,7 @@
           "children": [
             {
               "title": "Journey",
-              "label": "61 lines",
+              "label": "62 lines",
               "share": 0.033,
               "summary": "A trip in stages that can be turned around at any moment.",
               "detail": "Each stage begins before the last one has quite ended, so it never halts. Zooming by hand takes over completely.",
@@ -884,13 +884,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.91,
-                  "label": "61 lines"
+                  "value": 0.912,
+                  "label": "62 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "67 lines"
+                  "label": "68 lines"
                 }
               ]
             }
@@ -899,8 +899,8 @@
         {
           "key": "src/navigation/navigator.ts",
           "title": "navigator.ts",
-          "label": "101 lines",
-          "share": 0.054,
+          "label": "102 lines",
+          "share": 0.055,
           "summary": "Holds the zoom level and which card has the focus at each.",
           "detail": "Pinching, the keys, clicking and journeys all change this one state, so they cannot disagree about where you are.",
           "kind": "file",
@@ -919,19 +919,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.04,
+                  "value": 0.039,
                   "label": "4 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "101 lines"
+                  "label": "102 lines"
                 }
               ]
             },
             {
               "title": "Navigator",
-              "label": "96 lines",
+              "label": "97 lines",
               "share": 0.052,
               "summary": "Turns pinches and keys into a zoom to glide to.",
               "detail": "Levels pull gently: movement slows near a clear level and is quicker in between, so a card seems to draw you in.",
@@ -940,13 +940,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.95,
-                  "label": "96 lines"
+                  "value": 0.951,
+                  "label": "97 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "101 lines"
+                  "label": "102 lines"
                 }
               ]
             }
@@ -956,8 +956,8 @@
     },
     {
       "title": "view",
-      "label": "1031 lines",
-      "share": 0.554,
+      "label": "1032 lines",
+      "share": 0.553,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 2 smaller ones are not shown.",
       "kind": "folder",
@@ -966,7 +966,7 @@
           "key": "src/view/controls.ts",
           "title": "controls.ts",
           "label": "55 lines",
-          "share": 0.03,
+          "share": 0.029,
           "summary": "The Feel sliders, and remembering their settings.",
           "detail": "The right speed and softness cannot be worked out, only felt, so they can be tuned while the app runs.",
           "kind": "file",
@@ -1039,7 +1039,7 @@
         {
           "title": "debug.ts",
           "label": "284 lines",
-          "share": 0.153,
+          "share": 0.152,
           "summary": "An overlay that shows the engine at work, on the D key.",
           "detail": "Smoothness is a pass or fail goal, so frame times, the spring and the switching heights can be watched live.",
           "kind": "file",
@@ -1052,7 +1052,7 @@
             {
               "title": "DebugOverlay",
               "label": "258 lines",
-              "share": 0.139,
+              "share": 0.138,
               "summary": "Draws graphs and rulers on a canvas over the cards.",
               "detail": "It only reads state. While it is off there is no canvas and no history, and a frame costs one check.",
               "kind": "function",
@@ -1078,7 +1078,7 @@
           "label": "64 lines",
           "share": 0.034,
           "summary": "Draws icons, tiny charts, measured lines and link counts.",
-          "detail": "They let a closed card say something before you open it.",
+          "detail": "Icons, tiny charts and link counts let a closed card say something before you open it.",
           "kind": "file",
           "links": [
             "src/content/content.ts",
@@ -1131,8 +1131,8 @@
               "title": "spark()",
               "label": "13 lines",
               "share": 0.007,
-              "summary": "Draws the tiny chart, one bar for each card inside.",
-              "detail": "It fades when the inner cards appear, because they say the same thing better.",
+              "summary": "Draws the tiny chart: the measured lines, or the cards inside.",
+              "detail": "It draws nothing with fewer than two numbers, and fades when the inner cards appear, because they say the same thing better.",
               "kind": "function",
               "source": "src/view/extras.ts",
               "measures": [
@@ -1195,7 +1195,7 @@
               "label": "2 lines",
               "share": 0.001,
               "summary": "How many lines the facts need.",
-              "detail": "The layout uses it to know when they fit.",
+              "detail": "The stage uses it to know when they fit.",
               "kind": "function",
               "source": "src/view/extras.ts",
               "measures": [
@@ -1216,7 +1216,7 @@
         {
           "title": "view/links.ts",
           "label": "176 lines",
-          "share": 0.095,
+          "share": 0.094,
           "summary": "Draws the links of the card in focus, with names to follow.",
           "detail": "Only one card's links show at a time. All links at once would bury the cards.",
           "kind": "file",
@@ -1339,7 +1339,7 @@
         },
         {
           "title": "style.css",
-          "label": "300 lines",
+          "label": "301 lines",
           "share": 0.161,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
@@ -1348,13 +1348,13 @@
           "measures": [
             {
               "name": "This part",
-              "value": 0.291,
-              "label": "300 lines"
+              "value": 0.292,
+              "label": "301 lines"
             },
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "1031 lines"
+              "label": "1032 lines"
             }
           ]
         }

@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+// Another port lets two folders run their browser tests at the same time: E2E_PORT=4180 npm run e2e
+const PORT = Number(process.env.E2E_PORT ?? 4173);
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -10,13 +13,13 @@ export default defineConfig({
     { name: 'smoothness', grep: /criterion 1/, dependencies: ['behaviour'], workers: 1 },
   ],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${PORT}`,
     channel: 'chrome',
     viewport: { width: 1280, height: 800 },
   },
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    port: 4173,
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    port: PORT,
     reuseExistingServer: false,
   },
 });

@@ -36,6 +36,7 @@
   /* Light from the card in focus. Faint enough for text on top of it to stay readable in every palette. */
   --glow: color-mix(in srgb, var(--accent) 7%, transparent);
   --frame: color-mix(in srgb, var(--accent) 26%, transparent);
+  --dots: color-mix(in srgb, var(--accent) 22%, transparent);
   color-scheme: dark;
 }
 
@@ -241,7 +242,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   white-space: nowrap;
 }
 .card-title { grid-column: title; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
-.card-label { grid-column: label; text-align: right; color: var(--text-dim); transition: color 165ms; }
+.card-label { grid-column: label; padding-left: 12px; text-align: right; color: var(--text-dim); transition: color 165ms, opacity 165ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-label { color: var(--accent); }
 
 /* One column under the title, so the large number can never lie on the text. The card cuts off what
@@ -301,15 +302,25 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card:is([data-focus='true'], [data-inner='true']) .card-icon { stroke: var(--accent); }
 
 /* A tiny chart of what is inside. Once the inner cards show, they say the same thing better. */
-.card-spark { grid-column: spark; display: flex; align-items: flex-end; justify-content: flex-end; gap: 2px; height: 14px; transition: opacity 165ms; }
+.card-spark {
+  grid-column: spark;
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  /* Every bar stands in a slot as high as the largest one. A slot without a bar has no number. */
+  background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 6px);
+  transition: opacity 165ms;
+}
 .card-spark-bar {
   width: 4px;
   height: max(1px, 100% * var(--value));
   background: var(--accent);
   /* All bars of a chart are lowered alike, so they still compare. They rise when the card gets the focus. */
   transform-origin: bottom;
-  transform: scaleY(0.7);
-  opacity: 0.6;
+  transform: scaleY(0.8);
+  opacity: 0.7;
   transition: transform 320ms var(--settle), opacity 165ms;
 }
 .card-spark-bar:nth-child(n + 2) { transition-delay: 30ms; }
@@ -317,7 +328,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card-spark-bar:nth-child(n + 5) { transition-delay: 90ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-spark-bar { opacity: 1; }
 .card[data-focus='true'] .card-spark-bar, .card-spark-bar[data-missing] { transform: none; }
-.card-spark-bar[data-missing] { height: 1px; background: var(--text-dim); }
+.card-spark-bar[data-missing] { background: none; }
 .card[data-detail='3'] .card-spark { opacity: 0; }
 .card-links { grid-column: out; text-align: right; color: var(--text-dim); }
 .card-links[data-back] { grid-column: in; }
@@ -331,6 +342,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   transform: translateY(6px);
   transition: opacity 180ms, transform 260ms var(--settle);
 }
+/* Going away it does not fade, because it leaves its place in the column at once. */
+.card:not([data-facts='true']) .card-facts { transition: none; }
 .card[data-facts='true'] .card-facts { position: static; margin-top: 8px; opacity: 1; transform: none; }
 .card-measure { display: grid; grid-template-columns: 160px 1fr 100px; align-items: center; gap: 12px; height: 24px; font: 12px/1 var(--mono); }
 .card-measure-name { color: var(--text-dim); }
@@ -358,7 +371,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card-source { font: 12px/24px var(--mono); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .card-figure {
-  /* At the bottom while there is room, otherwise right after the text. */
+  /* At the bottom when there is a drawing above it, see below. */
+  order: 1;
   margin-top: auto;
   align-self: flex-start;
   font: 64px/1 var(--mono);
@@ -371,6 +385,21 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 }
 /* It settles last, when the card is nearly at rest. */
 .card[data-detail='3'] .card-figure { opacity: 1; transform: none; transition: opacity 260ms 70ms, transform 560ms var(--settle) 70ms; }
+/* Without a drawing the number belongs to the text, so it follows it, closer when the card is low. */
+.card:not(:has(> .picture)) .card-figure { margin-top: 0; }
+.card:not(:has(> .picture)) .card-body::before { content: ''; order: 1; flex: 0 1 36px; }
+/* What is left below is an empty screen: points in step with the ruler, for as far as there is room. */
+.card[data-detail='3']:not(:has(> .picture)):has(.card-figure) .card-body::after {
+  content: '';
+  order: 2;
+  flex: 1 1 0;
+  /* As wide as the card, which cuts off the rest. */
+  width: 100vw;
+  margin: 28px 0 -10px 14px;
+  background: radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 1.5px) 0 100% / 40px 40px;
+}
+/* The label says the same as the number, so only one of them shows. */
+.card[data-detail='3']:has(.card-figure) .card-label { opacity: 0; }
 .card-unit { font-size: 24px; color: var(--text-dim); }
 
 /* Links lie over the stage and stick out to its right. Being fixed, they never stretch the page. */

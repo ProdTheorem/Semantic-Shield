@@ -21,8 +21,8 @@ it.each([[[]], [[0.5]], [[0.5, undefined]], [[0, 0]]])('shows nothing when there
 it('gives a list only the columns its cards need, wide enough for the longest of them', () => {
   const list = (children: object[]) =>
     loadContent({ ...card(), children: children.map((extra) => ({ ...card(), ...extra })) }).children;
-  expect(headColumns(list([{}, {}]))).toBe('[title] minmax(0, 1fr) [label] 0ch');
+  expect(headColumns(list([{}, {}]))).toBe('[title] minmax(0, 1fr) [label] calc(0ch + 12px)');
   expect(headColumns(list([{ label: '5 min', kind: 'step', links: ['b'] }, { key: 'b', label: '10 min' }]))).toBe(
-    '[icon] 16px [title] minmax(0, 1fr) [out] 2ch [in] 3ch [label] 6ch',
+    '[icon] 16px [title] minmax(0, 1fr) [out] 2ch [in] 3ch [label] calc(6ch + 12px)',
   );
 });

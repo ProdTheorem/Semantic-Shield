@@ -82,7 +82,8 @@ export function headColumns(list: readonly Card[]): string {
     bars > 0 && `[spark] ${bars * SPARK_STEP - 2}px`,
     list.some(({ links }) => links.length > 0) && '[out] 2ch',
     list.some(({ backlinks }) => backlinks.length > 0) && '[in] 3ch',
-    `[label] ${letters}ch`,
+    // The 12 px keep the counts of links from reading as part of the label.
+    `[label] calc(${letters}ch + 12px)`,
   ]
     .filter(Boolean)
     .join(' ');

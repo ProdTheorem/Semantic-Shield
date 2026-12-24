@@ -77,6 +77,8 @@ export class Journey {
   interrupt(): void {
     const { id, level } = this.nav.place();
     const last = this.followed.at(-1);
+    // Broken off before leaving on the way back: that link has still been followed.
+    if (this.trip && this.trip !== last && this.trip.to.id === id && this.trip.to.level === level) this.followed.push(this.trip);
     // Broken off before leaving: there is nothing to return to.
     if (last && this.trip === last && last.from.id === id && last.from.level === level) this.followed.pop();
     this.stages = [];

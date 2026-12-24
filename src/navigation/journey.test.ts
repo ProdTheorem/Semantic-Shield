@@ -147,3 +147,15 @@ it('knows whether it is on the way there or back', () => {
   finish();
   expect(journey.returning).toBe(false);
 });
+
+it('still returns to the right card when an Escape is broken off before leaving', () => {
+  journey.follow('0.1.0');
+  finish();
+  journey.follow('0.0.0');
+  finish();
+  journey.back();
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual({ id: '0.0.0', level: 1 });
+  expect(journey.returnsTo).toBe('0.1.0');
+});

@@ -9,6 +9,8 @@ ProdTheorem asked for more visible progress and gave creative freedom, within In
 - **The columns of a list are set together,** as wide as its longest label needs, so rows line up without a fixed table.
 - **Movement on arrival is CSS that answers a state,** never a script per frame, and never repeats. The bars run up once their card has room for them, not when a timer says so.
 - **Link lines are uncovered from the card outwards** with a clip instead of the usual dash trick, because dashed lines need their dashes. While you travel along a link a small light runs along its line, and runs the other way when you return.
+- **From a design review:** the large number follows the text instead of standing at the bottom, and the label at the top fades while it shows, because both say the same. Below it is a screen of faint points. A card with a drawing keeps its number at the bottom. This replaces "at the bottom while there is room" under "What you see must be readable and true".
+- **In a tiny chart every bar stands in a slot,** so an empty slot reads as "no number" and not as a glitch.
 - **The controls are one strip.** Anything added to the header becomes a cell in it.
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)

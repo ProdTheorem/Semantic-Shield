@@ -19,6 +19,7 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 
 | To | Do this |
 |---|---|
+| See what it does | **Tour**, at the top: about 20 seconds, and anything you press stops it |
 | Move closer | Pinch on a trackpad, Ctrl + scroll, click, Enter or → |
 | Move out | Pinch or scroll the other way, ←, or click the path at the top |
 | Choose a card | Move the pointer, or ↑ and ↓ |

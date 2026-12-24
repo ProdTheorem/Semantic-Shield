@@ -95,6 +95,26 @@ export class Navigator {
     this.raw = Math.max(0, zoom === level ? level : high);
   }
 
+  /**
+   * Heads for what is on screen now, also halfway between two views: the cards that have the most
+   * room, at this zoom. `room` says how a card shares its space between its children, adding up to 1.
+   */
+  stayAt(zoom: number, pull: number, room: (id: string) => readonly number[]): void {
+    let card = this.root;
+    let depth = 0;
+    for (;;) {
+      const shares = room(card.id);
+      const most = Math.max(...shares);
+      const child = card.children[shares.indexOf(most)];
+      // Around the view the zoom needs a card to be in. Inside it, one is chosen or none is.
+      if (!child || (depth >= zoom - 0.01 && most <= 0.5)) break;
+      card = child;
+      depth++;
+    }
+    this.goTo({ id: card.id, level: depth });
+    this.holdAt(Math.min(depth, Math.max(0, zoom)), pull);
+  }
+
   /** Arrow keys: move to the next or previous card. */
   moveFocus(by: number): void {
     const card = this.current();

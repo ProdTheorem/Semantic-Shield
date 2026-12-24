@@ -13,6 +13,7 @@
       <nav id="links" aria-label="Linked cards"></nav>
       <header>
         <nav id="trail" aria-label="Where you are"></nav>
+        <button id="tour" type="button">Tour</button>
         <select id="topic" aria-label="Topic"></select>
         <div id="palette" role="radiogroup" aria-label="Colours"></div>
         <details>
@@ -25,6 +26,8 @@
       <footer>
         <span>Pinch or click to move closer · path above to go back</span>
         <span>Arrow keys · Enter · Esc · Tab for links</span>
+        <!-- What the tour is showing. A screen reader hears it through #status. -->
+        <div id="tour-caption" aria-hidden="true"></div>
       </footer>
       <div id="status" class="sr-only" aria-live="polite"></div>
     </main>

@@ -5,12 +5,14 @@ import { computeLayout, heightForInner, type Box, type Shape } from './layout/la
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
+import { planTour } from './navigation/tour';
 import { buildControls, loadFeel } from './view/controls';
 import { DebugOverlay } from './view/debug';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
 import { Stage } from './view/stage';
+import { buildTour } from './view/tour';
 import { buildTrail } from './view/trail';
 import './view/style.css';
 
@@ -18,6 +20,8 @@ const PINCH_PER_LEVEL = 110;
 const LARGEST_STEP = 0.25;
 const RELEASE_MS = 115;
 const REDUCED_MOTION_SPEED = 200;
+/** Slower than by hand, so someone who only watches can follow. */
+const TOUR_SPEED = 6;
 
 const byId = (id: string): HTMLElement => {
   const element = document.getElementById(id);
@@ -48,6 +52,28 @@ const showTrail = buildTrail(byId('trail'), (level) => {
 });
 const feel = loadFeel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const tour = buildTour(byId('tour'), byId('tour-caption'), host, planTour(root), {
+  go: ({ place, follow }) =>
+    travel(() => {
+      if (follow) journey.follow(place.id, reducedMotion.matches);
+      else {
+        // The way back belongs to links the visitor followed, not to those of a tour.
+        journey.forget();
+        nav.goTo(place);
+      }
+    }),
+  travelling: () => journey.current !== undefined,
+  stopped: () => {
+    // A pinch that stops moving cards adds to what is on screen. On resting cards it starts afresh.
+    pinching = distanceLeft() > 0.1;
+    journey.forget();
+    nav.stayAt(zoom.value, feel.pull, (id) => (attention.get(id) ?? []).map((s) => s.value));
+    letGo(0);
+    aim();
+  },
+  finished: aim,
+});
 
 const zoom = spring(0);
 const attention = new Map<string, Spring[]>();
@@ -89,8 +115,9 @@ function aim(): void {
   const child = focused?.children[nav.focusOf(focused.id) ?? -1];
   const place = child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
   const announcement = place + links.describe(nav.place().id, journey.returnsTo);
-  // On the way along a link nothing is read out, only where it ends.
-  if (!journey.current && status.textContent !== announcement) status.textContent = announcement;
+  // On the way along a link nothing is read out, only where it ends. A tour speaks for itself.
+  const say = tour.caption ?? (journey.current ? undefined : announcement);
+  if (say !== undefined && status.textContent !== say) status.textContent = say;
   if (!frame) {
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
@@ -101,7 +128,8 @@ function tick(now: number): void {
   const elapsed = now - lastTime;
   const dt = Math.min(0.05, Math.max(0, elapsed / 1000));
   lastTime = now;
-  const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
+  const chosenSpeed = tour.caption === undefined ? feel.speed : Math.min(TOUR_SPEED, feel.speed);
+  const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : chosenSpeed;
   let moving = step(zoom, speed, dt);
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
@@ -176,6 +204,16 @@ function zoomBy(levels: number, choose: (card: Shape) => number): void {
   aim();
 }
 
+/** Comes to rest on a clear level, unless more follows very soon. */
+function letGo(direction: number): void {
+  clearTimeout(releaseTimer);
+  releaseTimer = window.setTimeout(() => {
+    pinching = false;
+    if (feel.pull > 0) nav.settle(direction);
+    aim();
+  }, RELEASE_MS);
+}
+
 /** The child that will be at this height once the zoom is inside `card`. */
 const under = (y: number) => (card: Shape): number => {
   const depth = card.id.split('.').length - 1;
@@ -222,8 +260,8 @@ new ResizeObserver(measure).observe(host);
 host.addEventListener('pointermove', (event) => {
   pointerY = stageY(event);
   showCursor();
-  // Cards passing under the pointer during a journey were not chosen by it.
-  if (journey.current) return;
+  // Cards passing under the pointer during a journey or a tour were not chosen by it.
+  if (journey.current || tour.caption !== undefined) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
   aim();
 });
@@ -244,13 +282,8 @@ document.body.addEventListener(
     if (!pinching) startPinch(event);
     pinching = true;
     zoomBy(Math.max(-LARGEST_STEP, Math.min(LARGEST_STEP, levels)), under(stageY(event)));
-    clearTimeout(releaseTimer);
-    releaseTimer = window.setTimeout(() => {
-      pinching = false;
-      // A step of real scrolling is meant, however small. A small pinch falls back.
-      if (feel.pull > 0) nav.settle(scrolling ? levels : 0);
-      aim();
-    }, RELEASE_MS);
+    // A step of real scrolling is meant, however small. A small pinch falls back.
+    letGo(scrolling ? levels : 0);
   },
   { passive: false },
 );

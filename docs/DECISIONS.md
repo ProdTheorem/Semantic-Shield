@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A guided tour (Claude, ProdTheorem away)
+The brief says a viewer should understand the project within 20 seconds without instructions, and nothing helped with that.
+- **The route is worked out from the topic,** by giving points to links and cards (a **heuristic**). A link that leads far away, from a card two levels in, wins. A new topic needs no extra data.
+- **The tour only sets targets,** like a journey, and uses slower springs than a hand does. Changing the speed of a spring keeps where it is and how fast it moves, so taking over is not a jump.
+- **Stopping stays with the cards that have the most room on screen,** not with where the tour was heading, and then settles like a pinch let go.
+- **A key or a pinch that stops the tour also does its usual job. A click on the cards only stops it:** the cards were moving under the pointer, so it was not a choice for one of them. Escape only stops it too.
+- **The caption takes the place of the hints below the cards,** where it cannot cover anything. A screen reader hears it through the same live region as the place you are in, so the two never speak at once.
+- **Links followed by the tour are forgotten,** so Escape afterwards moves out instead of back to a card the visitor did not choose.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

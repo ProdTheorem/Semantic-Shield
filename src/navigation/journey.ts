@@ -68,6 +68,12 @@ export class Journey {
     this.trip = undefined;
   }
 
+  /** Stops, and forgets every link followed so far: there is no way back but out. */
+  forget(): void {
+    this.stop();
+    this.followed.length = 0;
+  }
+
   /** The person zoomed by hand: stop here, and forget links whose arrival point they have left. */
   interrupt(): void {
     const { id, level } = this.nav.place();

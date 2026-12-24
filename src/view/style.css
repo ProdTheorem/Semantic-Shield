@@ -345,3 +345,19 @@ summary { cursor: pointer; padding: 8px 0; }
 #problems[hidden] { display: none; }
 #problems p { margin: 0 0 8px; }
 #problems button { font: inherit; padding: 4px 10px; color: var(--text); background: none; border: 1px solid var(--line); cursor: pointer; }
+
+/* ---- Guided tour ---- */
+/* Closer together, so the button does not take its room from the path. */
+header { gap: 10px; }
+@media (max-width: 900px) { header { gap: 7px; } header #tour { padding-inline: 4px; } }
+#tour { font: inherit; padding: 6px 8px; color: var(--accent); background: none; border: 1px solid var(--accent); cursor: pointer; }
+#tour:hover { background: var(--surface-active); }
+#tour[hidden] { display: none; }
+/* The caption takes the place of the hints below the cards, so it never lies on a card or a link name. */
+#tour-caption { display: none; flex: 1; font: 16px/20px var(--sans); color: var(--text); text-align: center; }
+[data-touring] footer > span { display: none; }
+[data-touring] #tour-caption { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-text { animation: tour-text 300ms; }
+  @keyframes tour-text { from { opacity: 0; transform: translateY(4px); } }
+}

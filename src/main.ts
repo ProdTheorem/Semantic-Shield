@@ -73,7 +73,7 @@ pair(root);
 // Worked out once per topic, never while something moves.
 const places = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
 /** 1 is the galaxy, 0 the list. In between, every card is on its way from one to the other. */
-const galaxy = spring(new URLSearchParams(location.search).get('view') === 'galaxy' ? 1 : 0);
+const galaxy = spring(new URLSearchParams(location.search).get('view') === 'list' ? 0 : 1);
 const anchor = { x: spring(0), y: spring(0) };
 const reader = new ScreenReader(byId('status'), host);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
@@ -662,7 +662,9 @@ window.addEventListener('keydown', (event) => {
 
 const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
-const openTopic = (name: string): void => location.assign(`?topic=${encodeURIComponent(name)}`);
+/** Another topic opens in the view you are using. */
+const openTopic = (name: string): void =>
+  location.assign(`?topic=${encodeURIComponent(name)}${galaxy.target === 1 ? '' : '&view=list'}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
 picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 

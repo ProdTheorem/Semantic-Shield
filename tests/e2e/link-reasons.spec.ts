@@ -8,7 +8,7 @@ const reasons = (page: Page) => page.locator('.link-tags[data-shown="true"] .lin
 
 /** From the topic to the butter, inside the ingredients. */
 const toButter = async (page: Page): Promise<void> => {
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
   await expect(page.locator('.card[data-focus="true"] .card-title').first()).toHaveText('Butter');
 };
@@ -89,7 +89,7 @@ test.describe('reasons beside the cards', () => {
       test(`${3 + backlinks} long names stay readable and apart at ${width} x ${height} px`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await serve(page, crowded(backlinks));
-        await page.goto('/?topic=swedish-pancakes');
+        await page.goto('/?topic=swedish-pancakes&view=list');
         await press(page, 'ArrowDown');
         await expect(names(page)).toHaveCount(3 + backlinks);
         expect(await faults(page)).toEqual([]);
@@ -106,7 +106,7 @@ test.describe('reasons beside the cards', () => {
   test('keep their lines on the names when the list scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 430 });
     await serve(page, crowded(20));
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await press(page, 'ArrowDown');
     await expect(names(page)).toHaveCount(23);
     await expect(page.locator('.link-tags[data-shown="true"]')).toHaveAttribute('data-fit', 'scroll');
@@ -134,7 +134,7 @@ test.describe('reasons beside the cards', () => {
 
   test('give way before the names do, and come back with the room', async ({ page }) => {
     await serve(page, crowded(1));
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await press(page, 'ArrowDown');
     await expect(reasons(page).first()).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 430 });
@@ -188,7 +188,7 @@ for (const [topic, way, from] of [
 ] as const) {
   test(`the travelling line in ${topic} always starts at a card, there and back`, async ({ page }) => {
     await page.clock.install({ time: 0 });
-    await page.goto(`/?topic=${topic}`);
+    await page.goto(`/?topic=${topic}&view=list`);
     await press(page, ...way);
     await page.clock.runFor(2000);
     await page.clock.pauseAt(600_000);
@@ -213,7 +213,7 @@ for (const [topic, way, from] of [
 
 test('the names do not make the page lay out again while the cards move', async ({ page }) => {
   await page.clock.install({ time: 0 });
-  await page.goto('/?topic=the-general');
+  await page.goto('/?topic=the-general&view=list');
   await press(page, 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown');
   await page.clock.runFor(2000);
   await page.clock.pauseAt(600_000);

@@ -40,7 +40,7 @@ const record = (page: Page, forMs: number) =>
 
 /** From the topic to the butter, inside the ingredients. */
 const toButter = async (page: Page): Promise<void> => {
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
   await arrived(page);
   await expect(focused(page)).toHaveText('Butter');

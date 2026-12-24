@@ -8,7 +8,7 @@ for (const width of [1280, 700]) {
   test(`the rows of a list line up in columns at ${width} px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/?topic=this-engine');
+    await page.goto('/?topic=this-engine&view=list');
     await press(page, 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown');
     await expect(page.locator('[data-id="0.1.0"]')).toHaveAttribute('data-focus', 'true');
     // The focus is set in the first frame, but on a slow machine the list only shows some frames later.
@@ -37,7 +37,7 @@ for (const width of [1280, 700]) {
 test('the light runs along a line only while a link is followed, and then everything rests', async ({ page }) => {
   // The test controls the clock, so the journey is still under way when it looks.
   await page.clock.install({ time: 0 });
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
   await page.clock.runFor(1500);
   await page.clock.pauseAt(600_000);

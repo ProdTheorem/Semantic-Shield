@@ -47,7 +47,7 @@ const cutOff = (page: Page) =>
   );
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await page.mouse.move(640, 400);
   await atRest(page);
   await expect(page.locator('[data-focus="true"]')).not.toHaveAttribute('data-id', '0');

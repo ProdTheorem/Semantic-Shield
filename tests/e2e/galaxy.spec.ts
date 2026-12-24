@@ -184,7 +184,7 @@ test('a click between the cards opens nothing', async ({ page }) => {
 });
 
 test('the cards glide between galaxy and list, also when switched back halfway', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await rest(page);
   const list = await picture(page);
   await page.getByRole('button', { name: 'Galaxy' }).click();
@@ -197,6 +197,20 @@ test('the cards glide between galaxy and list, also when switched back halfway',
   await expect(card(page, 'Heartbeat')).toBeVisible();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.card[data-focus="true"]')).toHaveCount(1);
+});
+
+test('the galaxy is the first screen, and another topic opens in the view you are using', async ({ page }) => {
+  await page.goto('/');
+  await rest(page);
+  await expect(page.getByRole('button', { name: 'Galaxy' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'Heartbeat')).toBeVisible();
+  await page.locator('#topic').selectOption('swedish-pancakes');
+  await expect(here(page)).toHaveText('Swedish pancakes');
+  await expect(page.getByRole('button', { name: 'Galaxy' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'List' }).click();
+  await page.locator('#topic').selectOption('one-second');
+  await expect(here(page)).toHaveText('One second');
+  await expect(page.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test.describe('criterion 1 of phase 3: at least 95% of frames take 20 ms or less in the galaxy', () => {

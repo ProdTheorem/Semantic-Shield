@@ -24,6 +24,7 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 | Choose a card | Move the pointer, or ↑ and ↓ |
 | Follow a link to another card | Click its name beside the cards, or Tab and Enter |
 | Go back after a link | Esc. Without a link to return from, Esc moves out |
+| Share where you are | Copy the web address. The browser's Back and Forward work too |
 | Tune the movement | **Feel**, top right |
 | See the engine at work | **Debug**, or the D key |
 
@@ -66,7 +67,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `label` | optional | A short measure beside the title, up to 14 characters |
 | `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
 | `children` | optional | The cards inside this one, to any depth |
-| `key` | optional | A name other cards can link to, unique in the file |
+| `key` | optional | A name for links and the web address, unique in the file |
 | `links` | optional | Up to three keys of related cards. The way back is added for you |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name`, a `value` from 0 to 1 and a `label`. Shown in cards without inner cards |

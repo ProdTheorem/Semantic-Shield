@@ -6,6 +6,8 @@ import { connect, readLinks, type Wanted } from './links';
 export interface Card extends Extras {
   id: string;
   title: string;
+  /** The author's own name for the card, for links and web addresses. */
+  key?: string;
   /** Short measure shown beside the title, such as "0.8 s". */
   label?: string;
   summary: string;
@@ -63,6 +65,8 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
     title: text('title'),
     summary: text('summary'),
     detail: text('detail'),
+    // Checked by `readLinks`.
+    ...(typeof source.key === 'string' ? { key: source.key } : {}),
     ...(source.label === undefined ? {} : { label: text('label') }),
     ...(share === undefined ? {} : { share }),
     ...readExtras(source, name),

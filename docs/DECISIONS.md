@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Your place is in the web address (Claude, for review)
+An address names the topic and the cards on the way in, such as `?topic=the-general#four-key-scenes/bridge`. This is called **deep linking**.
+- **Names, not positions.** A card is named by its `key`, or else its title without accents and symbols. A second card with the same name in the same list gets a number. Titles are also understood for cards with a key.
+- **An old address goes as far as it can.** A name that is not found is skipped. The cards after it are still looked for, by a key anywhere or by a title only one card has. If that fails too, you are in the closest card around it.
+- **`~` before the last name** means "in focus, seen from the list around it", which is where a link takes you. Without it, a shared address would open the card itself, which is another view.
+- **The address changes only when the cards are at rest,** about 0.7 s after the last key. The one exception is clicking a link, which first notes the card it is on. Pointing at a card never changes the address.
+- **Following a link and entering or leaving a level add a history entry.** Those are places to come back to. The arrow keys only replace the current entry, because looking through a list is not travelling.
+- **Going back the way you came uses the entry that is already there,** instead of adding one. So Escape and the Back button agree, and going in and out of twenty cards adds one entry, not forty. The cost: Back does not visit cards you have already left.
+- **Each entry remembers where Escape returns to,** so that also works after Back, Forward or a reload.
+- **Nothing else goes in the address.** Palette and feel stay in the browser, and anything unknown in an address is dropped.
+- **The front page, `/`, keeps the title "Semantic-Shield".** Everywhere else the title is the card, then the topic.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

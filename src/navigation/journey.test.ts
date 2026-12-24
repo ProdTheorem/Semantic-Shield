@@ -137,3 +137,43 @@ it('has nothing to return to when broken off before leaving', () => {
   expect(nav.place()).toEqual({ id: '0.0.1', level: 1 });
   expect(journey.returnsTo).toBeUndefined();
 });
+
+const [from, to] = [{ id: '0.0.1', level: 1 }, { id: '0.1.0', level: 1 }];
+
+it('visits a place in the history the same way, without adding a way back', () => {
+  journey.visit(to, undefined);
+  expect(finish()).toEqual(['0 0.0', '0 0.1', '1 0.1.0']);
+  expect(journey.returnsTo).toBeUndefined();
+});
+
+it('forgets the link when the history goes back over it, and knows it again going forward', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit(from, undefined);
+  finish();
+  expect(journey.returnsTo).toBeUndefined();
+  journey.visit(to, from);
+  finish();
+  expect(journey.wayBack).toEqual(from);
+  journey.back();
+  finish();
+  expect(nav.place()).toEqual(from);
+});
+
+it('knows the way back again after leaving the place a link led to', () => {
+  journey.follow(to.id);
+  finish();
+  nav.zoomBy(-1, () => 0);
+  journey.interrupt();
+  journey.visit(to, from);
+  finish();
+  expect(journey.wayBack).toEqual(from);
+});
+
+it('has no way back where the history says there was none', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit({ id: '0.0.0', level: 1 }, undefined);
+  finish();
+  expect(journey.returnsTo).toBeUndefined();
+});

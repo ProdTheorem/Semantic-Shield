@@ -32,6 +32,33 @@ export class Journey {
     return last && (this.trip || this.nav.place().level <= last.to.level) ? last.from.id : undefined;
   }
 
+  /** The place `back` would return to, if any. */
+  get wayBack(): Place | undefined {
+    return this.returnsTo === undefined ? undefined : this.followed.at(-1)?.from;
+  }
+
+  /**
+   * Goes to a place in the browser's history. `cameFrom` is where `back` returned to from there, so
+   * Escape does the same as when you were there before.
+   */
+  visit(to: Place, cameFrom: Place | undefined, direct = false): void {
+    this.remember(to, cameFrom);
+    this.travel({ from: this.nav.place(), to }, to, direct);
+  }
+
+  /** Makes the way back right for being at a place in the browser's history. */
+  remember(at: Place, cameFrom: Place | undefined): void {
+    const left = this.followed.findIndex(({ from }) => from.id === at.id && from.level === at.level);
+    if (left >= 0) this.followed.length = left;
+    // Without a way back, forget every link that Escape would still return along from this level.
+    const deepest = cameFrom ? at.level : at.level - 1;
+    while ((this.followed.at(-1)?.to.level ?? -1) > deepest) this.followed.pop();
+    const last = this.followed.at(-1)?.from;
+    if (cameFrom && (last?.id !== cameFrom.id || last.level !== cameFrom.level)) {
+      this.followed.push({ from: cameFrom, to: { ...at } });
+    }
+  }
+
   /** `direct` skips the way there, for people who prefer reduced motion. */
   follow(id: string, direct = false): void {
     const depth = this.nav.pathTo(id).length - 1;

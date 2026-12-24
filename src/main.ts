@@ -6,6 +6,7 @@ import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
 import { buildControls, loadFeel } from './view/controls';
+import { AddressBar } from './view/address-bar';
 import { DebugOverlay } from './view/debug';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
@@ -31,7 +32,8 @@ const files = import.meta.glob<string>('../content/*.json', { eager: true, query
 const loaded = loadTopics(files);
 const { topics, broken } = loaded;
 const FIRST_TOPIC = 'one-second';
-const chosen = chooseTopic(loaded, new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC, FIRST_TOPIC);
+const asked = new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC;
+const chosen = chooseTopic(loaded, asked, FIRST_TOPIC);
 showProblems(byId('problems'), [...(chosen?.notice ? [chosen.notice] : []), ...broken.map((file) => file.problem)]);
 if (!chosen) throw new Error('No file in content/ could be loaded');
 const { name: topic, card: root } = chosen;
@@ -40,7 +42,11 @@ const status = byId('status');
 const nav = new Navigator(root);
 const journey = new Journey(nav);
 const stage = new Stage(host, root);
-const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
+const links = new LinkLayer(byId('links'), host, root, (id) => {
+  // Going back should find the card the link is on in focus.
+  address.settle(nav.place(), journey.wayBack, { id: nav.place().id, byLink: false });
+  travel(id, () => journey.follow(id, reducedMotion.matches));
+});
 const showTrail = buildTrail(byId('trail'), (level) => {
   nav.zoomTo(level);
   journey.interrupt();
@@ -74,7 +80,7 @@ const layoutAt = (at: number, read: (s: Spring) => number): Map<string, Box> =>
     attention: (id) => (attention.get(id) ?? []).map(read),
   });
 
-function aim(): void {
+function setTargets(): void {
   zoom.target = nav.target(feel.pull);
   for (const [id, springs] of attention) {
     const focus = nav.focusOf(id);
@@ -82,6 +88,10 @@ function aim(): void {
       s.target = focus === undefined ? 1 / springs.length : Number(index === focus);
     });
   }
+}
+
+function aim(): void {
+  setTargets();
   const path = nav.path();
   const names = path.map((shape) => titles.get(shape.id) ?? '');
   showTrail(path.map(({ id }, index) => ({ id, title: names[index] ?? '' })));
@@ -113,6 +123,7 @@ function tick(now: number): void {
   }
   debug.frame(elapsed, moving);
   frame = moving ? requestAnimationFrame(tick) : 0;
+  if (!moving && !pinching) address.settle(nav.place(), journey.wayBack);
 }
 
 function draw(): void {
@@ -143,10 +154,11 @@ function distanceLeft(): number {
   return Math.max(...all.map((s) => Math.abs(s.target - s.value)));
 }
 
-/** Starts a journey along a link and moves. */
-function travel(start: () => void): void {
+/** Starts a journey along a link to a card and moves. */
+function travel(to: string, start: () => void): void {
   clearTimeout(releaseTimer);
   pinching = false;
+  address.choose({ id: to, byLink: true });
   start();
   aim();
 }
@@ -208,6 +220,23 @@ collect(root);
 // In a short window the page scrolls, so the cards inside a card always have room for their titles.
 const mostInner = (card: Shape): number => Math.max(card.children.length, ...card.children.map(mostInner));
 host.style.minHeight = `${heightForInner(mostInner(root)) + 12}px`;
+
+// Where the web address says, without moving there. Back and Forward do move, along the same springs.
+const address = new AddressBar(topic, root, topic === asked, (to, cameFrom) => {
+  clearTimeout(releaseTimer);
+  pinching = false;
+  journey.visit(to, cameFrom, reducedMotion.matches);
+  aim();
+}, (at, cameFrom) => {
+  if (journey.current) return;
+  journey.remember(at, cameFrom);
+  aim();
+});
+const opened = address.open();
+nav.goTo(opened.at);
+journey.remember(opened.at, opened.cameFrom);
+setTargets();
+for (const s of [zoom, ...[...attention.values()].flat()]) s.value = s.target;
 
 function measure(): void {
   size = { width: host.clientWidth, height: host.clientHeight };
@@ -286,6 +315,7 @@ window.addEventListener('keydown', (event) => {
     case 'ArrowUp':
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
       journey.stop();
+      address.choose({ id: nav.place().id, byLink: false });
       aim();
       break;
     case 'Enter':
@@ -297,7 +327,7 @@ window.addEventListener('keydown', (event) => {
     case 'ArrowLeft':
       nav.settle();
       if (event.key === 'Escape' && journey.returnsTo !== undefined) {
-        travel(() => journey.back(reducedMotion.matches));
+        travel(journey.returnsTo, () => journey.back(reducedMotion.matches));
         break;
       }
       zoomBy(-1, first);
@@ -312,6 +342,8 @@ window.addEventListener('keydown', (event) => {
 const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
 picker.addEventListener('change', () => location.assign(`?topic=${encodeURIComponent(picker.value)}`));
+// A page the browser kept for its Back button still has the other topic picked.
+window.addEventListener('pageshow', () => (picker.value = topic));
 
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);

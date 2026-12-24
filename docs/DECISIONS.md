@@ -10,9 +10,10 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 
 ## 2026-12-24 · The Timeline (ProdTheorem chose the first two)
 - **Bars on one axis** (a **Gantt chart**): a card starts where it begins and is as wide as it lasts. One too short for its title gets a mark of its true length, with the title beside it, or below it on a phone.
-- **How long things last goes on a logarithmic scale:** every step is ten times the one before, and the axis says so. On an even scale, four of the five cards in One second would be too thin to read. There a mark shows how long a card lasts, not when it happens.
-- **It is a second set of places for the same far view,** not a view with rules of its own. Opening, pinching, arrow keys and turning back halfway are the galaxy's.
-- **Nothing gets a made-up time.** A card without one stands below the axis, under "no time". Inner cards without one line up under their card. Topics with fewer than two timed main cards have no Timeline button.
+- **How long things last goes on a logarithmic scale:** every step is ten times the one before, or a thousand where the window is narrow, and the axis says which. On an even scale, four of the five cards in One second would be too thin to read. There a mark shows how long a card lasts, not when it happens.
+- **It is a second set of places for the same far view,** not a view with rules of its own. Opening, pinching and turning back halfway are the galaxy's. Only the arrow keys differ: up and down go line by line, since the rows form a staircase that the galaxy's rule would jump down.
+- **Nothing gets a made-up time.** A card without one stands below the axis, under "no time". Inner cards without one line up under their card as hollow dots. Topics with fewer than two timed main cards have no Timeline button.
+- **The axis is gone before a card grows into the window,** because from then on the card no longer stands at its time.
 - **Names of dots only show where they have room,** and the bar for a part of the whole is hidden, because on an axis it reads as a time.
 
 ## 2026-12-24 · How the galaxy is built (the lead session, for ProdTheorem to try)

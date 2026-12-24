@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../content/content';
-import { nearby, type Direction } from './nearby';
-import { placeOnTimeline, type TimedShape } from './timeline';
+import type { Direction } from './nearby';
+import { alongLines, placeOnTimeline, timeInWords, type TimedShape } from './timeline';
 
 const field = { width: 1280, height: 700 };
 const load = (name: string): TimedShape => loadContent(JSON.parse(readFileSync(`content/${name}.json`, 'utf8')));
@@ -52,6 +52,23 @@ describe('placing cards by their time', () => {
     expect(axis.note).toContain('10 times');
   });
 
+  it('says how much longer each step really is when there is no room for all of them', () => {
+    const { axis } = place('one-second', { width: 375, height: 800 });
+    const factor = Number(/(\d+) times/.exec(axis.note)?.[1]);
+    expect(axis.ticks.map(({ label }) => label).slice(0, 2)).toEqual(['10 ns', '10 µs']);
+    expect(factor).toBe(1000);
+  });
+
+  it('goes down through every row, and says when a card is', () => {
+    const { spots } = place('swedish-pancakes');
+    const rows: string[] = [];
+    for (let id: string | undefined = '0.1'; id; id = alongLines(spots, id, 'down')) if (id.split('.').length === 2) rows.push(id);
+    expect(rows).toEqual(['0.1', '0.2', '0.3', '0.4', '0.0']);
+    expect(timeInWords('minutes', [15, 35])).toBe('From minute 15 to 35');
+    expect(timeInWords('years', [1926.5, 1926.5])).toBe('In 1926');
+    expect(timeInWords('durations', [1, 1])).toBe('');
+  });
+
   it('keeps cards without a time off the axis', () => {
     const places = place('the-general');
     const lowest = Math.max(...['0.0', '0.2', '0.4'].map((id) => spot(places, id).y));
@@ -85,7 +102,7 @@ describe('placing cards by their time', () => {
     const seen = new Set(['0.0']);
     for (const id of seen) {
       for (const way of ['up', 'down', 'left', 'right'] as Direction[]) {
-        const next = nearby(spots, id, way);
+        const next = alongLines(spots, id, way);
         if (next) seen.add(next);
       }
     }

@@ -156,7 +156,7 @@ export class Sky {
     }
     pen.textAlign = 'left';
     const left = Math.max(field.x + 12, project({ x: 0, y: 0 }).x);
-    if (note !== undefined) pen.fillText(note, left, field.height - 12);
+    if (note !== '') pen.fillText(note, left, field.height - 12);
     if (untimed !== undefined) pen.fillText('no time', left, project({ x: 0, y: untimed }).y);
     pen.fillStyle = colours.accent;
     for (const mark of marks) {

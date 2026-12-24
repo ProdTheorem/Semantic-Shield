@@ -5,12 +5,12 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, between, blend, computeGalaxy, overviewPoint, projection, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, between, blend, computeGalaxy, GROWS_FROM, overviewPoint, projection, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { placeCards, type Places } from './layout/places';
-import { placeOnTimeline, type TimelinePlaces } from './layout/timeline';
+import { alongLines, placeOnTimeline, timeInWords, type TimelinePlaces } from './layout/timeline';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
@@ -256,10 +256,12 @@ function aim(): void {
 }
 
 /** Reads out where you are. Not for a card the pointer merely passes, and on a journey only at its end. */
-function speak(): void {
+function speak(chosenView?: string): void {
   // In the galaxy it is the open card that counts, which can lie inside the one in focus.
   if (isFar() && opened !== undefined) {
-    reader.say({ inside: root, chosen: cards.get(opened), more: '' });
+    const chosen = cards.get(opened);
+    const when = timeline.target === 1 ? timeInWords(root.timeline, chosen?.time) : '';
+    reader.say({ inside: root, chosen, more: '', when, ...(chosenView === undefined ? {} : { view: chosenView }) });
     return;
   }
   const { id } = nav.place();
@@ -268,7 +270,12 @@ function speak(): void {
   const chosen = id === inside.id ? undefined : cards.get(id);
   // The names come before the header in the page, so from the path or a control, Tab leads away from them.
   const tabReaches = !document.querySelector('header')?.contains(document.activeElement);
-  reader.say({ inside, chosen, more: links.describe(id, journey.returnsTo, tabReaches) });
+  reader.say({
+    inside,
+    chosen,
+    more: links.describe(id, journey.returnsTo, tabReaches),
+    ...(chosenView === undefined ? {} : { view: chosenView }),
+  });
 }
 
 /** After every move someone made on purpose. */
@@ -317,13 +324,15 @@ function draw(): void {
   host.classList.toggle('on-time', timeline.value > 0.5);
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
   sky.draw(boxes, zoom.value, strength, timeline.value);
-  if (onTime && strength * timeline.value > 0) {
+  // Once a card grows into the stage it leaves its place in time, so the axis goes first.
+  const axis = galaxy.value * timeline.value * (1 - Math.min(1, Math.max(0, (zoom.value - GROWS_FROM) / 0.08)));
+  if (onTime && axis > 0) {
     const project = projection({
       root, places: onTime, field, height: size.height, zoom: zoom.value,
       anchor: { x: anchor.x.value, y: anchor.y.value },
       attention: (id) => (attention.get(id) ?? []).map((s) => s.value),
     });
-    sky.axis(onTime.axis, project, strength * timeline.value);
+    sky.axis(onTime.axis, project, axis);
   }
   showCursor();
 }
@@ -594,8 +603,8 @@ function openTowards(direction: Direction): void {
   // Before anything was chosen you start at the first card, which on a timeline is the highest one.
   const heights = root.children.map(({ id }) => spots.get(id)?.y ?? 0);
   const first = root.children[timeline.target === 1 ? heights.indexOf(Math.min(...heights)) : 0]?.id ?? '';
-  const id =
-    opened === undefined && start !== root.id ? start : (nearby(spots, start === root.id ? first : start, direction) ?? (start === root.id ? first : undefined));
+  const next = timeline.target === 1 ? alongLines : nearby;
+  const id = opened === undefined ? (start === root.id ? first : start) : next(spots, start, direction);
   if (id === undefined) return;
   openCard(id);
   const box = boxes.get(id);
@@ -713,7 +722,7 @@ for (const button of viewButtons) {
     if (galaxy.value === 0) Object.assign(timeline, { value: timeline.target, velocity: 0 });
     showView();
     aim();
-    speak();
+    speak(`${button.ariaLabel ?? ''} view`);
   });
 }
 showView();

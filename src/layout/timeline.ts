@@ -1,5 +1,6 @@
 import type { Timed, Timeline } from '../content/times';
 import type { Shape } from './layout';
+import type { Direction } from './nearby';
 import type { Places, Spot } from './places';
 
 /** A card with, perhaps, a time. */
@@ -12,8 +13,8 @@ export interface Axis {
   ticks: { x: number; label: string }[];
   /** The true length of cards too short for their title, which stands beside it, or below it in a narrow window. */
   marks: { id: string; x: number; y: number; width: number; above?: boolean }[];
-  /** Said beside the axis when its steps are not even. */
-  note?: string;
+  /** Said below the axis: how its steps grow, if they do, and what a hollow dot is. */
+  note: string;
   /** Where the cards without a time start, if there are any. */
   untimed?: number;
 }
@@ -66,12 +67,12 @@ function scaleOf(kind: Timeline, times: readonly (readonly [number, number])[], 
     const at = (time: number): number => ((Math.log10(time) - from) / span) * width;
     const every = Math.ceil(span / most);
     const ticks = Array.from({ length: Math.floor(span / every) + 1 }, (_, i) => from + i * every);
-    return { at, ticks: ticks.map((exponent) => ({ x: at(10 ** exponent), label: inWords(exponent) })) };
+    return { at, ticks: ticks.map((exponent) => ({ x: at(10 ** exponent), label: inWords(exponent) })), note: `each step is ${10 ** every} times longer` };
   }
   // Minutes count from the start. Years get some air on both sides, as the first one is no beginning.
   const air = kind === 'years' ? Math.max(1, (high - low) * 0.04) : 0;
   const [from, to] = kind === 'years' ? [low - air, high + air] : [Math.min(0, low), high];
-  const span = Math.max(1e-9, to - from);
+  const span = to - from || 1;
   const at = (time: number): number => ((time - from) / span) * width;
   const step = kind === 'years' ? Math.max(1, evenStep(span, most)) : evenStep(span, most);
   const ticks: { x: number; label: string }[] = [];
@@ -79,13 +80,44 @@ function scaleOf(kind: Timeline, times: readonly (readonly [number, number])[], 
     const time = Number((n * step).toPrecision(12));
     ticks.push({ x: at(time), label: kind === 'years' ? String(time) : `${time} min` });
   }
-  return { at, ticks };
+  return { at, ticks, note: '' };
 }
 
 const eachTime = (card: TimedShape): [number, number][] => [
   ...(card.time ? [card.time] : []),
   ...card.children.flatMap(eachTime),
 ];
+
+/** True if this card or one inside it has none, so that a dot on the axis is only lined up there. */
+const hasNoTime = (card: TimedShape): boolean => !card.time || card.children.some(hasNoTime);
+
+/**
+ * The card an arrow leads to on a timeline: up and down go line by line, left and right along one.
+ * Every line is reached one way and every card on it the other, so nothing is passed over.
+ */
+export function alongLines(spots: ReadonlyMap<string, Spot>, from: string, direction: Direction): string | undefined {
+  const start = spots.get(from);
+  if (!start) return undefined;
+  const sameLine = (a: number, b: number): boolean => Math.abs(a - b) < 1;
+  const [forward, upright] = [direction === 'down' || direction === 'right' ? 1 : -1, direction === 'up' || direction === 'down'];
+  const ahead = [...spots].filter(([, spot]) =>
+    upright
+      ? (spot.y - start.y) * forward >= 1
+      : sameLine(spot.y, start.y) && (spot.x - start.x) * forward > 0,
+  );
+  const next = upright ? Math.min(...ahead.map(([, spot]) => (spot.y - start.y) * forward)) * forward + start.y : start.y;
+  const line = ahead.filter(([, spot]) => sameLine(spot.y, next));
+  return line.sort(([, a], [, b]) => Math.abs(a.x - start.x) - Math.abs(b.x - start.x))[0]?.[0];
+}
+
+/** When a card is, in words, for those who cannot see where it stands. */
+export function timeInWords(kind: Timeline | undefined, time: Timed['time']): string {
+  // A duration is what the label of a card already says.
+  if (!time || kind === undefined || kind === 'durations') return '';
+  const [start, end] = kind === 'years' ? time.map(Math.floor) : time;
+  if (start === end) return kind === 'years' ? `In ${start}` : `At minute ${start}`;
+  return kind === 'years' ? `From ${start} to ${end}` : `From minute ${start} to ${end}`;
+}
 
 /**
  * Every card placed by its time: one row for each main card, in the order of the topic. A card is as
@@ -101,7 +133,7 @@ export function placeOnTimeline(
   const spots = new Map<string, Spot>();
   const marks: Axis['marks'] = [];
   const kind = root.timeline ?? 'minutes';
-  const { at, ticks } = scaleOf(kind, eachTime(root), width);
+  const { at, ticks, note } = scaleOf(kind, eachTime(root), width);
 
   /** Puts the cards inside this one below it as dots, and returns how many lines they take. */
   const dots = (card: TimedShape, left: number, y: number): number => {
@@ -188,13 +220,14 @@ export function placeOnTimeline(
     }
     y += height + ROW_GAP + free;
   });
+  const hollow = root.children.some((card) => card.children.some(hasNoTime));
   return {
     spots,
     bounds: { x: 0, y: 0, width, height },
     axis: {
       ticks,
       marks,
-      ...(kind === 'durations' ? { note: 'each step is 10 times longer' } : {}),
+      note: [note, hollow ? '○ no time' : ''].filter(Boolean).join(' · '),
       ...(untimed === undefined ? {} : { untimed }),
     },
   };

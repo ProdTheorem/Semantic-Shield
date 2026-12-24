@@ -9,7 +9,7 @@ const MARGIN = 40;
 /** A topic with few cards is not spread out more than this. */
 const WIDEST = 1.7;
 /** The zoom at which the card in focus starts to grow into the stage. */
-const GROWS_FROM = 0.3;
+export const GROWS_FROM = 0.3;
 
 export interface Point {
   x: number;

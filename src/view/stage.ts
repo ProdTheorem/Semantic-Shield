@@ -200,6 +200,7 @@ export class Stage {
     element.style.zIndex = String(depth);
     element.dataset.id = card.id;
     element.dataset.detail = '0';
+    if (!card.time) element.dataset.untimed = '';
     element.dataset.shown = 'false';
 
     const head = make('card-head');

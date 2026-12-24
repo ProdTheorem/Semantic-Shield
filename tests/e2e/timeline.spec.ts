@@ -111,16 +111,14 @@ test('timeline, reachable: arrows open cards, Enter goes in and Escape leads bac
   const opened = page.locator('.card[data-focus="true"]');
   await page.keyboard.press('ArrowUp');
   await expect(opened.locator('.card-title'), 'the first arrow always opens a card').toHaveText('Make the batter');
-  await page.keyboard.press('ArrowDown');
-  await expect(opened.locator('.card-title')).toHaveText('Let it rest');
   for (let i = 0; i < 8 && (await opened.locator('.card-title').textContent()) !== 'Fry'; i++) {
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
     await atRest(page);
   }
   await rest(page);
   await expect(opened.locator('.card-title')).toHaveText('Fry');
   await expect(opened, 'a wide card shows its text too').toHaveAttribute('data-detail', '2');
-  await expect(page.locator('#status')).toContainText('A hot pan and very little batter.');
+  await expect(page.locator('#status')).toContainText('From minute 15 to 35. A hot pan and very little batter.');
   await page.keyboard.press('Enter');
   await rest(page);
   await expect(here(page)).toHaveText('Fry');
@@ -156,6 +154,23 @@ test('timeline, reachable: the first tap opens a card and the second goes in', a
   await rest(page);
   await expect(here(page)).toHaveText('Let it rest');
   await context.close();
+});
+
+test('timeline: a screen reader hears which view was chosen', async ({ page }) => {
+  await open(page);
+  for (const name of ['Galaxy', 'List', 'Timeline']) {
+    await button(page, name).click();
+    await expect(page.locator('#status')).toContainText(`${name} view. Swedish pancakes`);
+  }
+});
+
+test('timeline: a dot is hollow when it has no time of its own', async ({ page }) => {
+  await open(page, 'one-second');
+  const fill = (title: string) =>
+    page.locator('.card[data-sky="dot"]', { has: page.getByText(title, { exact: true }) }).evaluate((dot) => getComputedStyle(dot).backgroundColor);
+  const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await fill('The valves close')).toBe(background);
+  expect(await fill('The heart refills')).not.toBe(background);
 });
 
 test('timeline: a new window size places the cards anew, at once', async ({ page }) => {

@@ -2,9 +2,10 @@ import { readExtras, type Extras } from './extras';
 import { checkFields, kind } from './fields';
 import { connect, readLinks, type Wanted } from './links';
 import { readScored, type Scored } from './scores';
+import { readTimed, type Timed } from './times';
 
 /** One card. Cards can hold more cards, to any depth. */
-export interface Card extends Extras, Scored {
+export interface Card extends Extras, Scored, Timed {
   id: string;
   title: string;
   /** Short measure shown beside the title, such as "0.8 s". */
@@ -33,7 +34,7 @@ export function loadContent(raw: unknown): Card {
   return root;
 }
 
-function readCard(raw: unknown, id: string, wanted: Wanted[], topic?: Scored): Card {
+function readCard(raw: unknown, id: string, wanted: Wanted[], topic?: Scored & Timed): Card {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new Error(`Card ${id} must be an object, not ${kind(raw)}`);
   }
@@ -68,7 +69,7 @@ function readCard(raw: unknown, id: string, wanted: Wanted[], topic?: Scored): C
     }
   }
 
-  const scored = readScored(source, name, topic);
+  const scored = { ...readScored(source, name, topic), ...readTimed(source, name, topic) };
 
   const card: Card = {
     id,

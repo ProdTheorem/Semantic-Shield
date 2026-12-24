@@ -1,4 +1,5 @@
 {
+  "timeline": "minutes",
   "title": "Swedish pancakes",
   "label": "35 min",
   "summary": "Thin, soft pancakes for about four people.",
@@ -18,7 +19,7 @@
       ]
     },
     {
-      "kind": "step", "title": "Make the batter", "label": "5 min", "share": 0.14,
+      "kind": "step", "title": "Make the batter", "time": [0, 5], "label": "5 min", "share": 0.14,
       "summary": "The order matters more than the whisking.",
       "detail": "Start thick and end thin. A thick batter is easy to whisk smooth, a thin one is not.",
       "children": [
@@ -36,12 +37,12 @@
       ]
     },
     {
-      "key": "rest", "kind": "step", "title": "Let it rest", "label": "10 min", "share": 0.29,
+      "key": "rest", "kind": "step", "title": "Let it rest", "time": [5, 15], "label": "10 min", "share": 0.29,
       "summary": "Optional, but the pancakes get softer.",
       "detail": "The flour soaks up the milk and swells. The batter thickens slightly and becomes easier to spread. Use the time to set the table."
     },
     {
-      "kind": "step", "title": "Fry", "label": "20 min", "share": 0.57,
+      "kind": "step", "title": "Fry", "time": [15, 35], "label": "20 min", "share": 0.57,
       "summary": "A hot pan and very little batter.",
       "detail": "The first pancake is a test. Use it to adjust the heat and the amount of batter.",
       "children": [
@@ -52,7 +53,7 @@
       ]
     },
     {
-      "kind": "step", "title": "Serve", "label": "now",
+      "kind": "step", "title": "Serve", "time": 35, "label": "now",
       "summary": "Best straight from the pan.",
       "detail": "Stack them on a warm plate under a lid if you want everyone to eat together.",
       "children": [

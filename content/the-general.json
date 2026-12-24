@@ -1,11 +1,12 @@
 {
+  "timeline": "years",
   "kind": "scene", "title": "The General",
   "label": "1926",
   "summary": "A silent comedy: one engineer, one stolen locomotive and a chase there and back.",
   "detail": "Buster Keaton's hero is a Confederate engineer in the American Civil War. The Confederacy fought to keep slavery. The film takes the South's side and leaves that out.",
   "children": [
     {
-      "key": "raid", "kind": "moment", "title": "The true story", "label": "1862",
+      "key": "raid", "kind": "moment", "title": "The true story", "time": 1862, "label": "1862",
       "summary": "Union raiders really did steal a train called the General.",
       "source": "Wikipedia, Great Locomotive Chase",
       "detail": "Southerners chased it for 87 miles and caught the raiders. Some were hanged as spies. The film turns the story round, so that the hero is on the Southern side.",
@@ -47,7 +48,7 @@
       ]
     },
     {
-      "kind": "scene", "title": "Four key scenes", "label": "in order",
+      "kind": "scene", "title": "Four key scenes", "time": 1926, "label": "in order",
       "summary": "From a sad man on an engine to a train in a river.",
       "detail": "The story is two chases: north after the stolen engine, then south again with it. Keaton built much of the comedy out of the fact that a train cannot leave its rails.",
       "children": [
@@ -109,7 +110,7 @@
           ]
         },
         {
-          "key": "bridge", "kind": "scene", "title": "The burning bridge", "label": "July 1926",
+          "key": "bridge", "kind": "scene", "title": "The burning bridge", "time": 1926.5, "label": "July 1926",
           "summary": "A real locomotive drops through a real bridge.",
           "detail": "Johnnie sets the bridge on fire behind him. The Union engine tries to cross it anyway, the middle gives way, and the train plunges into the river.",
           "children": [
@@ -159,12 +160,12 @@
       ]
     },
     {
-      "kind": "moment", "title": "Afterwards", "label": "1927 on",
+      "kind": "moment", "title": "Afterwards", "time": 1927, "label": "1927 on",
       "summary": "From a flop to a place on lists of the greatest films.",
       "detail": "The first audiences and critics were cool. The people who came later saw it very differently.",
       "children": [
         {
-          "kind": "idea", "title": "The first reviews", "label": "1927",
+          "kind": "idea", "title": "The first reviews", "time": 1927, "label": "1927",
           "summary": "Many critics found it long and not very funny.",
           "source": "JSTOR Daily, Wikipedia",
           "detail": "One, Robert Sherwood, wrote that it is hard to get laughs from men being killed in battle. A few reviewers liked it, but they were in the minority."
@@ -177,7 +178,7 @@
           "links": [{ "to": "keaton", "why": "The deal ended Keaton’s most independent years" }]
         },
         {
-          "key": "proud", "kind": "idea", "title": "A classic after all", "label": "8th in 1972",
+          "key": "proud", "kind": "idea", "title": "A classic after all", "time": 1972, "label": "8th in 1972",
           "summary": "Later critics put it among the best films ever made.",
           "source": "Wikipedia, The General",
           "detail": "Sight and Sound's poll of critics ranked it 8th in 1972. It joined the US National Film Registry in 1989. In 1963 Keaton said it was the picture he was proudest of."

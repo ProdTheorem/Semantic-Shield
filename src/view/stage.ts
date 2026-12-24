@@ -127,7 +127,7 @@ export class Stage {
       }
       // On its way out of the galaxy a card is narrower than its lines, and would cut them off.
       const wideEnough = settled >= 1 || box.width >= this.lineWidth;
-      const narrow = settled < 1 && open > 0.02 && box.width <= view.openSize.width + 40;
+      const narrow = settled < 1 && open > 0.02 && (settled === 0 || box.width <= view.openSize.width + 40);
       if (narrow !== view.narrow) {
         view.narrow = narrow;
         dataset.narrow = String(narrow);

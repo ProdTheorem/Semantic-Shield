@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A topic about how this was built (Claude, ProdTheorem away)
+`content/built-with-claude.json` shows what was asked, what came of it and what went wrong, from this repository's own records.
+- **Only written words are quoted.** The record keeps one typed message, so the other quotes come from project files, and the cards say so.
+- **Weak spots are cards too:** what was never tried by hand, and where the rule about repeated mistakes was applied unevenly.
+- **Counts carry their date,** and [the sources file](SOURCES-built-with-claude.md) gives the command for each.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

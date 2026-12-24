@@ -1,0 +1,266 @@
+{
+  "title": "Built with Claude",
+  "kind": "idea",
+  "label": "Dec 2026",
+  "summary": "A person and an AI built this zoom: what was asked, what broke, what changed.",
+  "detail": "ProdTheorem decided what to build. Claude, an AI by Anthropic, wrote the code. These cards come from the project's own records, weak spots included. Claude wrote them too.",
+  "children": [
+    {
+      "title": "The project",
+      "kind": "folder",
+      "label": "what and who",
+      "summary": "Cards inside cards: move closer and they say more.",
+      "detail": "Its name is Semantic-Shield. The space a card gets decides how much it shows. This is called semantic zoom, and it is an older idea, not invented here.",
+      "children": [
+        {
+          "title": "Who did what",
+          "kind": "person",
+          "label": "two parts",
+          "summary": "One decided, the other built and suggested.",
+          "detail": "ProdTheorem chose what counts as done, the look, the speed and how links behave, and tried it by hand. Claude wrote the code, the tests and most of the text, and suggested many solutions.",
+          "source": "README.md, Who did what"
+        },
+        {
+          "title": "The tests",
+          "kind": "number",
+          "label": "24 Dec 2026",
+          "summary": "Unit tests check parts of the code. Browser tests use the app.",
+          "detail": "Counted on 24 December 2026, before this topic was added. By then there were 20 merged pull requests (proposed changes) and 72 commits, the first on 23 December 2026.",
+          "measures": [
+            { "name": "Unit tests", "value": 1, "label": "119" },
+            { "name": "Browser tests", "value": 0.773, "label": "92" }
+          ],
+          "source": "npm test, Playwright's test list, git, gh"
+        },
+        {
+          "title": "Where to read more",
+          "kind": "file",
+          "label": "4 files",
+          "summary": "The goal, the choices, the mistakes and the rules are written down.",
+          "detail": "BRIEF.md holds the goal and pass lines. docs/DECISIONS.md says why things are as they are. docs/MISTAKES.md logs what went wrong. CLAUDE.md holds the standing instructions to Claude.",
+          "source": "README.md, CLAUDE.md"
+        }
+      ]
+    },
+    {
+      "title": "Asking well",
+      "kind": "step",
+      "label": "5 habits",
+      "summary": "Five things in the requests and instructions, each with an example.",
+      "detail": "The record quotes one message that ProdTheorem typed. The other quotes come from files in the project, some of them written by Claude.",
+      "children": [
+        {
+          "key": "pass",
+          "title": "A goal with a pass line",
+          "kind": "number",
+          "label": "95%",
+          "summary": "\"Smooth\" was given a number that a test can fail.",
+          "detail": "The brief, approved by ProdTheorem, asks that during a scripted zoom on their laptop \"at least 95% of frames take 20 ms or less\". A frame is one redraw of the screen.",
+          "source": "BRIEF.md, Done when",
+          "links": ["moved"]
+        },
+        {
+          "key": "limit",
+          "title": "A limit",
+          "kind": "item",
+          "label": "no new tools",
+          "summary": "Saying what not to do keeps a solution small.",
+          "detail": "Standing instruction: \"No new dependency, framework, agent or tool until a measured failure shows we need it.\" A dependency is other people's code that a project relies on.",
+          "source": "CLAUDE.md, Rules",
+          "links": ["broken"]
+        },
+        {
+          "title": "A reason",
+          "kind": "idea",
+          "label": "say why",
+          "summary": "A reason covers cases that a bare order misses.",
+          "detail": "The prompt for new topics, written by Claude, first explains how a card opens. Then: \"So every card must make sense on its own, and going deeper must be worth it.\"",
+          "source": "docs/prompts/new-topic.md"
+        },
+        {
+          "key": "unsure",
+          "title": "Room to say \"I don't know\"",
+          "kind": "idea",
+          "label": "a way out",
+          "summary": "A demand with no way out tends to get filled with invention.",
+          "detail": "The same prompt says: \"Say when you are not sure. A missing card is better than an invented one.\" It had not been tried on a new subject in a fresh chat when it was added.",
+          "source": "docs/prompts/new-topic.md, pull request 32",
+          "links": ["facts"]
+        },
+        {
+          "key": "previews",
+          "title": "Choosing from previews",
+          "kind": "scene",
+          "label": "see it first",
+          "summary": "It is easier to choose between things you can see.",
+          "detail": "For the look, ProdTheorem wrote: \"bracket, and amber, infrared, and bone, keep amber as the main\". Another style had been picked and built the same day, and was replaced before it was merged.",
+          "source": "docs/DECISIONS.md, Brackets",
+          "links": ["pinch"]
+        }
+      ]
+    },
+    {
+      "title": "Decisions",
+      "kind": "moment",
+      "label": "4 of many",
+      "summary": "Four choices that shaped it, and who made each one.",
+      "detail": "The decision log is kept newest first. Old entries are not rewritten: a new one replaces them. Some name ProdTheorem, some name Claude.",
+      "children": [
+        {
+          "key": "feel",
+          "title": "Smooth feel beats features",
+          "kind": "idea",
+          "label": "ProdTheorem",
+          "summary": "The project is judged on how the zoom feels.",
+          "detail": "Guarded by a browser test of frame times, run on the laptop and skipped on the shared test server. Its last result before the README was written: 99.6% to 100% within 20 ms.",
+          "source": "BRIEF.md, README.md, zoom.spec.ts",
+          "links": ["by-hand"]
+        },
+        {
+          "title": "An engine, not one topic",
+          "kind": "folder",
+          "label": "ProdTheorem",
+          "summary": "A topic is a file. The code must not change for a new one.",
+          "detail": "A recipe was the proof. It loaded with no change to the engine, but showed a bug: inner cards squashed until their titles were cut off.",
+          "source": "BRIEF.md, docs/DECISIONS.md",
+          "links": ["cut-off"]
+        },
+        {
+          "key": "pinch",
+          "title": "A pinch starts from what you see",
+          "kind": "step",
+          "label": "ProdTheorem",
+          "summary": "Pinching on one card could open another.",
+          "detail": "ProdTheorem chose after seeing both: a pinch adds to what is on screen, not to where the cards were heading. moving-around.spec.ts and links.spec.ts guard it.",
+          "source": "docs/DECISIONS.md",
+          "links": ["expected"]
+        },
+        {
+          "key": "broken",
+          "title": "Name a broken file",
+          "kind": "file",
+          "label": "Claude",
+          "summary": "One bad topic file is left out, and the rest still work.",
+          "detail": "Claude decided this, marked for review. A misspelled field gets a suggestion, found by counting changed letters, with no new dependency. content-errors.spec.ts guards it.",
+          "source": "docs/DECISIONS.md, fault isolation"
+        }
+      ]
+    },
+    {
+      "title": "Mistakes",
+      "kind": "moment",
+      "label": "4 from log",
+      "summary": "What went wrong, what caught it and what changed.",
+      "detail": "A first mistake is written down. The second time, a rule and a check are to be proposed. The log had 7 rows on 24 December 2026. These are four of them.",
+      "children": [
+        {
+          "key": "moved",
+          "title": "Nothing had to move",
+          "kind": "number",
+          "label": "false pass",
+          "summary": "The smoothness test passed without proving anything moved.",
+          "detail": "For the 95% goal it timed the frames but never looked at the cards. Found while the first zoom was built. The test now also requires the cards to move.",
+          "source": "docs/MISTAKES.md, pull request 4",
+          "links": ["red-first"]
+        },
+        {
+          "key": "cut-off",
+          "title": "Text was cut off",
+          "kind": "item",
+          "label": "3 times",
+          "summary": "In small cards, in squashed cards, then in the path at the top.",
+          "detail": "The first test only looked at summaries; the third case came from a review. Now tests visit every card and check the path. A wider rule proposed in the log is not in CLAUDE.md.",
+          "source": "docs/MISTAKES.md, reach.spec.ts",
+          "links": ["twice"]
+        },
+        {
+          "key": "fresh",
+          "title": "Every test started fresh",
+          "kind": "step",
+          "label": "one control",
+          "summary": "Arrow keys stopped after using the sliders, and tests still passed.",
+          "detail": "Reviewers found it: each test made one visit and used one control. New rule: \"Test each control after the others have been used.\" The log counts this only once.",
+          "source": "docs/MISTAKES.md, CLAUDE.md",
+          "links": ["twice"]
+        },
+        {
+          "key": "clock",
+          "title": "The machine's speed",
+          "kind": "number",
+          "label": "3 tests",
+          "summary": "Tests that depended on how fast the computer was.",
+          "detail": "Two passed on the laptop and failed on the slower test server. Another failed there though nothing jumped. Those for jumps and pinching now control the clock themselves.",
+          "source": "docs/MISTAKES.md, links.spec.ts",
+          "links": ["twice", "red-first"]
+        }
+      ]
+    },
+    {
+      "title": "Checking",
+      "kind": "function",
+      "label": "test it",
+      "summary": "How claims from Claude, and from anyone, get tested.",
+      "detail": "Passing tests did not mean working. These are the other checks, and what they have not covered.",
+      "children": [
+        {
+          "key": "red-first",
+          "title": "See the test fail first",
+          "kind": "function",
+          "label": "fail, then fix",
+          "summary": "A test that has never failed may be checking nothing.",
+          "detail": "Four bugs from a review each got a test that failed, then a fix. The test for jumps was run against broken versions of the app. The record does not show this for every test.",
+          "source": "Pull requests 20 and 22"
+        },
+        {
+          "title": "Five reviewers",
+          "kind": "person",
+          "label": "5 fields",
+          "summary": "Each looked at the project from one field, and found bugs.",
+          "detail": "Four of their bugs were confirmed in the browser and fixed first, and more later. Every claim is checked, because reviewers can be wrong. The record does not say who they were.",
+          "source": "docs/DECISIONS.md, pull request 22",
+          "links": ["fresh"]
+        },
+        {
+          "key": "facts",
+          "title": "Facts before use",
+          "kind": "file",
+          "label": "56 claims",
+          "summary": "The claims in the first topic were each checked against a source.",
+          "detail": "Asking for honesty is not proof. For One second, 49 claims were supported and 7 corrected, such as how far light gets. Many journal sources were read as abstracts only.",
+          "measures": [
+            { "name": "Supported", "value": 1, "label": "49" },
+            { "name": "Corrected", "value": 0.143, "label": "7" }
+          ],
+          "source": "docs/SOURCES.md, pull request 19"
+        },
+        {
+          "key": "expected",
+          "title": "Expected answers stay",
+          "kind": "item",
+          "label": "one changed",
+          "summary": "A test may not be bent until it passes.",
+          "detail": "Rule: \"Never change acceptance criteria or expected answers to make something pass.\" When a pinch behaved differently, ProdTheorem saw both outcomes and chose the new expected answer.",
+          "source": "CLAUDE.md, docs/DECISIONS.md"
+        },
+        {
+          "key": "twice",
+          "title": "When a mistake becomes a rule",
+          "kind": "idea",
+          "label": "uneven",
+          "summary": "The plan is a rule after two. In practice it has varied.",
+          "detail": "Cut-off text got a test instead of a rule. The fresh-start mistake got a rule after one time. The speed mistake happened three times, and no rule for it is written down.",
+          "source": "docs/MISTAKES.md, CLAUDE.md"
+        },
+        {
+          "key": "by-hand",
+          "title": "Not tried by hand",
+          "kind": "item",
+          "label": "3 gaps",
+          "summary": "Some things only a person can check, and nobody has yet.",
+          "detail": "The project is judged on feel, yet on 24 December 2026 the README listed as untried: pinching in real Safari, a real mouse wheel with Ctrl, and a screen reader.",
+          "source": "README.md, Tests"
+        }
+      ]
+    }
+  ]
+}

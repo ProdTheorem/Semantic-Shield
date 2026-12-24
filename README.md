@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-There are four topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe), **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
+There are five topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe), **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)), **Semantic-Shield** (this engine's own code) and **Built with Claude** (how a person and an AI made it, [with its sources](docs/SOURCES-built-with-claude.md)). It is made for a computer, not for phones.
 
 | To | Do this |
 |---|---|

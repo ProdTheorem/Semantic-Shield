@@ -44,7 +44,10 @@ export class Stage {
   /** Call when the window has changed. */
   measure(): void {
     const body = this.host.querySelector<HTMLElement>('.card-body');
+    // The galaxy hides the text of the topic itself, and what is hidden has no width.
+    this.host.classList.add('measuring');
     this.lineWidth = body ? body.offsetWidth + 2 * body.offsetLeft : 0;
+    this.host.classList.remove('measuring');
   }
 
   /** How wide a card must be in the galaxy to show its whole title and label. */

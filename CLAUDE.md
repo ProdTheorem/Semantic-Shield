@@ -7,17 +7,15 @@ Goal and pass/fail criteria: BRIEF.md. Why things are the way they are: docs/DEC
 ## Rules
 - Smooth feel beats features.
 - One issue, one branch, one PR per change. Run tests and `npm run check` before calling it done; show real results, including failures.
-- Test each control after the others have been used.
+- A test of a movement also looks at the frames in between, and interrupts it once.
 - Never change acceptance criteria or expected answers to make something pass.
 - No new dependency, framework, agent or tool until a measured failure shows we need it.
 - Ask before spending money, deploying, deleting data, or touching secrets or visibility.
-- Do not copy code from the reference demo. If we ever must, keep its MIT notice and record it.
 
 ## Working with ProdTheorem
 - ProdTheorem makes the key design decisions: ask with clickable options and a recommendation, never a numbered list in chat.
 - Keep replies short, say when you disagree, and ask when something is unclear.
 - Explain the concept behind each big decision and introduce the proper term for it.
-- Use subagents only for independent work such as research or review, on the cheapest model that can do it.
 
 ## Learning from mistakes
 - Log a first mistake in docs/MISTAKES.md. If it happens twice, propose a rule plus a check that prevents it.

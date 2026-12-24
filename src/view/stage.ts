@@ -1,6 +1,6 @@
 import type { Card } from '../content/content';
 import { detailFor, factsFit, type Detail } from '../layout/detail';
-import type { Box } from '../layout/layout';
+import { NO_EXTRA, type Box, type Extra } from '../layout/layout';
 import { factRows, facts, icon, linkCount, spark } from './extras';
 import { make } from './make';
 
@@ -12,6 +12,8 @@ export interface CardView {
   /** Lines of facts, 0 when it has none, and whether they show. */
   rows: number;
   factsShown: boolean;
+  /** Room its text needs beyond the usual, in a narrow window. */
+  extra: Extra;
   shown: boolean;
 }
 
@@ -26,6 +28,11 @@ export class Stage {
     this.add(root, undefined, 0);
   }
 
+  /** Call when the text wraps differently, before the next `draw`. */
+  reserve(extras: ReadonlyMap<string, Extra>): void {
+    for (const view of this.views) view.extra = extras.get(view.card.id) ?? NO_EXTRA;
+  }
+
   draw(boxes: ReadonlyMap<string, Box>, focusId: string | undefined): void {
     for (const view of this.views) {
       const box = boxes.get(view.card.id);
@@ -37,12 +44,12 @@ export class Stage {
         view.shown = shown;
         dataset.shown = String(shown);
       }
-      const detail = detailFor(box.height, view.detail, view.card.children.length);
+      const detail = detailFor(box.height, view.detail, view.card.children.length, view.extra);
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);
       }
-      const factsShown = factsFit(box.height, view.rows, view.factsShown);
+      const factsShown = factsFit(box.height, view.rows, view.factsShown, view.extra);
       if (factsShown !== view.factsShown) {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
@@ -82,7 +89,12 @@ export class Stage {
     body.append(make('card-summary', card.summary), make('card-detail', card.detail));
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
-    if (card.children.length === 0) body.append(make('card-figure', card.label));
+    if (card.children.length === 0) {
+      const figure = make('card-figure', card.label);
+      // The same label is read beside the title.
+      figure.ariaHidden = 'true';
+      body.append(figure);
+    }
     element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
@@ -91,7 +103,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, extra: NO_EXTRA, shown: false };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

@@ -21,7 +21,8 @@ export function icon(kind: Kind): SVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'card-icon');
   svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', kind);
   const path = document.createElementNS(SVG, 'path');
   path.setAttribute('d', ICONS[kind]);
   svg.append(path);
@@ -58,7 +59,17 @@ export function spark(card: Card): HTMLElement | undefined {
 /** How many links lead out of a card and into it. */
 export function linkCount({ links, backlinks }: Card): HTMLElement | undefined {
   const parts = [links.length > 0 && `→${links.length}`, backlinks.length > 0 && `←${backlinks.length}`].filter(Boolean);
-  return parts.length > 0 ? make('card-links', parts.join(' ')) : undefined;
+  if (parts.length === 0) return undefined;
+  const count = make('card-links');
+  const arrows = document.createElement('span');
+  arrows.textContent = parts.join(' ');
+  arrows.ariaHidden = 'true';
+  count.append(arrows);
+  // An arrow is read out as "rightwards arrow", or not at all.
+  const words = [links.length > 0 && `links to ${links.length}`, backlinks.length > 0 && `linked from ${backlinks.length}`];
+  count.role = 'img';
+  count.ariaLabel = words.filter(Boolean).join(', ');
+  return count;
 }
 
 /** The measured lines and the source, for an open card without inner cards. */

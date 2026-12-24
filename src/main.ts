@@ -4,7 +4,11 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
+import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, type GalaxyBox, type Point } from './layout/galaxy';
+import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
+import { nearby, type Direction } from './layout/nearby';
+import { makeRoom, type Item } from './layout/opened';
+import { placeCards } from './layout/places';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
@@ -18,6 +22,7 @@ import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
 import { Scale } from './view/scale';
 import { ScreenReader } from './view/screen-reader';
+import { Sky } from './view/sky';
 import { Stage } from './view/stage';
 import { measureText } from './view/text-room';
 import { buildTrail } from './view/trail';
@@ -54,8 +59,22 @@ if (!chosen) throw new Error('No file in content/ could be loaded');
 const { name: topic, card: root } = chosen;
 const host = byId('stage');
 const nav = new Navigator(root);
-const journey = new Journey(nav);
+/** In the galaxy the cards of the topic are inside it, so a link to one of them arrives a level deeper. */
+const journey = new Journey(nav, () => Number(galaxy.target === 1));
 const stage = new Stage(host, root);
+const sky = new Sky(host, root);
+const widths = stage.titleWidths();
+const pairs: [string, string][] = [];
+const pair = (card: typeof root): void => {
+  for (const to of card.links) pairs.push([card.id, to]);
+  card.children.forEach(pair);
+};
+pair(root);
+// Worked out once per topic, never while something moves.
+const places = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
+/** 1 is the galaxy, 0 the list. In between, every card is on its way from one to the other. */
+const galaxy = spring(new URLSearchParams(location.search).get('view') === 'galaxy' ? 1 : 0);
+const anchor = { x: spring(0), y: spring(0) };
 const reader = new ScreenReader(byId('status'), host);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
 const scale = new Scale(byId('links'), root);
@@ -77,27 +96,134 @@ const prepare = (card: Shape): void => {
 };
 prepare(root);
 
+/** The card that is open in the galaxy, and how far every card is opened and has stepped aside. */
+let opened: string | undefined;
+const opening = new Map<string, { open: Spring; x: Spring; y: Spring }>();
+const partners = new Map<string, string[]>();
+/** More cards than this opening at once would hide the galaxy. Their lines still light up. */
+const MOST_PARTNERS = 4;
+const prepareOpening = (card: typeof root): string[] => {
+  const inner = card.children.flatMap(prepareOpening);
+  const own = [...card.links, ...card.backlinks];
+  // A card without links of its own shows where the cards inside it lead.
+  const family = `${card.id}.`;
+  partners.set(card.id, [...new Set(own.length > 0 ? own : inner)].filter((id) => !id.startsWith(family)));
+  if (card !== root) opening.set(card.id, { open: spring(0), x: spring(0), y: spring(0) });
+  return [...own, ...inner];
+};
+prepareOpening(root);
+
 let extras = new Map<string, Extra>();
-let boxes = new Map<string, Box>();
+let boxes = new Map<string, GalaxyBox>();
 const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
+let field = { x: 0, width: 0 };
 let frame = 0;
 let lastTime = 0;
 let releaseTimer = 0;
 let pinching = false;
 
-const layoutAt = (at: number, read: (s: Spring) => number): Map<string, Box> =>
-  computeLayout({
+function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<string, GalaxyBox> {
+  const input = {
     root,
     ...size,
     zoom: at,
     openness: feel.openness,
-    attention: (id) => (attention.get(id) ?? []).map(read),
-    extra: (id) => extras.get(id) ?? NO_EXTRA,
+    attention: (id: string) => (attention.get(id) ?? []).map(read),
+    extra: (id: string) => extras.get(id) ?? NO_EXTRA,
+    places,
+    field,
+    anchor: { x: read(anchor.x), y: read(anchor.y) },
+    opening: (id: string) => {
+      const [springs, size] = [opening.get(id), stage.openSize(id)];
+      if (!springs || !size) return undefined;
+      return { open: read(springs.open), size, aside: aside ? { x: read(springs.x), y: read(springs.y) } : { x: 0, y: 0 } };
+    },
+  };
+  const part = read(galaxy);
+  const list = part < 1 ? computeLayout(input) : undefined;
+  return blend(list, part > 0 ? computeGalaxy(input) : undefined, part);
+}
+
+/** Whether the galaxy is what you see and steer, and not a card inside it. */
+const isFar = (): boolean => galaxy.target === 1 && zoom.target < 0.5;
+const view = (): { places: typeof places; field: typeof field; height: number; anchor: Point } => ({
+  places,
+  field,
+  height: size.height,
+  anchor: { x: anchor.x.target, y: anchor.y.target },
+});
+
+/** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
+function openCard(id: string | undefined): void {
+  clearTimeout(openTimer);
+  if (id === opened) return;
+  opened = id;
+  const others = id === undefined ? [] : (partners.get(id) ?? []);
+  sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
+  const half = new Set(others.slice(0, MOST_PARTNERS));
+  for (const [key, springs] of opening) springs.open.target = key === id ? 1 : half.has(key) ? 0.5 : 0;
+  if (id !== undefined) nav.pointAt(id.split('.').slice(0, 2).join('.'));
+  aim();
+}
+
+/** Gives open cards their room. Where the cards are heading decides, not where they are now. */
+function stepAside(): void {
+  const items: Item[] = [];
+  if (opened !== undefined && isFar()) {
+    for (const [id, box] of layoutAt(zoom.target, (s) => s.target, false)) {
+      if (box.open > 0 || box.depth === 1) items.push({ id, box });
+    }
+  }
+  // Cards outside the window stay there, instead of being pulled in to its edge.
+  const seen = items.filter(({ id, box }) => {
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    const inView = x > field.x && x < field.x + field.width && y > 0 && y < size.height;
+    return inView || (opening.get(id)?.open.target ?? 0) > 0;
   });
+  // The open card first, then its connected cards, then the titles.
+  const rank = (id: string): number => opening.get(id)?.open.target ?? 0;
+  seen.sort((a, b) => rank(b.id) - rank(a.id));
+  const room = makeRoom(seen, { ...field, height: size.height });
+  for (const [id, { x, y }] of opening) {
+    x.target = room.get(id)?.x ?? 0;
+    y.target = room.get(id)?.y ?? 0;
+  }
+}
+
+/** Opens what the pointer rests on. The short wait keeps cards from opening while it passes over them. */
+let openTimer = 0;
+const OPEN_AFTER = 90;
+const CLOSE_AFTER = 220;
+function openUnderPointer(): void {
+  clearTimeout(openTimer);
+  const id = cardAt(false)?.id;
+  if (id !== opened) openTimer = window.setTimeout(() => openCard(id), id === undefined ? CLOSE_AFTER : OPEN_AFTER);
+}
+
+function moveAnchor(to: Point, atOnce: boolean): void {
+  for (const side of ['x', 'y'] as const) {
+    anchor[side].target = to[side];
+    if (atOnce) Object.assign(anchor[side], { value: to[side], velocity: 0 });
+  }
+}
 
 function aim(): void {
   zoom.target = nav.target(feel.pull);
+  // Inside a card, the way out leads back to where that card is in the galaxy.
+  const main = root.children[nav.focusOf(root.id) ?? -1];
+  if (main && zoom.target >= 1) moveAnchor(overviewPoint(view(), main.id), zoom.value < 0.001);
+  host.classList.toggle('far', isFar());
+  // On the way into a card it stays open, so that it only grows. The others close.
+  if (!isFar() && opened !== undefined) {
+    const kept = zoom.target >= 0.5 && galaxy.target === 1 ? opened : undefined;
+    openCard(undefined);
+    const springs = opening.get(kept ?? '');
+    if (springs) springs.open.target = 1;
+  }
+  // Back in the galaxy before the way in was finished: the card that stayed open closes too.
+  if (isFar() && opened === undefined) for (const { open } of opening.values()) open.target = 0;
+  stepAside();
   for (const [id, springs] of attention) {
     const focus = nav.focusOf(id);
     springs.forEach((s, index) => {
@@ -115,6 +241,11 @@ function aim(): void {
 
 /** Reads out where you are. Not for a card the pointer merely passes, and on a journey only at its end. */
 function speak(): void {
+  // In the galaxy it is the open card that counts, which can lie inside the one in focus.
+  if (isFar() && opened !== undefined) {
+    reader.say({ inside: root, chosen: cards.get(opened), more: '' });
+    return;
+  }
   const { id } = nav.place();
   const inside = cards.get(nav.current().id);
   if (!inside || journey.current) return;
@@ -137,9 +268,16 @@ function tick(now: number): void {
   lastTime = now;
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
+  for (const s of [galaxy, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
+  // Once inside, a card is closed in the galaxy behind it, ready for the way back.
+  if (zoom.value > 0.98) for (const { open } of opening.values()) Object.assign(open, { value: 0, velocity: 0, target: 0 });
+  for (const springs of opening.values()) {
+    for (const s of [springs.open, springs.x, springs.y]) moving = step(s, speed, dt) || moving;
+  }
+  moving = sky.advance(now, reducedMotion.matches) || moving;
   draw();
   if (journey.current && journey.advance(distanceLeft())) {
     aim();
@@ -153,10 +291,14 @@ function tick(now: number): void {
 function draw(): void {
   boxes = layoutAt(zoom.value, (s) => s.value);
   const { id } = nav.place();
-  stage.draw(boxes, id);
+  stage.draw(boxes, isFar() ? (opened ?? id) : id);
   const visible = stage.visible();
-  links.draw(boxes, visible, id, journey.current, journey.returning);
-  scale.draw(boxes, visible, id);
+  // From far away the galaxy draws the lines itself.
+  const near = galaxy.value > 0.5 && zoom.value < 0.6 && !journey.current ? '' : id;
+  links.draw(boxes, visible, near, journey.current, journey.returning);
+  scale.draw(boxes, visible, near);
+  host.classList.toggle('galaxy', galaxy.value > 0);
+  sky.draw(boxes, zoom.value, galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4))));
   showCursor();
 }
 
@@ -165,6 +307,7 @@ let pointerY: number | undefined;
 
 /** Whether a click there opens a card. Above the first inner card is the text of the card you are in. */
 function opensAt(card: Shape, y: number): boolean {
+  if (isFar()) return true;
   const start = boxes.get(card.children[0]?.id ?? '');
   return start !== undefined && y >= start.y;
 }
@@ -189,7 +332,8 @@ function travel(start: () => void): void {
 }
 
 /** The child of `card` at a height on the stage, or the nearest one when `nearest` is set. */
-function childAt(card: Shape, y: number, from: Map<string, Box>, nearest: boolean): number {
+function childAt(card: Shape, y: number, from: Map<string, GalaxyBox>, nearest: boolean): number {
+  if (card === root && isFar()) return cardAt(nearest)?.index ?? -1;
   let best = -1;
   let bestDistance = Infinity;
   card.children.forEach((child, index) => {
@@ -204,11 +348,49 @@ function childAt(card: Shape, y: number, from: Map<string, Box>, nearest: boolea
   return nearest || bestDistance === 0 ? best : -1;
 }
 
-const stageY = (event: MouseEvent): number => event.clientY - host.getBoundingClientRect().top;
+/** The card at the pointer in the galaxy, and the place of the main card it belongs to. */
+function cardAt(nearest: boolean): { id: string; index: number } | undefined {
+  let best: { id: string; index: number } | undefined;
+  let bestDistance = nearest ? Infinity : 10;
+  let bestOpen = -1;
+  const look = (card: Shape, index: number): void => {
+    const box = boxes.get(card.id);
+    if (!box) return;
+    const beside = Math.max(box.x - pointer.x, pointer.x - (box.x + box.width), 0);
+    const above = Math.max(box.y - pointer.y, pointer.y - (box.y + box.height), 0);
+    const distance = Math.hypot(beside, above);
+    // Where two lie over each other, the one that is more open is on top.
+    if (distance < bestDistance || (distance === bestDistance && box.open > bestOpen)) {
+      best = { id: card.id, index };
+      bestDistance = distance;
+      bestOpen = box.open;
+    }
+    for (const child of card.children) look(child, index);
+  };
+  root.children.forEach(look);
+  return best;
+}
+
+/** Where the pointer is on the stage. Kept, because a zoom in the galaxy goes towards it. */
+let pointer: Point = { x: 0, y: 0 };
+const fromMiddle = ({ x, y }: Point): Point => ({ x: x - field.x - field.width / 2, y: y - size.height / 2 });
+
+const stageY = (event: MouseEvent): number => {
+  const { left, top } = host.getBoundingClientRect();
+  pointer = { x: event.clientX - left, y: event.clientY - top };
+  return pointer.y;
+};
 
 /** Zooms, and says which child to open in a card where none has the focus yet. */
 function zoomBy(levels: number, choose: (card: Shape) => number): void {
+  const before = zoom.target;
+  const wasFar = isFar();
   nav.zoomBy(levels, choose);
+  // Going in keeps what is under the pointer in place. Going out always leads to the whole galaxy.
+  const after = nav.target(feel.pull);
+  if (wasFar && pinching && after > before) {
+    moveAnchor(anchorForZoom(view(), fromMiddle(pointer), before, after), zoom.value < 0.001);
+  }
   journey.interrupt();
   aim();
 }
@@ -232,7 +414,11 @@ function startPinch(event: WheelEvent): void {
   if (event.deltaY >= 0) return;
   // Beside the cards the pointer is on a name, which says nothing about the card at that height.
   if (event.target instanceof Node && host.contains(event.target)) {
-    nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
+    const far = isFar();
+    nav.focusChild(childAt(nav.current(), stageY(event), boxes, far));
+    // Pointing at a dot means that card, not the row that happens to come up under the pointer.
+    const id = far ? cardAt(false)?.id : undefined;
+    if (id !== undefined) nav.pointAt(id);
   }
 }
 
@@ -264,32 +450,84 @@ function measure(): void {
     reserveRoom();
   }
   size = { width: host.clientWidth, height: host.clientHeight };
+  field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
+  sky.resize(field, size.height);
+  stage.measure();
   draw();
   debug.redraw();
 }
 
 // Measure before listening, so the very first pointer movement already finds a card.
 measure();
-new ResizeObserver(measure).observe(host);
-window.addEventListener('resize', measure);
+const resized = (): void => {
+  measure();
+  // Open cards need room in the new window.
+  aim();
+};
+new ResizeObserver(resized).observe(host);
+// The window can change while the column of cards keeps its size.
+window.addEventListener('resize', resized);
+
+/** Where a drag started, and whether it has moved enough to be one instead of a click. */
+let drag: { x: number; y: number; from: Point; moved: boolean } | undefined;
+const DRAG_FROM = 4;
+host.addEventListener('pointerdown', (event) => {
+  drag = undefined;
+  if (event.button !== 0 || !isFar()) return;
+  clearTimeout(openTimer);
+  drag = { x: event.clientX, y: event.clientY, from: view().anchor, moved: false };
+});
+window.addEventListener('pointerup', () => {
+  host.classList.remove('dragging');
+  // The click that follows still has to know that this was a drag.
+  setTimeout(() => (drag = undefined));
+});
+
+function dragTo(event: PointerEvent): boolean {
+  if (!drag || !isFar()) return false;
+  const moved = { x: event.clientX - drag.x, y: event.clientY - drag.y };
+  if (!drag.moved && Math.hypot(moved.x, moved.y) < DRAG_FROM) return true;
+  if (!drag.moved) host.setPointerCapture(event.pointerId);
+  drag.moved = true;
+  host.classList.add('dragging');
+  moveAnchor(anchorForDrag({ ...view(), anchor: drag.from }, moved, zoom.value), true);
+  aim();
+  return true;
+}
 
 host.addEventListener('pointermove', (event) => {
+  if (dragTo(event)) return;
   pointerY = stageY(event);
   showCursor();
   // Cards passing under the pointer during a journey were not chosen by it.
   if (journey.current) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
+  if (isFar()) openUnderPointer();
   aim();
+});
+host.addEventListener('pointerleave', () => {
+  clearTimeout(openTimer);
+  openTimer = window.setTimeout(() => openCard(undefined), CLOSE_AFTER);
 });
 
 // Clicking a link leaves the pointer beside the cards, so a pinch works there too.
 // Everywhere else it belongs to the browser, so the page can still be magnified.
-const onCards = (x: number, y: number): boolean => links.covers(x, y);
+const onCards = (x: number, y: number): boolean => {
+  const { top, bottom } = host.getBoundingClientRect();
+  return links.covers(x, y) || (isFar() && y >= top && y <= bottom);
+};
 translateSafariPinch(document.body, onCards);
 const ctrlHeld = watchCtrlKey();
 document.body.addEventListener(
   'wheel',
   (event) => {
+    // Two fingers on a trackpad move around in the galaxy, as they do in a map.
+    if (!event.ctrlKey && isFar() && zoom.value > 0.02 && onCards(event.clientX, event.clientY)) {
+      event.preventDefault();
+      moveAnchor(anchorForDrag(view(), { x: -event.deltaX, y: -event.deltaY }, zoom.value), true);
+      aim();
+      return;
+    }
     // Chrome, Edge and Firefox report a trackpad pinch as a wheel event with Ctrl held.
     if (!event.ctrlKey || !onCards(event.clientX, event.clientY)) return;
     event.preventDefault();
@@ -302,7 +540,8 @@ document.body.addEventListener(
     releaseTimer = window.setTimeout(() => {
       pinching = false;
       // A step of real scrolling is meant, however small. A small pinch falls back.
-      if (feel.pull > 0) nav.settle(scrolling ? levels : 0);
+      // In the galaxy every distance is a clear one, so there you stay where you let go.
+      if (feel.pull > 0 && !isFar()) nav.settle(scrolling ? levels : 0);
       aim();
       speak();
     }, RELEASE_MS);
@@ -310,7 +549,45 @@ document.body.addEventListener(
   { passive: false },
 );
 
+/** From the galaxy into a card. You arrive in the list around it, with that card in focus. */
+function enter(id: string): void {
+  travel(() => {
+    nav.forgetDeeper();
+    nav.goTo({ id, level: Math.max(1, id.split('.').length - 2) });
+    journey.interrupt();
+  });
+}
+
+const ARROWS: Partial<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+/** In the galaxy an arrow opens the closest card in that direction. The first one opens the card in focus. */
+function openTowards(direction: Direction): void {
+  const start = opened ?? nav.place().id;
+  const id = opened === undefined && start !== root.id ? start : nearby(places.spots, start === root.id ? (root.children[0]?.id ?? '') : start, direction);
+  if (id === undefined) return;
+  openCard(id);
+  const box = boxes.get(id);
+  // Zoomed in, the next card can lie outside the window.
+  const outside = box && (box.x < field.x || box.x + box.width > field.x + field.width || box.y < 0 || box.y + box.height > size.height);
+  if (outside) moveAnchor(overviewPoint(view(), id), false);
+  aim();
+}
+
 host.addEventListener('click', (event) => {
+  if (drag?.moved) return;
+  stageY(event);
+  if (isFar()) {
+    const id = cardAt(false)?.id;
+    // A finger cannot point, so the first tap opens a card and the second goes in.
+    if (event.pointerType === 'touch' && id !== opened) {
+      openCard(id);
+      arrive();
+      return;
+    }
+    if (id === undefined) return;
+    enter(id);
+    return;
+  }
   nav.settle();
   const card = nav.current();
   if (!opensAt(card, stageY(event))) return;
@@ -337,6 +614,14 @@ window.addEventListener('keydown', (event) => {
   if (control && control.matches('input') && event.key.startsWith('Arrow')) return;
   if (control && control.matches('button, summary') && event.key === 'Enter') return;
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const arrow = ARROWS[event.key];
+  if (isFar() && arrow) {
+    event.preventDefault();
+    journey.stop();
+    openTowards(arrow);
+    arrive();
+    return;
+  }
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp':
@@ -346,11 +631,19 @@ window.addEventListener('keydown', (event) => {
       break;
     case 'Enter':
     case 'ArrowRight':
+      if (isFar() && opened !== undefined) {
+        enter(opened);
+        break;
+      }
       nav.settle();
       zoomBy(1, first);
       break;
     case 'Escape':
     case 'ArrowLeft':
+      if (isFar() && opened !== undefined) {
+        openCard(undefined);
+        break;
+      }
       nav.settle();
       if (event.key === 'Escape' && journey.returnsTo !== undefined) {
         travel(() => journey.back(reducedMotion.matches));
@@ -371,6 +664,20 @@ for (const [name, card] of topics) picker.add(new Option(card.title, name, false
 const openTopic = (name: string): void => location.assign(`?topic=${encodeURIComponent(name)}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
 picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
+
+const viewButtons = [...byId('view').querySelectorAll('button')];
+const showView = (): void => {
+  for (const button of viewButtons) button.ariaPressed = String((button.value === 'galaxy') === (galaxy.target === 1));
+};
+for (const button of viewButtons) {
+  button.addEventListener('click', () => {
+    galaxy.target = Number(button.value === 'galaxy');
+    showView();
+    aim();
+    speak();
+  });
+}
+showView();
 
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);

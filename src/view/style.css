@@ -115,6 +115,8 @@ header > button { font: 11px/1 var(--mono); padding: 0 12px; color: inherit; cur
 #trail button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 
 #topic {
+  max-width: 176px;
+  text-overflow: ellipsis;
   appearance: none;
   font: inherit;
   padding: 0 28px 0 12px;
@@ -166,6 +168,35 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 }
 /* Where a click would not take you further in. */
 #stage.no-zoom { cursor: default; }
+
+/* ---- Galaxy: the whole window, with the cards as a network ---- */
+.sky { position: absolute; top: 0; pointer-events: none; }
+/* The galaxy is wider than the column of cards, but never lies over the header and the footer. */
+#stage.galaxy { overflow: visible; clip-path: inset(0 -100vw); }
+/* Makes the whole width part of the stage while the galaxy shows. */
+#stage.far::before { content: ''; position: absolute; inset: 0 -100vw; cursor: grab; }
+#stage.dragging, #stage.dragging::before { cursor: grabbing; }
+#stage.galaxy > .card[data-id='0'] { background: none; }
+#stage.galaxy > .card[data-id='0']::before, #stage.galaxy > .card[data-id='0']::after, #stage.galaxy:not(.measuring) > .card[data-id='0'] > * { display: none; }
+.card[data-sky='card'] .card-head { width: calc((100% - 28px * var(--head-scale, 1)) / var(--head-scale, 1)); left: calc(14px * var(--head-scale, 1)); transform: scale(var(--head-scale, 1)); transform-origin: 0 0; }
+.card[data-sky='card'] .card-head { grid-template-columns: [icon] auto [title] 1fr [label] auto !important; }
+.card[data-sky='card'] :is(.card-spark, .card-links) { display: none; }
+/* As wide as OPEN_WIDTH in stage.ts, less the edges of a card. */
+.card[data-narrow='true'] .card-body, .narrow .card-body { width: 302px; }
+.card[data-tight='true'] .card-head { opacity: 0; }
+.card-head { transition: opacity 120ms; }
+.card[data-sky='dot'] { background: var(--text-dim) !important; border-radius: 50%; }
+.card[data-sky='dot'][data-inner='true'] { background: var(--accent) !important; }
+#app:has(#stage.far) #scale { opacity: 0; }
+.card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
+
+/* The switch takes its room from the topic menu, not from the path. */
+@media (max-width: 900px) { #topic { max-width: 120px; } }
+#view { display: flex; }
+#view button { width: 24px; padding: 5px 4px; color: inherit; background: none; border: 0; cursor: pointer; }
+#view svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; }
+#view circle { fill: currentColor; stroke: none; }
+#view button[aria-pressed='true'] { color: var(--accent); }
 
 /* Registered, so the corner marks can glide instead of jump. */
 @property --edge { syntax: '<color>'; inherits: false; initial-value: transparent; }
@@ -497,6 +528,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   position: absolute;
   inset: 0 100% 0 auto;
   width: 24px;
+  transition: opacity 260ms;
   background:
     repeating-linear-gradient(var(--line) 0 1px, transparent 1px 50px) 100% 0 / 7px 100% no-repeat,
     repeating-linear-gradient(var(--line) 0 1px, transparent 1px 10px) 100% 0 / 4px 100% no-repeat;
@@ -630,7 +662,6 @@ summary::-webkit-details-marker { display: none; }
 
 /* ---- A topic of your own ---- */
 /* A visitor's title can be longer than ours, and must not push the header apart. */
-#topic { max-width: 176px; text-overflow: ellipsis; }
 
 #own-topic {
   width: min(640px, 100vw - 32px);

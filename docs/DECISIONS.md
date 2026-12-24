@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · How the galaxy is built (the lead session, for ProdTheorem to try)
+- **The galaxy is the outermost step of the same zoom,** not a second view with its own camera. It is one more layout that gives every card a box, so links, keys, the path and turning back halfway keep working. ProdTheorem asked for one unbroken zoom.
+- **Going in heads for the pointer, going out always ends in the whole galaxy.** What you point at stays under the pointer until its card starts to grow. Then it moves to the middle, because it has to fill the window.
+- **Focus and context:** the card you point at opens fully, up to four connected cards open halfway, and the others step aside. They are placed one by one, the open card first, each at the closest free spot. Pushing pairs apart got stuck in a crowd.
+- **Arrow keys go to the closest card in their quarter of the plane** (**spatial navigation**). A unit test checks that every card in every topic can be reached this way. Enter goes in, Escape closes. With a finger, the first tap opens and the second goes in.
+- **Lines, dot names and the pulse are drawn on one canvas,** because they change on every frame and nobody clicks them.
+- **The list stays the first screen for now.** The galaxy opens with the switch in the header or `?view=galaxy`.
+- **Not solved:** on a phone the whole galaxy only fits with very small titles.
+
 ## 2026-12-24 · A galaxy of connected cards (ProdTheorem)
 Inspired by what ProdTheorem liked in Helios; ideas only, no code. Chosen from a sketch that moves (`design/galaxy.html`) and pictures on the storyboard.
 - **Keep the engine, build around it.** The galaxy is a new outer level for one topic at a time. Inside a card, today's cards inside cards stay.

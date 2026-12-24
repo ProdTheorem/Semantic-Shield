@@ -328,7 +328,7 @@ test.describe('the keyboard in the path', () => {
     await press(page, 'Shift+Tab');
     await expect(trail(page).getByRole('button', { name: 'One second' })).toBeFocused();
     await press(page, 'Tab');
-    await expect(page.locator('#topic')).toBeFocused();
+    await expect(page.locator('#view button').first()).toBeFocused();
   });
 
   test('every key still moves the cards from there, and the keyboard stays in the path', async ({ page }) => {

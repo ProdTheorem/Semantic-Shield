@@ -18,7 +18,11 @@ export class Journey {
   /** Links followed and not yet returned from, oldest first. */
   private readonly followed: Trip[] = [];
 
-  constructor(private readonly nav: Navigator) {}
+  /** `highest` is the level closest to the topic that a link may arrive at. */
+  constructor(
+    private readonly nav: Navigator,
+    private readonly highest: () => number = () => 0,
+  ) {}
 
   /** The link being travelled right now, in the direction it was followed. */
   get current(): { from: string; to: string } | undefined {
@@ -41,7 +45,7 @@ export class Journey {
   follow(id: string, direct = false): void {
     const depth = this.nav.pathTo(id).length - 1;
     if (depth < 0) return;
-    const trip = { from: this.nav.place(), to: { id, level: Math.max(0, depth - 1) } };
+    const trip = { from: this.nav.place(), to: { id, level: Math.max(this.highest(), depth - 1) } };
     this.followed.push(trip);
     this.travel(trip, trip.to, direct);
   }

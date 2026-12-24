@@ -590,7 +590,12 @@ const ARROWS: Partial<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: '
 /** In the galaxy an arrow opens the closest card in that direction. The first one opens the card in focus. */
 function openTowards(direction: Direction): void {
   const start = opened ?? nav.place().id;
-  const id = opened === undefined && start !== root.id ? start : nearby(spotsNow().spots, start === root.id ? (root.children[0]?.id ?? '') : start, direction);
+  const { spots } = spotsNow();
+  // Before anything was chosen you start at the first card, which on a timeline is the highest one.
+  const heights = root.children.map(({ id }) => spots.get(id)?.y ?? 0);
+  const first = root.children[timeline.target === 1 ? heights.indexOf(Math.min(...heights)) : 0]?.id ?? '';
+  const id =
+    opened === undefined && start !== root.id ? start : (nearby(spots, start === root.id ? first : start, direction) ?? (start === root.id ? first : undefined));
   if (id === undefined) return;
   openCard(id);
   const box = boxes.get(id);

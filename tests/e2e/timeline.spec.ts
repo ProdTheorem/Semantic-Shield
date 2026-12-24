@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { atRest } from './at-rest';
 
 const TIMED = ['one-second', 'swedish-pancakes', 'the-general'];
 const rest = (page: Page) => page.waitForTimeout(900);
@@ -107,9 +108,15 @@ for (const [from, to] of [['Galaxy', 'Timeline'], ['Timeline', 'List'], ['List',
 test('timeline, reachable: arrows open cards, Enter goes in and Escape leads back to the timeline', async ({ page }) => {
   await open(page);
   const start = await picture(page);
-  await page.keyboard.press('ArrowDown');
   const opened = page.locator('.card[data-focus="true"]');
-  for (let i = 0; i < 12 && (await opened.locator('.card-title').textContent()) !== 'Fry'; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await expect(opened.locator('.card-title'), 'the first arrow always opens a card').toHaveText('Make the batter');
+  await page.keyboard.press('ArrowDown');
+  await expect(opened.locator('.card-title')).toHaveText('Let it rest');
+  for (let i = 0; i < 8 && (await opened.locator('.card-title').textContent()) !== 'Fry'; i++) {
+    await page.keyboard.press('ArrowRight');
+    await atRest(page);
+  }
   await rest(page);
   await expect(opened.locator('.card-title')).toHaveText('Fry');
   await expect(opened, 'a wide card shows its text too').toHaveAttribute('data-detail', '2');

@@ -14,7 +14,8 @@ export function loadTopics(files: Record<string, string>): Topics {
   for (const [path, text] of Object.entries(files)) {
     const name = path.replace(/^.*\/|\.json$/g, '');
     try {
-      loaded.topics.set(name, loadContent(parseJson(text)));
+      // Some editors put an invisible mark at the start of a file.
+      loaded.topics.set(name, loadContent(parseJson(text.replace(/^\uFEFF/, ''))));
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
       loaded.broken.push({ name, problem: `content/${name}.json: ${why}` });

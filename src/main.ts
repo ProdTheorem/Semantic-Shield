@@ -198,10 +198,11 @@ function startPinch(event: WheelEvent): void {
   if (journey.current) {
     // The journey was already heading further than the cards have come.
     nav.holdAt(zoom.value, feel.pull);
+    nav.forgetDeeper(journey.current.to);
     return;
   }
-  if (event.deltaY >= 0) return;
   nav.forgetDeeper();
+  if (event.deltaY >= 0) return;
   // Beside the cards the pointer is on a name, which says nothing about the card at that height.
   if (event.target instanceof Node && host.contains(event.target)) {
     nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));

@@ -441,7 +441,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   background: var(--surface);
   border: 1px solid var(--line);
   cursor: pointer;
-  transform: translateX(-8px);
+  transform: translateX(-4px);
   transition: transform 300ms var(--settle) 60ms;
 }
 .link-tags[data-shown='true'] .link { transform: none; }
@@ -480,8 +480,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   transform: scaleX(0);
   transition: transform 260ms var(--settle);
 }
-.scale-mark[data-focus='true'] { color: var(--accent); }
-.scale-mark[data-focus='true']::after { transform: none; }
+.scale-mark[data-here='true'] { color: var(--accent); }
+.scale-mark[data-here='true']::after { transform: none; }
 
 /* The graphs of the debug overlay use this room. */
 #app:has(> header > #debug[aria-pressed='true']) .scale-mark { visibility: hidden; }

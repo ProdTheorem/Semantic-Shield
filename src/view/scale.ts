@@ -41,10 +41,10 @@ export class Scale {
     for (const { id, element, list } of this.marks) {
       const box = boxes.get(id);
       const shown = String(list === current && visible.has(id) && box !== undefined && box.height >= LOWEST);
-      const focus = String(id === focusId);
+      const here = String(id === focusId);
       const { dataset, style } = element;
       if (dataset.shown !== shown) dataset.shown = shown;
-      if (dataset.focus !== focus) dataset.focus = focus;
+      if (dataset.here !== here) dataset.here = here;
       if (shown === 'true') style.transform = `translateY(${(box?.y ?? 0) + TITLE}px)`;
     }
   }

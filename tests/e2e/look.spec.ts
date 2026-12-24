@@ -14,6 +14,8 @@ for (const width of [1280, 700]) {
     const columns = await page.$$eval('.card[data-shown="true"][data-id^="0.1."]', (cards) => {
       const places: Record<string, number[]> = {};
       for (const card of cards) {
+        // Only this list, not what is inside its cards.
+        if ((card as HTMLElement).dataset.id?.split('.').length !== 3) continue;
         for (const name of ['.card-icon', '.card-spark', '.card-links:not([data-back])', '.card-links[data-back]', '.card-label']) {
           const part = card.querySelector(name);
           if (part) (places[name] ??= []).push(Math.round(part.getBoundingClientRect().right));

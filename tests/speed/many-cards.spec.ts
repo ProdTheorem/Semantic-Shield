@@ -92,6 +92,33 @@ async function zoomAndFollow(page: Page, cards: number): Promise<void> {
   await rest();
 }
 
+/** In the galaxy: opens six cards by pointing at them, then goes in and out three times with a pinch. */
+async function pointAndZoom(page: Page): Promise<void> {
+  const places = await page.$$eval('.card[data-sky="card"]', (cards) =>
+    cards.map((card) => card.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 })),
+  );
+  const [first] = places;
+  if (!first) throw new Error('No cards in the galaxy');
+  for (let i = 0; i < 6; i++) {
+    const { x, y } = places[i % places.length] ?? first;
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(500);
+  }
+  await page.mouse.move(first.x, first.y);
+  await page.waitForTimeout(900);
+  await page.evaluate(async (at) => {
+    for (let i = 0; i < 270; i++) {
+      const deltaY = i % 90 < 45 ? -5 : 5;
+      const target = document.elementFromPoint(at.clientX, at.clientY) ?? document.body;
+      target.dispatchEvent(new WheelEvent('wheel', { ...at, deltaY, ctrlKey: true, bubbles: true, cancelable: true }));
+      await new Promise((done) => window.speed.raf(() => setTimeout(done)));
+    }
+  }, { clientX: first.x, clientY: first.y });
+  await page.waitForTimeout(900);
+}
+
+const VIEWS = { list: zoomAndFollow, galaxy: pointAndZoom };
+
 /** Runs a gesture and counts the frames in which it moved something. */
 async function measure(page: Page, gesture: () => Promise<void>) {
   await page.evaluate(() => {
@@ -130,20 +157,22 @@ async function measure(page: Page, gesture: () => Promise<void>) {
   };
 }
 
-test('speed with many cards', async ({ browser }) => {
+for (const [view, gesture] of Object.entries(VIEWS)) test(`speed with many cards: ${view}`, async ({ browser }) => {
   const rows: object[] = [];
   let rate = 0;
   for (const slowdown of SLOWDOWNS) {
     for (const cards of SIZES) {
       const page = await browser.newPage();
       await page.addInitScript(stopwatches);
-      await openTopic(page, manyCards(cards));
+      const started = Date.now();
+      await openTopic(page, manyCards(cards), view as keyof typeof VIEWS);
       await expect(page.locator('.card')).toHaveCount(cards);
+      const opened = Date.now() - started;
       await page.waitForTimeout(600);
       rate ||= await frameRate(page);
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
-      rows.push({ cards, CPU: `${slowdown}x`, ...(await measure(page, () => zoomAndFollow(page, cards))) });
+      rows.push({ cards, CPU: `${slowdown}x`, 'opens in ms': opened, ...(await measure(page, () => gesture(page, cards))) });
       await page.close();
     }
   }

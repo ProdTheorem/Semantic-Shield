@@ -62,7 +62,7 @@ export function manyCards(count: number): RawCard {
 }
 
 /** Opens the built app with `topic` in place of "One second", so it never has to be a file in content/. */
-export async function openTopic(page: Page, topic: RawCard): Promise<void> {
+export async function openTopic(page: Page, topic: RawCard, view: 'galaxy' | 'list'): Promise<void> {
   await page.route('**/assets/*.js', async (route) => {
     const response = await route.fetch();
     // The build holds the file's text right there, as a template string.
@@ -72,5 +72,5 @@ export async function openTopic(page: Page, topic: RawCard): Promise<void> {
     const entry = `"../content/one-second.json": ${JSON.stringify(JSON.stringify(topic))}`;
     await route.fulfill({ response, body: script.replace(place, () => entry) });
   });
-  await page.goto('/');
+  await page.goto(`/?view=${view}`);
 }

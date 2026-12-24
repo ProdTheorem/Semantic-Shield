@@ -115,8 +115,11 @@ export function buildOwnTopic(
     event.preventDefault();
     shut();
   });
-  // For when the browser closes it without asking, which it may do on a second Escape.
-  dialog.addEventListener('close', releaseKeys);
+  // For when the browser closes it without asking, which it may do on a second Escape. The event comes
+  // late: the panel may be open again by then, and must keep the focus, or Escape never reaches it.
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) releaseKeys();
+  });
   document.body.append(dialog);
 
   function open(): void {

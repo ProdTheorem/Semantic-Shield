@@ -233,6 +233,52 @@ test('keys and pinches in the panel stay there, and work on the cards again afte
   await expectKeysAndPinch(page, 'One second', first ?? '');
 });
 
+test('a panel opened again at once keeps the focus, and Escape closes it', async ({ page }) => {
+  await page.goto('/');
+  await openPanel(page);
+  // Closed and opened in one go, so the browser reports the closing only after the opening.
+  await panel(page).evaluate(
+    (element) =>
+      new Promise<void>((done) => {
+        element.addEventListener('close', () => done(), { once: true });
+        element.querySelector<HTMLElement>('.own-close')?.click();
+        const picker = document.querySelector<HTMLSelectElement>('#topic');
+        if (!picker) return;
+        picker.value = '/own';
+        picker.dispatchEvent(new Event('change'));
+      }),
+  );
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page).getByLabel('What should it be about?')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+});
+
+test('a browser that keeps nothing says so, and the page goes on working', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('/');
+  await add(page, tea);
+  await expect(problem(page)).toHaveText('This browser has no room for the topic, or does not let the page keep anything.');
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  await page.locator('#controls').evaluate((element) => {
+    const slider = element.querySelector<HTMLInputElement>('input');
+    slider?.dispatchEvent(new Event('input'));
+    element.querySelector<HTMLButtonElement>('button')?.click();
+  });
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.card[data-focus="true"]')).toHaveAttribute('data-id', '0.0');
+  expect(errors).toEqual([]);
+});
+
 test('an address with a topic from another browser says why another is shown', async ({ page }) => {
   await page.goto('/?topic=own-4');
   await expect(page.locator('#problems')).toContainText('only in the browser where it was added');

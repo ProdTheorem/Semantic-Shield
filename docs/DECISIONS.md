@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · A link can say why (Claude, ProdTheorem away)
+A link is a key, or `{ "to", "why" }`. The reason shows under the name, on both cards.
+- **One reason per connection,** of up to 60 characters. Two cards that link to each other can each give their own.
+- **When the names do not fit, the reasons give way first,** all of a card's at once, then second lines of titles, and last the list scrolls. A reason cut in half would say nothing. What is not on screen stays in the button's name for screen readers, and shows on hover.
+- **In very narrow windows the reasons are left out,** because the names lie over the cards there, and the card's own text comes first.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

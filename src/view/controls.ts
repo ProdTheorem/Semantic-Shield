@@ -35,6 +35,15 @@ export function loadFeel(): Feel {
   return feel;
 }
 
+/** A full or blocked storage, which own topics can fill, must not stop the sliders. */
+function keep(change: () => void): void {
+  try {
+    change();
+  } catch {
+    // Without storage the settings last until the page is closed.
+  }
+}
+
 /** Builds the sliders. They change `feel` directly and report each change. */
 export function buildControls(host: HTMLElement, feel: Feel, changed: () => void): void {
   const inputs = SLIDERS.map(({ key, name, min, max, ends }) => {
@@ -49,7 +58,7 @@ export function buildControls(host: HTMLElement, feel: Feel, changed: () => void
     host.append(label);
     input.addEventListener('input', () => {
       feel[key] = input.valueAsNumber;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(feel));
+      keep(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(feel)));
       changed();
     });
     return { key, input };
@@ -60,7 +69,7 @@ export function buildControls(host: HTMLElement, feel: Feel, changed: () => void
   reset.textContent = 'Reset';
   reset.addEventListener('click', () => {
     Object.assign(feel, DEFAULT_FEEL);
-    localStorage.removeItem(STORAGE_KEY);
+    keep(() => localStorage.removeItem(STORAGE_KEY));
     for (const { key, input } of inputs) input.value = String(feel[key]);
     changed();
   });

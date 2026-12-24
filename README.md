@@ -8,7 +8,7 @@ It suits anything where people need the overview and the details in one place, s
 
 This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
 
-You start in a galaxy: every card of the topic, with lines between the related ones. Point at a card and it opens, together with the cards it is connected to. Zoom in and you glide into it. The switch in the header shows the same cards as a list.
+You start in a galaxy: every card of the topic, with lines between the related ones. Point at a card and it opens, together with the cards it is connected to. Zoom in and you glide into it. The switch in the header shows the same cards as a list, or on a timeline if the topic has times.
 
 ## Try it
 
@@ -79,6 +79,8 @@ In the galaxy the four arrows go to the closest card, Enter goes in and Esc clos
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
+| `timeline` | optional | What the times in this topic are: `minutes` from the start, `years`, or `durations` in seconds. Top card only. It needs two cards directly inside with a `time` |
+| `time` | optional | A card inside: a number, or `[start, end]` for minutes and years |
 | `dimensions` | optional | Three to six names, up to 14 characters each, to compare cards on. Top card only |
 | `dimensionsSource` | optional | Where the measured scores of the topic come from, up to 60 characters. Top card only |
 | `scores` | optional | A card inside, as `{ "values": [0 to 1, one per dimension], "from": "measured" or "judged" }`. Measured needs a `source` or a `dimensionsSource`. Drawn as a radar chart beside the most similar card, where there is room |

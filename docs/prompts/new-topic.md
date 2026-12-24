@@ -23,6 +23,8 @@ One JSON object, which is the top card. Every card has:
 - source (optional, only on cards with no children): where the facts come from, at most 60 characters
 - dimensions (optional, top card only): 3 to 6 names, at most 14 characters each, to compare cards on. Use them only if several cards really are comparable.
 - scores (optional, not on the top card): { "values": one number from 0 to 1 per dimension, in order, "from": "measured" or "judged" }. "measured" means counted from a source, and needs a source on the card or a dimensionsSource (at most 60 characters) on the top card. "judged" is your own opinion. Never call a guess measured.
+- timeline (optional, top card only): "minutes" if the cards happen one after another, "years" for history, or "durations" to compare how long things last. Leave it out if time is not what the subject is about.
+- time (optional, not on the top card, needs a timeline): a number, or [start, end] for minutes and years. Durations are one number, in seconds. Only times your sources state: a card without one is fine, a guess is not.
 Use no other fields. The app refuses a file with a field it does not know.
 
 SHAPE

@@ -59,7 +59,7 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
   if (!Array.isArray(children)) throw new Error(`${name}: children must be a list of cards, not ${kind(children)}`);
 
   // They would not show there, because the inner cards take the space.
-  for (const field of ['measures', 'source']) {
+  for (const field of ['measures', 'source', 'picture']) {
     if (children.length > 0 && source[field] !== undefined) {
       throw new Error(`${name}: ${field} only works on a card without children`);
     }

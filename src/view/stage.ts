@@ -3,6 +3,7 @@ import { detailFor, factsFit, type Detail } from '../layout/detail';
 import type { Box } from '../layout/layout';
 import { factRows, facts, icon, linkCount, spark } from './extras';
 import { make } from './make';
+import { PictureView } from './pictures/picture';
 
 export interface CardView {
   card: Card;
@@ -13,6 +14,7 @@ export interface CardView {
   rows: number;
   factsShown: boolean;
   shown: boolean;
+  picture: PictureView | undefined;
 }
 
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
@@ -47,6 +49,7 @@ export class Stage {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
       }
+      view.picture?.draw(shown ? box.height : 0, view.card.id === focusId);
       dataset.focus = String(view.card.id === focusId);
       dataset.inner = String(view.parent?.card.id === focusId);
       dataset.outer = String(view.card.children.some((child) => child.id === focusId));
@@ -83,7 +86,8 @@ export class Stage {
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
     if (card.children.length === 0) body.append(make('card-figure', card.label));
-    element.append(head, body);
+    const picture = card.picture && new PictureView(card.picture, rows);
+    element.append(head, body, ...(picture ? [picture.element] : []));
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
       const bar = make('card-bar');
@@ -91,7 +95,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, picture };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

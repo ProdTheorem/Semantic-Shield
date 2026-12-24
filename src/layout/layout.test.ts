@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailFor, switchHeights, type Detail } from './detail';
+import { detailFor, switchHeights, type Detail, pictureFor, type PictureLevel } from './detail';
 import { computeLayout, shareHeight, type Shape } from './layout';
 
 const leaf = (id: string): Shape => ({ id, children: [] });
@@ -95,4 +95,20 @@ describe('detailFor', () => {
     expect(detailFor(61, 1)).toBe(0);
     expect(detailFor(135, 2)).toBe(1);
   });
+});
+
+it('gives a drawing the room that is left, and slack at every step', () => {
+  const steps = [];
+  let level: PictureLevel = 0;
+  const heights = Array.from({ length: 500 }, (_, i) => 250 + i);
+  for (const height of [...heights, ...heights.reverse()]) {
+    const next = pictureFor(height, 0, level);
+    if (next !== level) steps.push(`${level}>${next} at ${height}`);
+    level = next;
+  }
+  // 150 px above and 100 below it. It gains a level 10 px later than it loses it.
+  expect(steps).toEqual(['0>1 at 356', '1>2 at 428', '2>3 at 510', '3>2 at 499', '2>1 at 417', '1>0 at 345']);
+  // Every line of facts takes its height from the drawing.
+  expect(pictureFor(510, 0, 0)).toBe(3);
+  expect(pictureFor(510, 4, 0)).toBe(1);
 });

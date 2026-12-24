@@ -1,0 +1,65 @@
+/* A drawing lies between the text and the large number. It shrinks with that room and never pushes them. */
+.picture {
+  position: absolute;
+  inset-inline: 14px;
+  display: grid;
+  /* The room itself, so the drawing shrinks with it instead of holding it open. */
+  grid-template: 100% / 100%;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms, visibility 180ms;
+  /* The colour behind the lines, for shapes that hide what lies behind them. */
+  --behind: var(--surface);
+}
+.card:is([data-focus='true'], [data-inner='true']) > .picture { --behind: var(--surface-active); }
+.picture:not([data-level='0']) { opacity: 1; visibility: visible; }
+
+.picture-sheet {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  /* As high as the room, but never wider than a card in a list. That width depends on the window only. */
+  height: min(100%, min(696px, 100vw - 104px) * 3 / 5);
+}
+.picture svg { display: block; width: 100%; height: 100%; }
+
+/* Lines keep their thickness at every size, like the rest of the page. */
+.picture :is(path, circle, ellipse) {
+  fill: none;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill 165ms;
+}
+.picture .line { stroke: var(--text); }
+.picture .thin { stroke: var(--text-dim); stroke-width: 1px; }
+.picture .faint { stroke: var(--line); stroke-width: 1px; }
+.picture .lit { stroke: var(--accent); }
+.picture .fine { stroke-width: 1px; opacity: 0.6; }
+.picture .dot { fill: var(--text); }
+.picture .solid { fill: var(--accent); }
+.picture .glow { fill: var(--accent); fill-opacity: 0.16; }
+.picture .cover { fill: var(--behind); }
+.picture .hatch { fill: none; stroke: var(--text-dim); stroke-width: 0.7px; vector-effect: none; }
+
+.picture-label {
+  position: absolute;
+  font: 11px/14px var(--mono);
+  color: var(--text-dim);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.picture-label[data-align='start'] { transform: translate(0, -50%); }
+.picture-label[data-align='end'] { transform: translate(-100%, -50%); }
+.picture-label[data-lit='true'] { color: var(--accent); }
+
+/* An outline first, then the parts, then the labels. */
+.picture [data-from] { opacity: 0; transition: opacity 180ms; }
+.picture:is([data-level='2'], [data-level='3']) [data-from='2'],
+.picture[data-level='3'] [data-from='3'] { opacity: 1; }
+/* A blur, made of the many places a wing is in at once. */
+.picture .ghost { opacity: 0.4; stroke-width: 1px; }
+.picture .haze { fill: var(--text-dim); fill-opacity: 0.035; }
+.picture .pulse-line { stroke-width: 6px; }

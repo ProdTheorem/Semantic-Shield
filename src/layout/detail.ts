@@ -34,3 +34,21 @@ export function factsFit(height: number, rows: number, shown: boolean): boolean 
   const needed = FACTS.top + rows * FACTS.row + FACTS.below;
   return height >= (shown ? needed : needed + SLACK);
 }
+
+/** How much a drawing says: 0 nothing, 1 its outline, 2 its parts, 3 its labels too. */
+export type PictureLevel = 0 | 1 | 2 | 3;
+
+/** The room a drawing keeps from the lines above it and from the bottom of the card, and the least height for each level. */
+export const PICTURE = { above: 8, below: 100, levels: { 1: 96, 2: 168, 3: 250 } };
+
+/** Where the drawing starts, below every line of facts, so it can never lie on them. */
+export const pictureTop = (rows: number): number => FACTS.top + rows * FACTS.row + PICTURE.above;
+
+/** What a drawing shows in the room that is left. The text and the measures always go first. */
+export function pictureFor(height: number, rows: number, previous: PictureLevel): PictureLevel {
+  const room = height - pictureTop(rows) - PICTURE.below;
+  for (const level of [3, 2, 1] as const) {
+    if (room >= PICTURE.levels[level] + (level > previous ? SLACK : 0)) return level;
+  }
+  return 0;
+}

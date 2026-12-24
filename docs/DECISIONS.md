@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Living drawings (Claude, ProdTheorem away, for review)
+Each inner card of One second has a line drawing in the room that used to be empty. This is semantic zoom for pictures: first an outline, then its parts, then small labels.
+- **Each drawing moves at its true speed.** Where a screen cannot show that, it says so and shows a slower version, labelled with how many times slower. A slowed drawing stands still until there is room for that label.
+- **The drawing gives way first.** Its room starts below the space reserved for the text and every measured line, and ends above the large number, so it cannot lie on them. It has the same slack as the other details (hysteresis).
+- **A drawing is only data:** shapes, labels and movements in one shared loop, so its parts never drift apart. The engine knows a name, a size and whether the card is in focus.
+- **Only the card in focus moves.** Leaving it pauses the drawing in its pose instead of resetting it. With reduced motion it stands still at its most telling moment.
+- **The camera flash is one frame, small and faint,** at most once every 3.6 seconds, far below the limit of three a second (WCAG 2.3.1).
+- **Unknown names are mistakes,** as with every other field.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

@@ -1,6 +1,7 @@
 /** Every field a content file may use. A new field has to be added here too. */
 export const FIELDS = [
   'title', 'label', 'summary', 'detail', 'share', 'children', 'key', 'links', 'kind', 'measures', 'source',
+  'picture',
 ] as const;
 
 /** A misspelling further than this from every field gets no suggestion. */

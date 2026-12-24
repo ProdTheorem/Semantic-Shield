@@ -84,6 +84,6 @@ describe('wrong types', () => {
   });
 });
 
-it.each(['measures', 'source'])('refuses %s on a card with inner cards, where it would not show', (field) => {
+it.each(['measures', 'source', 'picture'])('refuses %s on a card with inner cards, where it would not show', (field) => {
   expect(message({ ...valid, [field]: 'x', children: [valid] })).toBe(`Card 0 ("A"): ${field} only works on a card without children`);
 });

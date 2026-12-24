@@ -10,6 +10,17 @@ Each linked page was opened and read. For journal papers that is often the abstr
 - **Tertiary sources.** Wikipedia is used for the 0.3 s and 0.5 s heart figures (with a study beside it), the hummingbird's name and the flashtube.
 - **Flash duration** is the maker's figure for two Nikon units, not a measurement of our own.
 
+## The drawings
+
+The speeds and distances in the drawings are the figures in the table below, or follow from them:
+
+- **14 ns back** is the way from the wall to the person's eye, 4.18 m in the drawing, at the speed of light.
+- **Light reaches the Moon in 1.255 s** here, from surface to surface. Between the centres it is 1.28 s.
+- **A drop falls 20 cm in 0.2 s:** √(2 × 0.2 ÷ 9.81) = 0.202 s, without air.
+- **3 s to fill** the capacitor stands for "a few seconds". Nikon gives at least 2.5 s.
+
+The shapes are simplified and were not checked against a source: the heart, the eye, the brain, the bird and its stroke, and the crown the drop throws up. They need the eye of someone who knows the subject.
+
 | Card | Claim | What the source says | Source | Verdict |
 | --- | --- | --- | --- | --- |
 | One second | `label` 1 s, `share` 1 | The whole topic is the reference: one second. | n/a (definition) | Supported |

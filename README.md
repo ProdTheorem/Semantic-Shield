@@ -73,6 +73,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
+| `picture` | optional | A drawing that fills the empty room of the open card, by name. The names are in `src/content/extras.ts` and the drawings in `src/view/pictures/`. Only for cards without inner cards |
 
 A file with a mistake, such as a misspelled field, a link to a card that does not exist or text that is not valid JSON, is left out, and the other topics still work. The page and the browser console name the file and say what is wrong. A card is named by its title and its position: `0.1` is the second card inside the topic.
 

@@ -34,6 +34,8 @@ interface Group {
   tags: HTMLElement;
   lines: Line[];
   height: number;
+  /** How far the list is scrolled. Kept here, because asking the page on every frame makes it lay out again. */
+  scrolled: number;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
@@ -173,8 +175,8 @@ export class LinkLayer {
   }
 
   /** Where a line leaves a name. A name scrolled out of the list keeps its line at the list's edge. */
-  private endOf({ tags, height }: Group, top: number, middle: number): number {
-    return top + Math.max(0, Math.min(height, middle - tags.scrollTop));
+  private endOf({ scrolled, height }: Group, top: number, middle: number): number {
+    return top + Math.max(0, Math.min(height, middle - scrolled));
   }
 
   /** Shows as much of each name as fits in the height of the cards. */
@@ -195,6 +197,7 @@ export class LinkLayer {
       tags.style.maxHeight = `${height}px`;
     }
     group.height = tags.offsetHeight;
+    group.scrolled = tags.scrollTop;
     for (const line of group.lines) {
       line.middle = line.name.offsetTop + line.name.offsetHeight / 2;
       // What is not on the screen can still be had by resting the pointer on the name.
@@ -285,10 +288,12 @@ export class LinkLayer {
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
+    const group = { tags, lines, height: 0, scrolled: 0 };
     // Only a list that scrolls does this. Its lines have to follow their names.
     tags.addEventListener('scroll', () => {
+      group.scrolled = tags.scrollTop;
       if (this.last) this.draw(...this.last);
     });
-    return { tags, lines, height: 0 };
+    return group;
   }
 }

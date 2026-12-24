@@ -100,6 +100,35 @@ test.describe('reasons beside the cards', () => {
     }
   }
 
+  test('keep their lines on the names when the list scrolls', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 400 });
+    await serve(page, crowded(20));
+    await page.goto('/?topic=swedish-pancakes');
+    await press(page, 'ArrowDown');
+    await expect(names(page)).toHaveCount(23);
+    await expect(page.locator('.link-tags[data-shown="true"]')).toHaveAttribute('data-fit', 'scroll');
+    /** Lines that leave a name anywhere but level with the middle of one. */
+    const astray = () =>
+      page.evaluate(() => {
+        const list = document.querySelector('.link-tags[data-shown="true"]') as HTMLElement;
+        const around = list.getBoundingClientRect();
+        const svg = document.querySelector('#links svg')?.getBoundingClientRect();
+        const middles = [...list.querySelectorAll('.link')].map((name) => {
+          const box = name.getBoundingClientRect();
+          return Math.max(around.top, Math.min(around.bottom, box.top + box.height / 2));
+        });
+        const lines = [...document.querySelectorAll('.link-line[data-shown="true"]:not([marker-end])')];
+        const off = (lines as SVGPathElement[]).filter((path) => {
+          const y = path.getPointAtLength(path.getTotalLength()).y + (svg?.y ?? 0);
+          return !middles.some((middle) => Math.abs(middle - y) < 1.5);
+        });
+        return { lines: lines.length, astray: off.length, scrolled: list.scrollTop };
+      });
+    for (let i = 0; i < 23; i++) await press(page, 'Tab');
+    await expect.poll(async () => (await astray()).scrolled).toBeGreaterThan(0);
+    await expect.poll(astray).toMatchObject({ lines: 23, astray: 0 });
+  });
+
   test('give way before the names do, and come back with the room', async ({ page }) => {
     await serve(page, crowded(1));
     await page.goto('/?topic=swedish-pancakes');
@@ -175,3 +204,27 @@ for (const [topic, way, from] of [
     expect(found).toEqual([]);
   });
 }
+
+test('the names do not make the page lay out again while the cards move', async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await page.goto('/?topic=the-general');
+  await press(page, 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown');
+  await page.clock.runFor(2000);
+  await page.clock.pauseAt(600_000);
+  await expect(names(page)).toHaveCount(2);
+  const session = await page.context().newCDPSession(page);
+  await session.send('Performance.enable');
+  const layouts = async (): Promise<number> => {
+    const { metrics } = await session.send('Performance.getMetrics');
+    return metrics.find(({ name }) => name === 'LayoutCount')?.value ?? NaN;
+  };
+  const before = await layouts();
+  // Along the cards, in and out again, by keys: a pinch asks where the pointer is, which is a layout.
+  let frames = 0;
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape']) {
+    await press(page, key);
+    for (let i = 0; i < 60; i++, frames++) await page.clock.runFor(16);
+  }
+  // A few are needed when the focus changes. One for every frame is what reading a size costs.
+  expect((await layouts()) - before).toBeLessThan(frames / 4);
+});

@@ -8,6 +8,17 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - A card with inner cards makes room above them only once they can still show their summaries. The room is given a pixel at a time, so nothing jumps.
 - Windows narrower than 760 px get no chart, because the text wraps into its place.
 
+## 2026-12-24 · A galaxy of connected cards (ProdTheorem)
+Inspired by what ProdTheorem liked in Helios; ideas only, no code. Chosen from a sketch that moves (`design/galaxy.html`) and pictures on the storyboard.
+- **Keep the engine, build around it.** The galaxy is a new outer level for one topic at a time. Inside a card, today's cards inside cards stay.
+- **From far away: main cards, with the cards inside them as small dots.** Only main cards was thin with five cards, and every card was crowded with twenty.
+- **One unbroken zoom,** from the whole galaxy to furthest inside a card, towards the pointer. So the galaxy is a layout like the list is: it gives every card a box, and the same card glides from one box to the next. Two separate screens with a transition between them would have been easier, and would have had a seam.
+- **Three views:** Galaxy, List and Timeline, with the same cards moving between them.
+- **Pointing opens a card,** its connected cards open halfway, and a pulse runs along the lines. This is **focus and context**: the thing you look at grows, and what surrounds it stays in sight.
+- **Dimensions:** a topic may name three to six, and all its scored cards use the same ones, so they can be compared in a radar chart. A score is measured with a source, or marked as our own judgement.
+- **Map layout is no longer out of scope** in `BRIEF.md`, since the galaxy is one.
+- **Side work that does not fit is closed:** line drawings for One second (PR 39), the guided tour, the hotel mystery, and the topic about how this was built. Their branches are kept. The web address waits until there are views to remember.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

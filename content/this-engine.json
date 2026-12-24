@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "2059 lines",
+  "label": "2060 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -41,7 +41,7 @@
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "2059 lines"
+          "label": "2060 lines"
         }
       ],
       "links": [
@@ -436,7 +436,7 @@
               0.067,
               0.333,
               0.25,
-              0
+              0.4
             ],
             "from": "measured"
           },
@@ -1275,7 +1275,7 @@
     },
     {
       "title": "view",
-      "label": "1126 lines",
+      "label": "1127 lines",
       "share": 0.547,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 3 smaller ones are not shown.",
@@ -1654,14 +1654,14 @@
         {
           "key": "src/view/stage.ts",
           "title": "stage.ts",
-          "label": "112 lines",
-          "share": 0.054,
+          "label": "113 lines",
+          "share": 0.055,
           "summary": "Puts every card in the page and moves it to its box.",
           "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap.",
           "kind": "file",
           "scores": {
             "values": [
-              0.361,
+              0.365,
               0.467,
               0.333,
               0.3,
@@ -1686,13 +1686,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.098,
+                  "value": 0.097,
                   "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "112 lines"
+                  "label": "113 lines"
                 }
               ]
             },
@@ -1707,13 +1707,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.839,
+                  "value": 0.832,
                   "label": "94 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "112 lines"
+                  "label": "113 lines"
                 }
               ]
             }
@@ -1722,7 +1722,7 @@
         {
           "title": "style.css",
           "label": "310 lines",
-          "share": 0.151,
+          "share": 0.15,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
           "kind": "file",
@@ -1746,7 +1746,7 @@
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "1126 lines"
+              "label": "1127 lines"
             }
           ]
         }

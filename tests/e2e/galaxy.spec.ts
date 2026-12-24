@@ -92,7 +92,8 @@ test('phase 3, one zoom: nothing jumps on the way in, or when it turns back half
   await page.clock.pauseAt(Date.now() + 60_000);
   const boxOf = () =>
     page.evaluate(() => {
-      const { x, y, width, height } = document.querySelector('.card[data-id="0.2"]')!.getBoundingClientRect();
+      const element = document.querySelector('.card[data-id="0.2"]') as HTMLElement;
+      const { x, y, width, height } = element.getBoundingClientRect();
       return [x, y, width, height];
     });
   const step = async (deltaY: number): Promise<number> => {

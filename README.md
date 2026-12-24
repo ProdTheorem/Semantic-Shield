@@ -8,6 +8,8 @@ It suits anything where people need the overview and the details in one place, s
 
 This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
 
+You start in a galaxy: every card of the topic, with lines between the related ones. Point at a card and it opens, together with the cards it is connected to. Zoom in and you glide into it. The switch in the header shows the same cards as a list.
+
 ## Try it
 
 You need Node 22 or newer.

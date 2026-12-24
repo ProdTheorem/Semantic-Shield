@@ -4,7 +4,7 @@ const card = (page: Page, id: string) => page.locator(`[data-id="${id}"]`);
 const part = (page: Page, id: string, name: string) => card(page, id).locator(`:scope > :is(.card-head, .card-body) > ${name}`);
 
 test('a closed card shows its kind, a tiny chart and its links', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?view=list');
   await expect(part(page, '0.1', '.card-icon')).toBeVisible();
   // Blink: 0.1 s, 0.2 s, and one inner card without a number.
   await expect(part(page, '0.1', '.card-spark').locator('.card-spark-bar')).toHaveCount(3);
@@ -14,7 +14,7 @@ test('a closed card shows its kind, a tiny chart and its links', async ({ page }
 
 test('measured lines never lie over other text while a card grows and shrinks', async ({ page }) => {
   await page.clock.install({ time: 0 });
-  await page.goto('/');
+  await page.goto('/?view=list');
   await page.clock.runFor(500);
   await page.clock.pauseAt(600_000);
   const overlaps: string[] = [];

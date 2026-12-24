@@ -43,7 +43,7 @@ const inspect = (page: Page, id: string) =>
 
 /** Opens every card in turn and reports on each scored one. */
 async function visitAll(page: Page, check: (id: string, found: { shown: boolean; wrong: string[] }) => void) {
-  await page.goto('/?topic=this-engine');
+  await page.goto('/?topic=this-engine&view=list');
   const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));
   const press = async (key: string) => {
     await page.keyboard.press(key);
@@ -86,11 +86,11 @@ for (const [width, height, expected] of [
 }
 
 test('the chart reads out every dimension, and a topic without them has none', async ({ page }) => {
-  await page.goto('/?topic=this-engine');
+  await page.goto('/?topic=this-engine&view=list');
   await expect(page.locator('[data-id="0.0"] .card-radar svg')).toHaveAttribute(
     'aria-label',
     /Length \d+%, Imports \d+%, Used by \d+%, Functions \d+%, Tests \d+%\..*Most similar, .*Measured/,
   );
-  await page.goto('/');
+  await page.goto('/?view=list');
   await expect(page.locator('.card-radar')).toHaveCount(0);
 });

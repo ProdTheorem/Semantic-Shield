@@ -32,7 +32,7 @@ const listen = async (page: Page): Promise<() => Promise<string[]>> => {
 
 test.describe('what a screen reader is told', () => {
   test('the keys read out a card: title, label, summary and detail, then what is inside', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     const said = await listen(page);
     await press(page, 'ArrowDown');
     expect(await said()).toEqual([
@@ -55,7 +55,7 @@ test.describe('what a screen reader is told', () => {
   });
 
   test('nothing is said twice, for a hover, or for a key that changes nothing', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'ArrowDown');
     const said = await listen(page);
     await press(page, 'ArrowUp');
@@ -73,7 +73,7 @@ test.describe('what a screen reader is told', () => {
   test('a journey along a link is read out once, where it ends', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.clock.install({ time: 0 });
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
     await page.clock.pauseAt(600_000);
     const said = await listen(page);
@@ -87,7 +87,7 @@ test.describe('what a screen reader is told', () => {
   });
 
   test('cards out of sight or behind the open one are not in the accessibility tree', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter');
     await nextFrames(page);
     const tree = await page.locator('#stage').ariaSnapshot();
@@ -106,7 +106,7 @@ test.describe('what a screen reader is told', () => {
   });
 
   test('icons and link counts have words, tiny charts stay silent', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     const tree = await page.locator('#stage').ariaSnapshot();
     expect(tree).toContain('img "moment"');
     expect(tree).toContain('img "linked from 1"');
@@ -203,7 +203,7 @@ test.describe('reflow', () => {
     test(`everything in ${topic} can be read and reached at ${width} x ${height} px`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width, height });
-      await page.goto(`/?topic=${topic}`);
+      await page.goto(`/?topic=${topic}&view=list`);
       const all = await page.$$eval('.card', (cards) =>
         cards.map((card) => ({
           id: (card as HTMLElement).dataset.id ?? '',
@@ -243,7 +243,7 @@ test.describe('reflow', () => {
 
   test('text is measured when the width changes, never during a zoom', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/?topic=the-general');
+    await page.goto('/?topic=the-general&view=list');
     await page.evaluate(() => {
       const count = window as unknown as { measured: number };
       count.measured = 0;
@@ -265,7 +265,7 @@ test.describe('reflow', () => {
   });
 
   test('a normal window keeps its usual sizes', async ({ page }) => {
-    await page.goto('/?topic=the-general');
+    await page.goto('/?topic=the-general&view=list');
     const sizes = await page.evaluate(() => ({
       text: document.querySelector<HTMLElement>('.card-body')?.offsetWidth,
       stage: document.getElementById('stage')?.offsetHeight,
@@ -276,7 +276,7 @@ test.describe('reflow', () => {
 
   test('links and every control can be used at 320 x 256 px, and the keys still work after each', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 256 });
-    await page.goto('/?topic=swedish-pancakes');
+    await page.goto('/?topic=swedish-pancakes&view=list');
     await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
     const keysWork = async (after: string): Promise<void> => {
       const before = await chosen(page).getAttribute('data-id');
@@ -318,7 +318,7 @@ test.describe('the keyboard in the path', () => {
   const held = (page: Page) => page.evaluate(() => document.activeElement?.textContent);
 
   test('going back leaves the keyboard on the card you went to', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'Enter', 'Enter');
     await trail(page).getByRole('button', { name: 'Heartbeat' }).focus();
     await press(page, 'Enter');
@@ -332,7 +332,7 @@ test.describe('the keyboard in the path', () => {
   });
 
   test('every key still moves the cards from there, and the keyboard stays in the path', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'Enter', 'Enter');
     await trail(page).getByRole('button', { name: 'One second' }).focus();
     await press(page, 'Enter');
@@ -352,7 +352,7 @@ test.describe('the keyboard in the path', () => {
   });
 
   test('Tab is only suggested where it leads to the linked cards', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'Enter', 'Enter');
     await trail(page).getByRole('button', { name: 'Heartbeat' }).focus();
     await press(page, 'Enter');
@@ -360,7 +360,7 @@ test.describe('the keyboard in the path', () => {
   });
 
   test('a click in the path does not hold the keyboard', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await press(page, 'Enter');
     await trail(page).getByRole('button', { name: 'One second' }).click();
     await press(page, 'Tab');
@@ -370,7 +370,7 @@ test.describe('the keyboard in the path', () => {
 
 for (const palette of ['Amber', 'Infrared', 'Bone']) {
   test(`small parts have enough contrast in ${palette}`, async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?view=list');
     await page.getByRole('radio', { name: palette }).click();
     const measure = () =>
       page.evaluate(() => {
@@ -427,7 +427,7 @@ for (const palette of ['Amber', 'Infrared', 'Bone']) {
 }
 
 test('everything that can be operated is at least 24 px and shows when the keyboard is on it', async ({ page }) => {
-  await page.goto('/?topic=swedish-pancakes');
+  await page.goto('/?topic=swedish-pancakes&view=list');
   await press(page, 'ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown'));
   await page.locator('summary').click();
   const problems: string[] = [];

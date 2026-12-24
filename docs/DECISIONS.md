@@ -14,7 +14,7 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - **Focus and context:** the card you point at opens fully, up to four connected cards open halfway, and the others step aside. They are placed one by one, the open card first, each at the closest free spot. Pushing pairs apart got stuck in a crowd.
 - **Arrow keys go to the closest card in their quarter of the plane** (**spatial navigation**). A unit test checks that every card in every topic can be reached this way. Enter goes in, Escape closes. With a finger, the first tap opens and the second goes in.
 - **Lines, dot names and the pulse are drawn on one canvas,** because they change on every frame and nobody clicks them.
-- **The list stays the first screen for now.** The galaxy opens with the switch in the header or `?view=galaxy`.
+- **The galaxy is the first screen,** as ProdTheorem decided for once its smoothness was measured: 99.7% of frames within 20 ms, against a target of 95%. The list opens with the switch in the header or `?view=list`, and another topic opens in the view you are using. The older browser tests are about the list, so they now ask for it.
 - **Not solved:** on a phone the whole galaxy only fits with very small titles.
 
 ## 2026-12-24 · A galaxy of connected cards (ProdTheorem)

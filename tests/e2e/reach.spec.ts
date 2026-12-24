@@ -37,7 +37,7 @@ for (const topic of topics) {
       // It visits every card, so a large topic needs longer than the usual 30 s.
       test.setTimeout(90_000);
       await page.setViewportSize({ width, height });
-      await page.goto(`/?topic=${topic}`);
+      await page.goto(`/?topic=${topic}&view=list`);
       const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));
       const problems: string[] = [];
       const seen: string[] = [];

@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
+    "speed": "playwright test -c playwright.speed.config.ts",
     "check": "tsc --noEmit && eslint .",
     "code-topic": "node --experimental-strip-types scripts/code-topic.ts"
   },

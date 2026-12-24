@@ -56,6 +56,23 @@ const onStage = (anchor: Point, width: number, height: number): Point => ({
   y: clamp(anchor.y, -height / 2, height / 2),
 });
 
+/** Done by the time `value` reaches `until`, slowing down as it arrives. */
+const early = (value: number, until: number): number => 1 - (1 - clamp(value / until, 0, 1)) ** 2;
+/** Starts when `value` passes `from`. */
+const late = (value: number, from: number): number => clamp((value - from) / (1 - from), 0, 1);
+
+/** A box of the list, moved and scaled along with the card around it. */
+function within(box: Box, { now, end }: { now: Box; end: Box }): Box {
+  const [x, y] = [now.width / Math.max(1, end.width), now.height / Math.max(1, end.height)];
+  return {
+    x: now.x + (box.x - end.x) * x,
+    y: now.y + (box.y - end.y) * y,
+    width: box.width * x,
+    height: box.height * y,
+    depth: box.depth,
+  };
+}
+
 type View = Pick<GalaxyInput, 'places' | 'field' | 'height' | 'anchor'>;
 
 /** The anchor that keeps what is under the pointer in its place while zooming from one level to another. */
@@ -114,20 +131,30 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
   boxes.set(root.id, { x: 0, y: 0, width, height, depth: 0, settled: 1, strength: 1 });
   const inside = computeLayout({ ...input, zoom: Math.max(1, input.zoom), attention: input.attention });
 
-  const place = (card: Shape, settled: number, strength: number): void => {
+  /** `around` is the card this one sits inside: where it is now, and where it is in the list. */
+  const place = (card: Shape, settled: number, strength: number, around?: { now: Box; end: Box }): void => {
     const spot = spots.get(card.id);
     const end = inside.get(card.id);
     if (!spot || !end) return;
     const rest = { width: spot.width * size, height: spot.height * size };
-    // The width leads, so that text has its full lines before there is height to show them.
-    const wide = 1 - (1 - settled) ** 2;
-    const box = { width: mix(rest.width, end.width, wide), height: mix(rest.height, end.height, settled) };
-    const centre = {
-      x: mix((spot.x - view.x - drift.x) * scale + field.x + field.width / 2, end.x + end.width / 2, settled),
-      y: mix((spot.y - view.y - drift.y) * scale + height / 2, end.y + end.height / 2, settled),
+    const from = {
+      x: (spot.x - view.x - drift.x) * scale + field.x + field.width / 2,
+      y: (spot.y - view.y - drift.y) * scale + height / 2,
     };
-    boxes.set(card.id, { x: centre.x - box.width / 2, y: centre.y - box.height / 2, ...box, depth: spot.depth, settled, strength });
-    for (const child of card.children) place(child, settled, strength);
+    // An inner card heads for its row in the card as large as that is now, so it never sticks out of it.
+    const to = around ? within(end, around) : end;
+    // The width leads, so that text has its full lines before there is height to show them. A dot
+    // first flies to its row, and only grows once it is there.
+    const [there, wide, high] = around
+      ? [early(settled, 0.45), late(settled, 0.3), late(settled, 0.3)]
+      : [settled, 1 - (1 - settled) ** 2, settled];
+    const box = { width: mix(rest.width, to.width, wide), height: mix(rest.height, to.height, high) };
+    const centre = { x: mix(from.x, to.x + to.width / 2, there), y: mix(from.y, to.y + to.height / 2, there) };
+    const now = { x: centre.x - box.width / 2, y: centre.y - box.height / 2, ...box, depth: spot.depth };
+    // What has no row to go to fades on the way.
+    const stays = end.height < 1 ? 1 - early(settled, 0.3) : 1;
+    boxes.set(card.id, { ...now, settled, strength: strength * stays });
+    for (const child of card.children) place(child, settled, strength, { now, end });
   };
   const parts = root.children.map((_, index) => grown * clamp(attention[index] ?? 0, 0, 1));
   const most = Math.max(0, ...parts);
@@ -136,5 +163,43 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
     const part = parts[index] ?? 0;
     place(card, part, most === 0 ? 1 : 1 - (most - part));
   });
+  return boxes;
+}
+
+/** Where a main card is in the overview, from the middle of the field. */
+export function overviewPoint(view: View, id: string): Point {
+  const { spots, bounds } = view.places;
+  const spot = spots.get(id);
+  if (!spot) return view.anchor;
+  const overview = overviewScale(view);
+  const at = { x: spot.x - bounds.x - bounds.width / 2, y: spot.y - bounds.y - bounds.height / 2 };
+  return onStage({ x: at.x * overview, y: at.y * overview }, view.field.width, view.height);
+}
+
+/** Every card on its way between the list and the galaxy. `part` is 0 in the list and 1 in the galaxy. */
+export function blend(
+  list: ReadonlyMap<string, Box> | undefined,
+  galaxy: Map<string, GalaxyBox> | undefined,
+  part: number,
+): Map<string, GalaxyBox> {
+  if (galaxy && !list) return galaxy;
+  const boxes = new Map<string, GalaxyBox>();
+  for (const [id, from] of list ?? []) {
+    const to = galaxy?.get(id);
+    boxes.set(
+      id,
+      to
+        ? {
+            x: mix(from.x, to.x, part),
+            y: mix(from.y, to.y, part),
+            width: mix(from.width, to.width, part),
+            height: mix(from.height, to.height, part),
+            depth: from.depth,
+            settled: mix(1, to.settled, part),
+            strength: mix(1, to.strength, part),
+          }
+        : { ...from, settled: 1, strength: 1 },
+    );
+  }
   return boxes;
 }

@@ -1,5 +1,6 @@
 import type { Card } from '../content/content';
 import { detailFor, factsFit, type Detail } from '../layout/detail';
+import type { GalaxyBox } from '../layout/galaxy';
 import type { Box } from '../layout/layout';
 import { factRows, facts, figure, headColumns, icon, linkCounts, spark } from './extras';
 import { make } from './make';
@@ -13,31 +14,64 @@ export interface CardView {
   rows: number;
   factsShown: boolean;
   shown: boolean;
+  /** How it looks while it rests in the galaxy: a card, a dot, or neither. */
+  sky: '' | 'card' | 'dot';
+  /** The width its title and label need. */
+  titleWidth: number;
 }
+
+/** A dot turns into a card when its whole title fits, and back when it is this much narrower. */
+const DOT_SLACK = 20;
+/** From here on a card inside another shows when the card around it has room for it, as in the list. */
+const IN_LIST = 0.85;
+/** What a card in the galaxy needs beside its title and label: its edges, icon and gaps. */
+const AROUND_TITLE = 74;
 
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
 export class Stage {
   private readonly views: CardView[] = [];
+  /** How wide a card must be to show a whole line of text. */
+  private lineWidth = 0;
 
   constructor(
     private readonly host: HTMLElement,
     root: Card,
   ) {
     this.add(root, undefined, 0);
+    this.measure();
   }
 
-  draw(boxes: ReadonlyMap<string, Box>, focusId: string | undefined): void {
+  /** Call when the window has changed. */
+  measure(): void {
+    const body = this.host.querySelector<HTMLElement>('.card-body');
+    this.lineWidth = body ? body.offsetWidth + 2 * body.offsetLeft : 0;
+  }
+
+  /** How wide a card must be in the galaxy to show its whole title and label. */
+  titleWidths(): Map<string, number> {
+    for (const view of this.views) {
+      const width = (part: string): number => view.element.querySelector<HTMLElement>(part)?.scrollWidth ?? 0;
+      view.titleWidth = Math.ceil(width('.card-title') + width('.card-label') + AROUND_TITLE);
+    }
+    return new Map(this.views.map(({ card, titleWidth }) => [card.id, titleWidth]));
+  }
+
+  draw(boxes: ReadonlyMap<string, Box | GalaxyBox>, focusId: string | undefined): void {
     for (const view of this.views) {
       const box = boxes.get(view.card.id);
       if (!box) continue;
       const { style, dataset } = view.element;
 
-      const shown = box.height > 1 && (!view.parent || (view.parent.shown && view.parent.detail === 3));
+      const { settled, strength } = 'settled' in box ? box : { settled: 1, strength: 1 };
+      const fits = !view.parent || (view.parent.shown && view.parent.detail === 3);
+      const shown = box.height > 1 && strength > 0.02 && (fits || settled < IN_LIST);
       if (shown !== view.shown) {
         view.shown = shown;
         dataset.shown = String(shown);
       }
-      const detail = detailFor(box.height, view.detail, view.card.children.length);
+      // On its way out of the galaxy a card is narrower than its lines, and would cut them off.
+      const wideEnough = settled >= 1 || box.width >= this.lineWidth;
+      const detail = wideEnough ? detailFor(box.height, view.detail, view.card.children.length) : 0;
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);
@@ -47,6 +81,15 @@ export class Stage {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
       }
+      const dot = box.depth > 1 && box.width < view.titleWidth - (view.sky === 'dot' ? 0 : DOT_SLACK);
+      const sky = settled >= IN_LIST ? '' : dot ? 'dot' : 'card';
+      if (sky !== view.sky) {
+        view.sky = sky;
+        dataset.sky = sky;
+      }
+      style.opacity = strength < 1 ? String(strength) : '';
+      // The card that grows lies over the ones it leaves behind.
+      style.zIndex = String(box.depth + (settled > 0 && settled < 1 ? 10 : 0));
       dataset.focus = String(view.card.id === focusId);
       dataset.inner = String(view.parent?.card.id === focusId);
       dataset.outer = String(view.card.children.some((child) => child.id === focusId));
@@ -94,7 +137,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0 };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

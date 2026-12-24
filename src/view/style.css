@@ -184,8 +184,12 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 #app:has(#stage.far) #scale { opacity: 0; }
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, .card[data-sky='dot'] > * { display: none; }
 
+/* The switch takes its room from the topic menu, not from the path. */
+@media (max-width: 900px) { #topic { max-width: 120px; text-overflow: ellipsis; } }
 #view { display: flex; }
-#view button { font: inherit; padding: 8px 6px; color: inherit; background: none; border: 0; cursor: pointer; }
+#view button { width: 24px; padding: 5px 4px; color: inherit; background: none; border: 0; cursor: pointer; }
+#view svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; }
+#view circle { fill: currentColor; stroke: none; }
 #view button[aria-pressed='true'] { color: var(--accent); }
 
 /* Registered, so the corner marks can glide instead of jump. */

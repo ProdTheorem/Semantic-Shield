@@ -102,6 +102,7 @@ The reasons behind these choices are in [docs/DECISIONS.md](docs/DECISIONS.md), 
 ```bash
 npm test         # unit tests
 npm run e2e      # browser tests, needs Google Chrome
+npm run speed    # frame times with 21 to 500 generated cards (SPEED_SLOW=1 adds a 4x slower processor)
 npm run check    # types and lint
 npm run code-topic   # rebuild the topic about this code (scripts/code-topic.ts)
 ```

@@ -1,8 +1,10 @@
 import type { Card } from '../content/content';
-import { detailFor, factsFit, type Detail } from '../layout/detail';
+import { mostSimilar } from '../content/scores';
+import { CHART, chartFits, chartNeeds, detailFor, factsFit, FACTS, type Detail } from '../layout/detail';
 import type { Box } from '../layout/layout';
 import { factRows, facts, icon, linkCount, spark } from './extras';
 import { make } from './make';
+import { radar } from './radar';
 
 export interface CardView {
   card: Card;
@@ -12,17 +14,33 @@ export interface CardView {
   /** Lines of facts, 0 when it has none, and whether they show. */
   rows: number;
   factsShown: boolean;
+  /** Height it takes to show its radar chart, 0 when it has none, and whether it shows. */
+  chartNeeds: number;
+  chartShown: boolean;
   shown: boolean;
 }
+
+/** In a narrower window the text wraps into the place of the chart, so there is no room for it. */
+const wide = matchMedia('(min-width: 760px)');
 
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
 export class Stage {
   private readonly views: CardView[] = [];
 
+  /** Cards with a chart above their inner cards. */
+  private readonly roomy = new Set<string>();
+  /** Every card with scores, in the order of the file. */
+  private readonly scored: Card[] = [];
+
   constructor(
     private readonly host: HTMLElement,
-    root: Card,
+    private readonly root: Card,
   ) {
+    const collect = (card: Card): void => {
+      if (card.scores) this.scored.push(card);
+      card.children.forEach(collect);
+    };
+    collect(root);
     this.add(root, undefined, 0);
   }
 
@@ -47,6 +65,11 @@ export class Stage {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
       }
+      const chartShown = chartFits(box.height, wide.matches ? view.chartNeeds : 0, view.chartShown);
+      if (chartShown !== view.chartShown) {
+        view.chartShown = chartShown;
+        dataset.chart = String(chartShown);
+      }
       dataset.focus = String(view.card.id === focusId);
       dataset.inner = String(view.parent?.card.id === focusId);
       dataset.outer = String(view.card.children.some((child) => child.id === focusId));
@@ -54,6 +77,11 @@ export class Stage {
       style.width = `${box.width}px`;
       style.height = `${box.height}px`;
     }
+  }
+
+  /** The extra height a card wants above its inner cards. */
+  headroom(id: string): number {
+    return wide.matches && this.roomy.has(id) ? CHART.room : 0;
   }
 
   /** The cards on screen, as of the last `draw`, for the debug overlay to read. */
@@ -83,6 +111,16 @@ export class Stage {
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
     if (card.children.length === 0) body.append(make('card-figure', card.label));
+    let needs = 0;
+    const { dimensions, dimensionsSource } = this.root;
+    if (card.scores && dimensions) {
+      needs = chartNeeds(rows, card.children.length);
+      if (card.children.length > 0) this.roomy.add(card.id);
+      const chart = radar(card, dimensions, mostSimilar(card, this.scored), dimensionsSource);
+      // Where the facts end. It takes no room in the column, so nothing else moves.
+      chart.style.top = `${(card.children.length > 0 ? FACTS.top : FACTS.top + rows * FACTS.row) - 36}px`;
+      body.append(chart);
+    }
     element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
@@ -91,7 +129,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, chartNeeds: needs, chartShown: false, shown: false };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

@@ -1,4 +1,4 @@
-import { heightForInner } from './layout';
+import { heightForInner, heightWithRoom } from './layout';
 
 /** How much a card shows: 0 title, 1 summary, 2 detail, 3 inner cards or the large measure. */
 export type Detail = 0 | 1 | 2 | 3;
@@ -33,4 +33,18 @@ export function factsFit(height: number, rows: number, shown: boolean): boolean 
   if (rows === 0) return false;
   const needed = FACTS.top + rows * FACTS.row + FACTS.below;
   return height >= (shown ? needed : needed + SLACK);
+}
+
+/** How high the radar chart is, and what a card with inner cards makes room for. */
+export const CHART = { height: 212, room: 216 };
+
+/** The height a card needs for its chart: below the facts, or above the inner cards. */
+export function chartNeeds(rows: number, innerCards: number): number {
+  if (innerCards > 0) return heightWithRoom(innerCards) + CHART.room;
+  return FACTS.top + rows * FACTS.row + CHART.height + FACTS.below;
+}
+
+/** Whether the chart fits, with the same slack. */
+export function chartFits(height: number, needs: number, shown: boolean): boolean {
+  return needs > 0 && height >= (shown ? needs : needs + SLACK);
 }

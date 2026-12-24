@@ -243,6 +243,17 @@ header, footer {
 .card-measure-bar { height: 6px; background: linear-gradient(var(--accent) 0 0) 0 0 / calc(100% * var(--value)) 100% no-repeat var(--line); }
 .card-source { font: 12px/24px var(--mono); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* The radar chart of a scored card. */
+.card-radar { position: absolute; width: min(420px, 100%); opacity: 0; visibility: hidden; transition: opacity 180ms, visibility 180ms; }
+.card[data-chart='true'] .card-radar { opacity: 1; visibility: visible; }
+.card-radar svg { display: block; width: 100%; height: auto; }
+.radar-ring { fill: none; stroke: var(--line); stroke-width: 1px; }
+.radar-name { font: 12px var(--mono); fill: var(--text-dim); }
+.radar-shape { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); stroke-width: 1.5px; }
+.radar-similar { fill: none; stroke: var(--text); stroke-width: 1.25px; stroke-dasharray: 4 3; }
+.radar-caption { font: 11px/16px var(--mono); color: var(--text-dim); overflow-wrap: anywhere; }
+.radar-like { color: var(--text); }
+
 .card-figure {
   /* At the bottom while there is room, otherwise right after the text. */
   margin-top: auto;

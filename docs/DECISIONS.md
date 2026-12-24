@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Cards can be compared on dimensions
+- A topic names three to six dimensions, and a scored card shows a radar chart with the most similar card dashed over it (smallest distance between scores, the earlier card on a tie).
+- Every score says whether it was measured or is our own judgement, and a measured one needs a source. Only this engine's own code is scored so far, because it can be counted.
+- A card with inner cards makes room above them only once they can still show their summaries. The room is given a pixel at a time, so nothing jumps.
+- Windows narrower than 760 px get no chart, because the text wraps into its place.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

@@ -71,6 +71,7 @@ const layoutAt = (at: number, read: (s: Spring) => number): Map<string, Box> =>
     ...size,
     zoom: at,
     openness: feel.openness,
+    headroom: (id) => stage.headroom(id),
     attention: (id) => (attention.get(id) ?? []).map(read),
   });
 

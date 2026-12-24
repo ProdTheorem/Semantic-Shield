@@ -1,29 +1,47 @@
 {
   "title": "Semantic-Shield",
-  "label": "1865 lines",
+  "label": "2059 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
   "kind": "folder",
+  "dimensions": [
+    "Length",
+    "Imports",
+    "Used by",
+    "Functions",
+    "Tests"
+  ],
+  "dimensionsSource": "Counted from src/ by scripts/code-topic-rules.ts",
   "children": [
     {
       "title": "main.ts",
-      "label": "265 lines",
-      "share": 0.142,
+      "label": "266 lines",
+      "share": 0.129,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
       "kind": "file",
+      "scores": {
+        "values": [
+          0.858,
+          1,
+          0,
+          1,
+          0
+        ],
+        "from": "measured"
+      },
       "source": "src/main.ts",
       "measures": [
         {
           "name": "This part",
-          "value": 0.142,
-          "label": "265 lines"
+          "value": 0.129,
+          "label": "266 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "1865 lines"
+          "label": "2059 lines"
         }
       ],
       "links": [
@@ -34,8 +52,8 @@
     },
     {
       "title": "content",
-      "label": "240 lines",
-      "share": 0.129,
+      "label": "324 lines",
+      "share": 0.157,
       "summary": "Loads a topic file and checks it before anything is drawn.",
       "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work.",
       "kind": "folder",
@@ -43,21 +61,31 @@
         {
           "key": "src/content/content.ts",
           "title": "content.ts",
-          "label": "65 lines",
-          "share": 0.035,
+          "label": "68 lines",
+          "share": 0.033,
           "summary": "Turns raw JSON into cards, or says what is wrong with it.",
           "detail": "Every text has a length limit, because the layout reserves space without reading it. Ids come from a card's position, so authors need not invent them.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.219,
+              0.267,
+              1,
+              0.15,
+              0.6
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/content/links.ts",
-            "src/content/extras.ts",
-            "src/content/fields.ts"
+            "src/content/scores.ts",
+            "src/content/extras.ts"
           ],
           "children": [
             {
               "title": "Card",
               "label": "11 lines",
-              "share": 0.006,
+              "share": 0.005,
               "summary": "One card: its texts, its links and the cards inside it.",
               "detail": "Everything the app knows about a topic is a tree of these. Cards can hold more cards, to any depth.",
               "kind": "function",
@@ -65,13 +93,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.169,
+                  "value": 0.162,
                   "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "65 lines"
+                  "label": "68 lines"
                 }
               ]
             },
@@ -86,13 +114,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.092,
+                  "value": 0.088,
                   "label": "6 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "65 lines"
+                  "label": "68 lines"
                 }
               ]
             }
@@ -102,15 +130,25 @@
           "key": "src/content/extras.ts",
           "title": "content/extras.ts",
           "label": "46 lines",
-          "share": 0.025,
+          "share": 0.022,
           "summary": "Reads the icon, the measured lines and the source of a card.",
           "detail": "All three are optional. A mistake in one names the card, because a wrong number that is quietly dropped is hard to notice.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.148,
+              0,
+              0.333,
+              0.15,
+              0.2
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "Kind",
               "label": "1 line",
-              "share": 0.001,
+              "share": 0,
               "summary": "The sorts of things a card can be about.",
               "detail": "A short, fixed list. Each one has its own icon, so a new kind means drawing a new icon too.",
               "kind": "function",
@@ -131,7 +169,7 @@
             {
               "title": "Measure",
               "label": "5 lines",
-              "share": 0.003,
+              "share": 0.002,
               "summary": "One measured line in an open card.",
               "detail": "It has a name, a bar and the number in words. The words are separate, so the bar can compare things with different units.",
               "kind": "function",
@@ -152,7 +190,7 @@
             {
               "title": "Extras",
               "label": "5 lines",
-              "share": 0.003,
+              "share": 0.002,
               "summary": "What a card can have besides its text.",
               "detail": "Kept apart from the text, because a card must make sense without any of them.",
               "kind": "function",
@@ -173,7 +211,7 @@
             {
               "title": "readExtras()",
               "label": "20 lines",
-              "share": 0.011,
+              "share": 0.01,
               "summary": "Checks the optional parts and reports what is wrong.",
               "detail": "A value outside 0 to 1 is refused, since a bar longer than its space would look like a drawing error.",
               "kind": "function",
@@ -196,16 +234,26 @@
         {
           "key": "src/content/fields.ts",
           "title": "fields.ts",
-          "label": "37 lines",
-          "share": 0.02,
+          "label": "38 lines",
+          "share": 0.018,
           "summary": "Knows every field a content file may use.",
           "detail": "An unknown field used to be ignored, and a misspelled \"children\" made whole cards disappear without a word.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.123,
+              0,
+              0.333,
+              0.2,
+              0
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "checkFields()",
               "label": "9 lines",
-              "share": 0.005,
+              "share": 0.004,
               "summary": "Stops at a field it does not know, and guesses what was meant.",
               "detail": "The guess is the field that takes the fewest letters to correct (edit distance). When nothing is close, it does not guess.",
               "kind": "function",
@@ -213,20 +261,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.243,
+                  "value": 0.237,
                   "label": "9 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "37 lines"
+                  "label": "38 lines"
                 }
               ]
             },
             {
               "title": "kind()",
               "label": "7 lines",
-              "share": 0.004,
+              "share": 0.003,
               "summary": "Says what a value is, in the words of an error message.",
               "detail": "\"Must be text, not a number\" helps an author more than \"needs a title\" when a title is there.",
               "kind": "function",
@@ -234,13 +282,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.189,
+                  "value": 0.184,
                   "label": "7 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "37 lines"
+                  "label": "38 lines"
                 }
               ]
             }
@@ -250,10 +298,20 @@
           "key": "src/content/links.ts",
           "title": "content/links.ts",
           "label": "38 lines",
-          "share": 0.02,
+          "share": 0.018,
           "summary": "Reads links between cards and works out the way back.",
           "detail": "Cards form a tree for layout and a graph for travel. An author writes a link once, and the target learns who points to it.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.123,
+              0.067,
+              0.167,
+              0.1,
+              0.4
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/content/content.ts"
           ],
@@ -261,7 +319,7 @@
             {
               "title": "Wanted",
               "label": "5 lines",
-              "share": 0.003,
+              "share": 0.002,
               "summary": "What an author wrote about links, before the names are looked up.",
               "detail": "Names can only be turned into cards when all cards exist, so they wait here until the whole file is read.",
               "kind": "function",
@@ -303,7 +361,7 @@
             {
               "title": "connect()",
               "label": "19 lines",
-              "share": 0.01,
+              "share": 0.009,
               "summary": "Turns keys into card ids and adds the backlinks.",
               "detail": "A link to a card that does not exist stops loading. Two cards that point at each other get one connection, not two.",
               "kind": "function",
@@ -326,15 +384,25 @@
         {
           "title": "problems.ts",
           "label": "18 lines",
-          "share": 0.01,
+          "share": 0.009,
           "summary": "Shows mistakes in content files on the page.",
           "detail": "They are in the console too, but someone writing a topic may never open it.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.058,
+              0,
+              0.167,
+              0.05,
+              0
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "showProblems()",
               "label": "18 lines",
-              "share": 0.01,
+              "share": 0.009,
               "summary": "Lists the mistakes, with a button to close the list.",
               "detail": "The topics that did load keep working behind it.",
               "kind": "function",
@@ -355,12 +423,130 @@
           ]
         },
         {
+          "key": "src/content/scores.ts",
+          "title": "scores.ts",
+          "label": "80 lines",
+          "share": 0.039,
+          "summary": "Reads the dimensions of a topic and the scores of its cards.",
+          "detail": "The top card names what cards are compared on. Each score says whether it was measured or is our own judgement, so one is never taken for the other.",
+          "kind": "file",
+          "scores": {
+            "values": [
+              0.258,
+              0.067,
+              0.333,
+              0.25,
+              0
+            ],
+            "from": "measured"
+          },
+          "links": [
+            "src/content/fields.ts"
+          ],
+          "children": [
+            {
+              "title": "Scores",
+              "label": "4 lines",
+              "share": 0.002,
+              "summary": "A card's value on each dimension, and where it comes from.",
+              "detail": "Values run from 0 to 1, in the order the top card names the dimensions.",
+              "kind": "function",
+              "source": "src/content/scores.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.05,
+                  "label": "4 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "80 lines"
+                }
+              ]
+            },
+            {
+              "title": "Scored",
+              "label": "5 lines",
+              "share": 0.002,
+              "summary": "The parts of a card that let it be compared.",
+              "detail": "Dimensions belong to the top card and scores to the cards inside it.",
+              "kind": "function",
+              "source": "src/content/scores.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.063,
+                  "label": "5 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "80 lines"
+                }
+              ]
+            },
+            {
+              "title": "readScored()",
+              "label": "15 lines",
+              "share": 0.007,
+              "summary": "Reads and checks the dimensions or scores of one card.",
+              "detail": "A wrong count, a value out of range or a measured score without a source is named, like every other mistake.",
+              "kind": "function",
+              "source": "src/content/scores.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.188,
+                  "label": "15 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "80 lines"
+                }
+              ]
+            },
+            {
+              "title": "mostSimilar()",
+              "label": "15 lines",
+              "share": 0.007,
+              "summary": "Finds the card whose scores are closest.",
+              "detail": "It only measures the distance between numbers, so it works for any subject. The earlier card wins a tie.",
+              "kind": "function",
+              "source": "src/content/scores.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.188,
+                  "label": "15 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "80 lines"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "title": "topics.ts",
           "label": "36 lines",
-          "share": 0.019,
+          "share": 0.017,
           "summary": "Loads every topic on its own.",
           "detail": "One broken file used to stop them all. Keeping a fault where it happens is called fault isolation.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.116,
+              0.067,
+              0.167,
+              0.15,
+              0.467
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/content/content.ts"
           ],
@@ -389,7 +575,7 @@
             {
               "title": "loadTopics()",
               "label": "13 lines",
-              "share": 0.007,
+              "share": 0.006,
               "summary": "Reads all files, one at a time.",
               "detail": "A mistake is caught per file, so the next one still loads.",
               "kind": "function",
@@ -410,7 +596,7 @@
             {
               "title": "chooseTopic()",
               "label": "11 lines",
-              "share": 0.006,
+              "share": 0.005,
               "summary": "Picks the topic to show.",
               "detail": "The asked-for one comes first. If it is broken, another is shown and the page says so.",
               "kind": "function",
@@ -435,7 +621,7 @@
     {
       "title": "input",
       "label": "45 lines",
-      "share": 0.024,
+      "share": 0.022,
       "summary": "Makes pinches from different browsers look the same.",
       "detail": "Browsers disagree about what a pinch is. Sorting that out here means the rest of the app has one code path and one feel.",
       "kind": "folder",
@@ -443,15 +629,25 @@
         {
           "title": "ctrl-key.ts",
           "label": "7 lines",
-          "share": 0.004,
+          "share": 0.003,
           "summary": "Tells real Ctrl + scroll apart from a trackpad pinch.",
           "detail": "Browsers report both the same way, yet they should behave differently: a step of real scrolling is always meant, a tiny pinch may be a slip.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.023,
+              0,
+              0.167,
+              0.05,
+              0
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "watchCtrlKey()",
               "label": "7 lines",
-              "share": 0.004,
+              "share": 0.003,
               "summary": "Tells whether the Ctrl key is really held down.",
               "detail": "Browsers also set ctrlKey on the wheel events they make up for a pinch, so the event alone cannot tell the two apart.",
               "kind": "function",
@@ -474,15 +670,25 @@
         {
           "title": "safari-pinch.ts",
           "label": "38 lines",
-          "share": 0.02,
+          "share": 0.018,
           "summary": "Translates Safari's own pinch events into the ones others send.",
           "detail": "Only Safari has gesture events. Turning them into Ctrl + wheel events avoids a second way of zooming that would feel different.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.123,
+              0,
+              0.167,
+              0.15,
+              0.267
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "wheelDelta()",
               "label": "1 line",
-              "share": 0.001,
+              "share": 0,
               "summary": "The scroll amount Chrome would report for the same pinch.",
               "detail": "Safari gives a scale and Chrome a scroll distance. A logarithm turns one into the other, so a pinch travels equally far in both.",
               "kind": "function",
@@ -503,7 +709,7 @@
             {
               "title": "translateSafariPinch()",
               "label": "31 lines",
-              "share": 0.017,
+              "share": 0.015,
               "summary": "Sends a wheel event for every Safari pinch on the cards.",
               "detail": "Cancelling the gesture stops the page from zooming too. A pinch elsewhere is left alone, so people can still magnify the page.",
               "kind": "function",
@@ -527,8 +733,8 @@
     },
     {
       "title": "layout",
-      "label": "92 lines",
-      "share": 0.049,
+      "label": "107 lines",
+      "share": 0.052,
       "summary": "Shares the space between cards, without reading their text.",
       "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show.",
       "kind": "folder",
@@ -536,11 +742,21 @@
         {
           "key": "src/layout/detail.ts",
           "title": "detail.ts",
-          "label": "22 lines",
-          "share": 0.012,
+          "label": "30 lines",
+          "share": 0.015,
           "summary": "Decides how much a card shows at a given height.",
           "detail": "Gaining a detail takes a little more height than keeping it (hysteresis), so nothing flickers when a card rests on the edge.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.097,
+              0.067,
+              0.333,
+              0.25,
+              0
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/layout/layout.ts"
           ],
@@ -548,7 +764,7 @@
             {
               "title": "Detail",
               "label": "1 line",
-              "share": 0.001,
+              "share": 0,
               "summary": "Four levels: title, summary, detail, then inner cards.",
               "detail": "A number, so levels can be compared. A card without inner cards shows its measure large at the last level.",
               "kind": "function",
@@ -556,13 +772,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.045,
+                  "value": 0.033,
                   "label": "1 line"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "22 lines"
+                  "label": "30 lines"
                 }
               ]
             },
@@ -577,20 +793,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.182,
+                  "value": 0.133,
                   "label": "4 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "22 lines"
+                  "label": "30 lines"
                 }
               ]
             },
             {
               "title": "detailFor()",
               "label": "7 lines",
-              "share": 0.004,
+              "share": 0.003,
               "summary": "Picks the detail that fits a height, given what is shown now.",
               "detail": "It remembers the previous level, so a card resting right on a threshold cannot flicker between two.",
               "kind": "function",
@@ -598,20 +814,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.318,
+                  "value": 0.233,
                   "label": "7 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "22 lines"
+                  "label": "30 lines"
                 }
               ]
             },
             {
               "title": "factsFit()",
               "label": "5 lines",
-              "share": 0.003,
+              "share": 0.002,
               "summary": "Whether the measured lines fit, with the same slack.",
               "detail": "They need room between the text and the large measure. The slack keeps them from flickering at the edge.",
               "kind": "function",
@@ -619,13 +835,55 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.227,
+                  "value": 0.167,
                   "label": "5 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "22 lines"
+                  "label": "30 lines"
+                }
+              ]
+            },
+            {
+              "title": "chartNeeds()",
+              "label": "4 lines",
+              "share": 0.002,
+              "summary": "The height a card needs before its chart can show.",
+              "detail": "A card without inner cards puts the chart below its facts, and one with them makes room above.",
+              "kind": "function",
+              "source": "src/layout/detail.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.133,
+                  "label": "4 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "30 lines"
+                }
+              ]
+            },
+            {
+              "title": "chartFits()",
+              "label": "3 lines",
+              "share": 0.001,
+              "summary": "Whether the chart fits, with slack.",
+              "detail": "The same hysteresis as for the other facts, so it cannot flicker.",
+              "kind": "function",
+              "source": "src/layout/detail.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.1,
+                  "label": "3 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "30 lines"
                 }
               ]
             }
@@ -634,11 +892,21 @@
         {
           "key": "src/layout/layout.ts",
           "title": "layout.ts",
-          "label": "70 lines",
-          "share": 0.038,
+          "label": "77 lines",
+          "share": 0.037,
           "summary": "Works out a box for every card from the zoom and the focus.",
           "detail": "It is a pure calculation on the shape of the tree, so it can be run for where the cards are and for where they are heading.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.248,
+              0,
+              1,
+              0.3,
+              0.6
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "Shape",
@@ -651,20 +919,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.057,
+                  "value": 0.052,
                   "label": "4 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
                 }
               ]
             },
             {
               "title": "Box",
               "label": "7 lines",
-              "share": 0.004,
+              "share": 0.003,
               "summary": "Where a card lies on the stage, and how deep it sits.",
               "detail": "The one result of the layout. Cards, link lines and the debug overlay are all drawn from it.",
               "kind": "function",
@@ -672,19 +940,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.1,
+                  "value": 0.091,
                   "label": "7 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
                 }
               ]
             },
             {
               "title": "LayoutInput",
-              "label": "8 lines",
+              "label": "9 lines",
               "share": 0.004,
               "summary": "What the layout depends on: size, zoom, focus and openness.",
               "detail": "Nothing else goes in, so the same input always gives the same picture.",
@@ -693,20 +961,41 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.114,
-                  "label": "8 lines"
+                  "value": 0.117,
+                  "label": "9 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
+                }
+              ]
+            },
+            {
+              "title": "heightWithRoom()",
+              "label": "3 lines",
+              "share": 0.001,
+              "summary": "The height at which a card can make room for a chart.",
+              "detail": "Its inner cards first get enough height to show their summaries, so a chart never takes it from them.",
+              "kind": "function",
+              "source": "src/layout/layout.ts",
+              "measures": [
+                {
+                  "name": "This part",
+                  "value": 0.039,
+                  "label": "3 lines"
+                },
+                {
+                  "name": "The whole file",
+                  "value": 1,
+                  "label": "77 lines"
                 }
               ]
             },
             {
               "title": "heightForInner()",
               "label": "3 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "The height a card needs to show its inner cards' titles.",
               "detail": "Inner cards only appear once their titles fit. Short windows scroll rather than cut titles off.",
               "kind": "function",
@@ -714,20 +1003,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.043,
+                  "value": 0.039,
                   "label": "3 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
                 }
               ]
             },
             {
               "title": "shareHeight()",
               "label": "17 lines",
-              "share": 0.009,
+              "share": 0.008,
               "summary": "Divides a fixed height between cards by their attention.",
               "detail": "The result always adds up to the total: space is moved, never created. That is what makes a growing card push its neighbours.",
               "kind": "function",
@@ -735,19 +1024,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.243,
+                  "value": 0.221,
                   "label": "17 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
                 }
               ]
             },
             {
               "title": "computeLayout()",
-              "label": "25 lines",
+              "label": "27 lines",
               "share": 0.013,
               "summary": "Places the whole tree, from the topic down to the last card.",
               "detail": "As the zoom passes a level, the focused card takes over its parent's space, header and margins included.",
@@ -756,13 +1045,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.357,
-                  "label": "25 lines"
+                  "value": 0.351,
+                  "label": "27 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "70 lines"
+                  "label": "77 lines"
                 }
               ]
             }
@@ -773,7 +1062,7 @@
     {
       "title": "motion",
       "label": "21 lines",
-      "share": 0.011,
+      "share": 0.01,
       "summary": "Smooths every movement, without knowing what a card is.",
       "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it.",
       "kind": "folder",
@@ -782,15 +1071,25 @@
           "key": "src/motion/spring.ts",
           "title": "spring.ts",
           "label": "21 lines",
-          "share": 0.011,
+          "share": 0.01,
           "summary": "A critically damped spring that can be interrupted.",
           "detail": "Unlike a timed animation it has no start and end, only a value, a speed and a target that may change at any moment.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.068,
+              0,
+              0.333,
+              0.1,
+              0.2
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "Spring",
               "label": "5 lines",
-              "share": 0.003,
+              "share": 0.002,
               "summary": "A value that glides towards a target and keeps its speed.",
               "detail": "Keeping the speed is what lets you turn around halfway without a jolt.",
               "kind": "function",
@@ -811,7 +1110,7 @@
             {
               "title": "spring()",
               "label": "1 line",
-              "share": 0.001,
+              "share": 0,
               "summary": "Makes a spring at rest on a value.",
               "detail": "One spring holds the zoom, and one more each inner card's share of attention.",
               "kind": "function",
@@ -832,7 +1131,7 @@
             {
               "title": "step()",
               "label": "13 lines",
-              "share": 0.007,
+              "share": 0.006,
               "summary": "Moves a spring forward in time and says if it still moves.",
               "detail": "It uses the exact solution, so the path is the same at 60 and 120 frames per second.",
               "kind": "function",
@@ -857,7 +1156,7 @@
     {
       "title": "navigation",
       "label": "170 lines",
-      "share": 0.091,
+      "share": 0.083,
       "summary": "Knows where you are heading: how deep, and into which card.",
       "detail": "It only sets targets and leaves the moving to the springs. That keeps it free of timing, and easy to test.",
       "kind": "folder",
@@ -865,10 +1164,20 @@
         {
           "title": "journey.ts",
           "label": "68 lines",
-          "share": 0.036,
+          "share": 0.033,
           "summary": "Travels along a link and remembers the way back.",
           "detail": "A jump would lose your place, so it goes out until both ends share a view, across, and in again.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.219,
+              0.067,
+              0.167,
+              0.3,
+              1
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/navigation/navigator.ts"
           ],
@@ -876,7 +1185,7 @@
             {
               "title": "Journey",
               "label": "62 lines",
-              "share": 0.033,
+              "share": 0.03,
               "summary": "A trip in stages that can be turned around at any moment.",
               "detail": "Each stage begins before the last one has quite ended, so it never halts. Zooming by hand takes over completely.",
               "kind": "function",
@@ -900,10 +1209,20 @@
           "key": "src/navigation/navigator.ts",
           "title": "navigator.ts",
           "label": "102 lines",
-          "share": 0.055,
+          "share": 0.05,
           "summary": "Holds the zoom level and which card has the focus at each.",
           "detail": "Pinching, the keys, clicking and journeys all change this one state, so they cannot disagree about where you are.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.329,
+              0.067,
+              0.333,
+              0.75,
+              0.6
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/layout/layout.ts"
           ],
@@ -932,7 +1251,7 @@
             {
               "title": "Navigator",
               "label": "97 lines",
-              "share": 0.052,
+              "share": 0.047,
               "summary": "Turns pinches and keys into a zoom to glide to.",
               "detail": "Levels pull gently: movement slows near a clear level and is quicker in between, so a card seems to draw you in.",
               "kind": "function",
@@ -956,20 +1275,30 @@
     },
     {
       "title": "view",
-      "label": "1032 lines",
-      "share": 0.553,
+      "label": "1126 lines",
+      "share": 0.547,
       "summary": "Draws the page: cards, links, path and controls.",
-      "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 2 smaller ones are not shown.",
+      "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 3 smaller ones are not shown.",
       "kind": "folder",
       "children": [
         {
           "key": "src/view/controls.ts",
           "title": "controls.ts",
           "label": "55 lines",
-          "share": 0.029,
+          "share": 0.027,
           "summary": "The Feel sliders, and remembering their settings.",
           "detail": "The right speed and softness cannot be worked out, only felt, so they can be tuned while the app runs.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.177,
+              0,
+              0.167,
+              0.1,
+              0
+            ],
+            "from": "measured"
+          },
           "children": [
             {
               "title": "Feel",
@@ -1016,7 +1345,7 @@
             {
               "title": "buildControls()",
               "label": "29 lines",
-              "share": 0.016,
+              "share": 0.014,
               "summary": "Builds the sliders and a reset button.",
               "detail": "A slider changes the settings directly, so you feel the difference at once.",
               "kind": "function",
@@ -1039,10 +1368,20 @@
         {
           "title": "debug.ts",
           "label": "284 lines",
-          "share": 0.152,
+          "share": 0.138,
           "summary": "An overlay that shows the engine at work, on the D key.",
           "detail": "Smoothness is a pass or fail goal, so frame times, the spring and the switching heights can be watched live.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.916,
+              0.267,
+              0.167,
+              1,
+              0
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/view/stage.ts",
             "src/layout/layout.ts",
@@ -1052,7 +1391,7 @@
             {
               "title": "DebugOverlay",
               "label": "258 lines",
-              "share": 0.138,
+              "share": 0.125,
               "summary": "Draws graphs and rulers on a canvas over the cards.",
               "detail": "It only reads state. While it is off there is no canvas and no history, and a frame costs one check.",
               "kind": "function",
@@ -1076,10 +1415,20 @@
           "key": "src/view/extras.ts",
           "title": "view/extras.ts",
           "label": "64 lines",
-          "share": 0.034,
+          "share": 0.031,
           "summary": "Draws icons, tiny charts, measured lines and link counts.",
           "detail": "Icons, tiny charts and link counts let a closed card say something before you open it.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.206,
+              0.2,
+              0.167,
+              0.3,
+              0.2
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/content/content.ts",
             "src/content/extras.ts"
@@ -1109,7 +1458,7 @@
             {
               "title": "sparkValues()",
               "label": "7 lines",
-              "share": 0.004,
+              "share": 0.003,
               "summary": "Works out what the tiny chart in a closed card shows.",
               "detail": "A missing number stays missing. Drawn as zero, it would say something that is not true.",
               "kind": "function",
@@ -1130,7 +1479,7 @@
             {
               "title": "spark()",
               "label": "13 lines",
-              "share": 0.007,
+              "share": 0.006,
               "summary": "Draws the tiny chart: the measured lines, or the cards inside.",
               "detail": "It draws nothing with fewer than two numbers, and fades when the inner cards appear, because they say the same thing better.",
               "kind": "function",
@@ -1216,10 +1565,20 @@
         {
           "title": "view/links.ts",
           "label": "176 lines",
-          "share": 0.094,
+          "share": 0.085,
           "summary": "Draws the links of the card in focus, with names to follow.",
           "detail": "Only one card's links show at a time. All links at once would bury the cards.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.568,
+              0.133,
+              0.167,
+              0.8,
+              0
+            ],
+            "from": "measured"
+          },
           "links": [
             "src/layout/layout.ts",
             "src/content/content.ts"
@@ -1228,7 +1587,7 @@
             {
               "title": "LinkLayer",
               "label": "145 lines",
-              "share": 0.078,
+              "share": 0.07,
               "summary": "Lines along the right side, and a button for each link.",
               "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard.",
               "kind": "function",
@@ -1249,31 +1608,44 @@
           ]
         },
         {
-          "title": "palette.ts",
-          "label": "33 lines",
-          "share": 0.018,
-          "summary": "Switches between the colour palettes and remembers yours.",
-          "detail": "The colours live only in the style sheet. This file just says which set is on.",
+          "title": "radar.ts",
+          "label": "57 lines",
+          "share": 0.028,
+          "summary": "Draws a card's scores as a radar chart.",
+          "detail": "The most similar card is dashed over it, and the chart reads out every value to a screen reader.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.184,
+              0.133,
+              0.167,
+              0.3,
+              0
+            ],
+            "from": "measured"
+          },
+          "links": [
+            "src/content/content.ts"
+          ],
           "children": [
             {
-              "title": "buildPalettePicker()",
-              "label": "22 lines",
-              "share": 0.012,
-              "summary": "Applies the saved palette and builds one swatch for each.",
-              "detail": "Each swatch wears its own palette, so no colour is written down twice.",
+              "title": "radar()",
+              "label": "29 lines",
+              "share": 0.014,
+              "summary": "Builds the chart of one card.",
+              "detail": "Colours come from the page, so every palette works, and the caption says whether the scores were measured.",
               "kind": "function",
-              "source": "src/view/palette.ts",
+              "source": "src/view/radar.ts",
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.667,
-                  "label": "22 lines"
+                  "value": 0.509,
+                  "label": "29 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "33 lines"
+                  "label": "57 lines"
                 }
               ]
             }
@@ -1282,20 +1654,30 @@
         {
           "key": "src/view/stage.ts",
           "title": "stage.ts",
-          "label": "84 lines",
-          "share": 0.045,
+          "label": "112 lines",
+          "share": 0.054,
           "summary": "Puts every card in the page and moves it to its box.",
           "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap.",
           "kind": "file",
+          "scores": {
+            "values": [
+              0.361,
+              0.467,
+              0.333,
+              0.3,
+              0
+            ],
+            "from": "measured"
+          },
           "links": [
-            "src/view/extras.ts",
             "src/layout/detail.ts",
-            "src/layout/layout.ts"
+            "src/view/extras.ts",
+            "src/content/scores.ts"
           ],
           "children": [
             {
               "title": "CardView",
-              "label": "9 lines",
+              "label": "11 lines",
               "share": 0.005,
               "summary": "A card's element and what it currently shows.",
               "detail": "The remembered detail level is what hysteresis compares against.",
@@ -1304,20 +1686,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.107,
-                  "label": "9 lines"
+                  "value": 0.098,
+                  "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "84 lines"
+                  "label": "112 lines"
                 }
               ]
             },
             {
               "title": "Stage",
-              "label": "70 lines",
-              "share": 0.038,
+              "label": "94 lines",
+              "share": 0.046,
               "summary": "Draws one frame of cards from the boxes of the layout.",
               "detail": "It writes a detail level or visibility only when it changes, and lets the style sheet fade text in and out.",
               "kind": "function",
@@ -1325,13 +1707,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.833,
-                  "label": "70 lines"
+                  "value": 0.839,
+                  "label": "94 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "84 lines"
+                  "label": "112 lines"
                 }
               ]
             }
@@ -1339,22 +1721,32 @@
         },
         {
           "title": "style.css",
-          "label": "301 lines",
-          "share": 0.161,
+          "label": "310 lines",
+          "share": 0.151,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
           "kind": "file",
+          "scores": {
+            "values": [
+              1,
+              0,
+              0.167,
+              0,
+              0
+            ],
+            "from": "measured"
+          },
           "source": "src/view/style.css",
           "measures": [
             {
               "name": "This part",
-              "value": 0.292,
-              "label": "301 lines"
+              "value": 0.275,
+              "label": "310 lines"
             },
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "1032 lines"
+              "label": "1126 lines"
             }
           ]
         }

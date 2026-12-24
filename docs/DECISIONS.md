@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · Near and far, and arriving (Claude, ProdTheorem away)
+ProdTheorem asked for more visible progress and gave creative freedom, within Instrument and Brackets.
+- **The card in focus is nearer, by light and line instead of shadow:** a whole thin frame, light from its upper edge and a ruler along the lower one. The rows at rest have dimmer summaries. This is **visual hierarchy**: what is brightest is read first. The light is faint enough for all text on it to keep a contrast of 4.5:1.
+- **Every line is a scale.** The share bar runs along ten marks, and numbers beside the cards show which card in the list you are at.
+- **The columns of a list are set together,** as wide as its longest label needs, so rows line up without a fixed table.
+- **Movement on arrival is CSS that answers a state,** never a script per frame, and never repeats. The bars run up once their card has room for them, not when a timer says so.
+- **Link lines are uncovered from the card outwards** with a clip instead of the usual dash trick, because dashed lines need their dashes. While you travel along a link a small light runs along its line, and runs the other way when you return.
+- **The controls are one strip.** Anything added to the header becomes a cell in it.
+
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:
 - **The tiny chart in a closed card needs no new data.** It compares the inner cards by their `share`, or shows the card's own measured lines. An inner card without a number is a dim mark, so it never looks like zero.

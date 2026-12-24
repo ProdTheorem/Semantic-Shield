@@ -210,7 +210,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   position: absolute;
   inset: 0;
   border: 1px solid var(--frame);
-  background: linear-gradient(var(--glow), transparent 200px);
+  background: linear-gradient(var(--glow), transparent 140px);
   opacity: 0;
   transition: opacity 260ms;
 }
@@ -395,6 +395,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .link-line[data-back='true'] { stroke-dasharray: 4 4; }
 .link-glow { fill: none; stroke: var(--accent); stroke-width: 7px; stroke-linecap: round; opacity: 0; transition: opacity 150ms; }
 .link-glow[data-shown='true'] { opacity: 0.13; transition: opacity 400ms 350ms; }
+/* Here the names and lines lie over the cards, and a glow would only make the text under it harder to read. */
+@media (max-width: 1015px) { .link-glow { display: none; } }
 /* A small light that runs along the line once while you travel. */
 .link-light {
   fill: none;

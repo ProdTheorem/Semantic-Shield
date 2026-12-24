@@ -6,7 +6,11 @@ const NEAR = 0.1;
 interface Trip {
   from: Place;
   to: Place;
+  /** False for a move through the browser's history, which leaves no way back of its own. */
+  link?: boolean;
 }
+
+const same = (a: Place | undefined, b: Place | undefined): boolean => a?.id === b?.id && a?.level === b?.level;
 
 /**
  * Travels along links: out until both ends share a view, across, then in. Like the navigator it only
@@ -42,19 +46,20 @@ export class Journey {
    * Escape does the same as when you were there before.
    */
   visit(to: Place, cameFrom: Place | undefined, direct = false): void {
+    // Back over the last link is the same as Escape.
+    const returns = this.wayBack && same(this.wayBack, to) && this.back(direct);
     this.remember(to, cameFrom);
-    this.travel({ from: this.nav.place(), to }, to, direct);
+    if (!returns) this.travel({ from: this.nav.place(), to, link: false }, to, direct);
   }
 
   /** Makes the way back right for being at a place in the browser's history. */
   remember(at: Place, cameFrom: Place | undefined): void {
-    const left = this.followed.findIndex(({ from }) => from.id === at.id && from.level === at.level);
+    const left = this.followed.findIndex(({ from }) => same(from, at));
     if (left >= 0) this.followed.length = left;
     // Without a way back, forget every link that Escape would still return along from this level.
     const deepest = cameFrom ? at.level : at.level - 1;
     while ((this.followed.at(-1)?.to.level ?? -1) > deepest) this.followed.pop();
-    const last = this.followed.at(-1)?.from;
-    if (cameFrom && (last?.id !== cameFrom.id || last.level !== cameFrom.level)) {
+    if (cameFrom && !same(this.followed.at(-1)?.from, cameFrom)) {
       this.followed.push({ from: cameFrom, to: { ...at } });
     }
   }
@@ -99,6 +104,10 @@ export class Journey {
   interrupt(): void {
     const { id, level } = this.nav.place();
     const last = this.followed.at(-1);
+    // Broken off before leaving on the way back: that link has still been followed.
+    if (this.trip && this.trip.link !== false && this.trip !== last && same(this.trip.to, { id, level })) {
+      this.followed.push(this.trip);
+    }
     // Broken off before leaving: there is nothing to return to.
     if (last && this.trip === last && last.from.id === id && last.from.level === level) this.followed.pop();
     this.stages = [];

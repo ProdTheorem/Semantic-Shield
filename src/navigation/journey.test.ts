@@ -177,3 +177,33 @@ it('has no way back where the history says there was none', () => {
   finish();
   expect(journey.returnsTo).toBeUndefined();
 });
+
+it('still returns to the right card when an Escape is broken off before leaving', () => {
+  journey.follow('0.1.0');
+  finish();
+  journey.follow('0.0.0');
+  finish();
+  journey.back();
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual({ id: '0.0.0', level: 1 });
+  expect(journey.returnsTo).toBe('0.1.0');
+});
+
+it('does not take a visit from the history for a link when it is broken off', () => {
+  journey.visit(to, undefined);
+  while (nav.place().id !== to.id || nav.place().level !== to.level) journey.advance(0);
+  journey.interrupt();
+  expect(nav.place()).toEqual(to);
+  expect(journey.returnsTo).toBeUndefined();
+});
+
+it('still returns to the right card when going back in the history is broken off before leaving', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit(from, undefined);
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual(to);
+  expect(journey.returnsTo).toBe(from.id);
+});

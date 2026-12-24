@@ -265,35 +265,42 @@ test('criterion 1 holds while the address changes, with Back and Forward', async
   await watchAddress(page);
   await page.goto('/?topic=swedish-pancakes#ingredients/~butter');
   await page.waitForTimeout(900);
-  const recording = page.evaluate(
-    () =>
-      new Promise<{ frames: number[]; moved: number }>((resolve) => {
-        const card = document.querySelector('[data-id="0.0"]') as HTMLElement;
-        const frames: number[] = [];
-        const heights = new Set<number>();
-        const start = performance.now();
-        let last = start;
-        const watch = (now: number): void => {
-          frames.push(now - last);
-          last = now;
-          heights.add(Math.round(card.getBoundingClientRect().height));
-          if (now - start < 8000) requestAnimationFrame(watch);
-          else resolve({ frames: frames.slice(1), moved: heights.size });
-        };
-        requestAnimationFrame(watch);
-      }),
-  );
+  await page.evaluate(() => {
+    const card = document.querySelector('[data-id="0.0"]') as HTMLElement;
+    const record = { frames: [] as number[], heights: [] as number[] };
+    Object.assign(window, { record });
+    let last = performance.now();
+    const watch = (now: number): void => {
+      record.frames.push(now - last);
+      last = now;
+      record.heights.push(Math.round(card.getBoundingClientRect().height));
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  const waits: number[] = [];
+  // Until the cards are at rest, there is no entry to go back from.
+  const move = async (act: () => Promise<unknown>, card: string): Promise<void> => {
+    const start = Date.now();
+    await act();
+    await at(page, card);
+    waits.push(Date.now() - start);
+    // Back and Forward change the address first and move after. Little rest, which would flatter the result.
+    await page.waitForTimeout(Math.max(100, 1500 - (Date.now() - start)));
+  };
+  const [butter, eggs] = ['ingredients/~butter', 'make-the-batter/~eggs-and-butter'];
   for (let round = 0; round < 2; round++) {
-    await link(page, 'Go to Eggs and melted butter').click();
-    await page.waitForTimeout(1000);
-    await page.goBack();
-    await page.waitForTimeout(1000);
-    await page.goForward();
-    await page.waitForTimeout(1000);
-    await press(page, 'Escape');
-    await page.waitForTimeout(1000);
+    await move(() => link(page, 'Go to Eggs and melted butter').click(), eggs);
+    await move(() => page.goBack(), butter);
+    await move(() => page.goForward(), eggs);
+    await move(() => press(page, 'Escape'), butter);
   }
-  const { frames, moved } = await recording;
+  const { frames, heights } = await page.evaluate(
+    () => (window as unknown as { record: { frames: number[]; heights: number[] } }).record,
+  );
+  frames.shift();
+  const moved = new Set(heights).size;
+  console.log(`address: written ${waits[0]} and ${waits[4]} ms after clicking a link`);
   const count = (await changes(page)).length;
   frames.sort((a, b) => a - b);
   const quick = frames.filter((ms) => ms <= 20).length / frames.length;

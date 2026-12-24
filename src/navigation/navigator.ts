@@ -75,9 +75,13 @@ export class Navigator {
     if (index >= 0 && index < card.children.length) this.focus.set(card.id, index);
   }
 
-  /** Forgets which cards had the focus further in, on an earlier visit. Where you are now stays. */
-  forgetDeeper(): void {
-    const here = new Set(this.path().map(({ id }) => id));
+  /**
+   * Forgets which cards had the focus further in, on an earlier visit. Where you are now stays, and so
+   * does the way to the card `towards`, but not what was open inside that one.
+   */
+  forgetDeeper(towards?: string): void {
+    const way = towards === undefined ? [] : this.pathTo(towards).slice(0, -1);
+    const here = new Set([...this.path(), ...way].map(({ id }) => id));
     for (const id of this.focus.keys()) if (!here.has(id)) this.focus.delete(id);
   }
 

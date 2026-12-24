@@ -12,9 +12,9 @@
       "links": ["bridge"]
     },
     {
-      "kind": "person", "title": "The people", "label": "5 people",
+      "kind": "person", "title": "The people", "label": "the team",
       "summary": "A star who also ran the shoot, and the people beside him.",
-      "detail": "Move closer to meet the star, the co-director, the leading actress and the camera crew.",
+      "detail": "Keaton directed it together with one of his gag writers, and played opposite Marion Mack. Two cameramen filmed it.",
       "children": [
         {
           "key": "keaton", "kind": "person", "title": "Buster Keaton", "label": "5 jobs",
@@ -26,7 +26,7 @@
         {
           "kind": "person", "title": "Clyde Bruckman", "label": "co-director",
           "summary": "A gag writer who became one of Keaton's main partners.",
-          "source": "Wikipedia, Clyde Bruckman",
+          "source": "Wikipedia, San Francisco Silent Film Festival",
           "detail": "He started out as a sports writer. Keaton said it was Bruckman who handed him a raider's book about the chase, and the two then directed the film together.",
           "links": ["raid"]
         },
@@ -40,7 +40,7 @@
         {
           "kind": "step", "title": "The camera", "label": "cameramen",
           "summary": "Bert Haines and Dev Jennings filmed real trains on real track.",
-          "source": "San Francisco Silent Film Festival",
+          "source": "Wikipedia, Oregon Encyclopedia",
           "detail": "For parts of the chase the camera rode on a flatcar on a second track, moving alongside. No model trains and no projected backgrounds were used.",
           "links": ["one-chance"]
         }
@@ -104,7 +104,7 @@
               "key": "stick", "kind": "scene", "title": "The tiny stick", "label": "kindling",
               "summary": "Asked to feed the fire, she picks a very small piece of wood.",
               "source": "Filmsite's plot description",
-              "detail": "He mocks her by handing her a smaller one, and she puts that in too. He grabs her throat and shakes her in mock fury, then at once kisses her."
+              "detail": "Johnnie mocks her by handing her an even smaller one, and she puts that in too. He pretends to throttle her, then at once kisses her."
             }
           ]
         },
@@ -115,15 +115,15 @@
           "children": [
             {
               "kind": "step", "title": "Built to fall", "label": "215 feet",
-              "summary": "A trestle bridge made for one collapse.",
+              "summary": "A 215-foot-long trestle bridge, built for one collapse.",
               "source": "Oregon Encyclopedia",
               "detail": "The crew put it up across the Row River in Oregon and designed it to give way under the train. In the story it is called the Rock River Bridge.",
               "links": ["cost"]
             },
             {
               "key": "one-chance", "kind": "step", "title": "One chance", "label": "6 cameras",
-              "summary": "Rebuilding would have cost too much, so it had to work first time.",
-              "source": "San Francisco Silent Film Festival, TCM",
+              "summary": "There was only one chance to film the wreck.",
+              "source": "SF Silent Film Festival, TCM, Wikipedia",
               "detail": "Thousands of people came to watch on a day the town made a holiday. A dummy sat in the driver's cab. The engine stayed in the river until it was cut up for scrap in the Second World War."
             }
           ]
@@ -144,7 +144,7 @@
         },
         {
           "kind": "number", "title": "Money in and out", "label": "under $500,000",
-          "summary": "That is what it took at American cinemas.",
+          "summary": "It took less than $500,000 at American cinemas.",
           "measures": [{ "name": "First budget", "value": 0.533, "label": "$400,000" }, { "name": "Final cost", "value": 1, "label": "$750,000" }, { "name": "US takings", "value": 0.632, "label": "about $474,000" }],
           "source": "Oregon Encyclopedia, Wikipedia",
           "detail": "The budget began at $400,000 and ended near $750,000. Accidents and fires added to it, and so did a stop of some weeks when smoke from fires filled the air.",

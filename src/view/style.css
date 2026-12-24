@@ -176,6 +176,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 #stage.dragging, #stage.dragging::before { cursor: grabbing; }
 #stage.galaxy > .card[data-id='0'] { background: none; }
 #stage.galaxy > .card[data-id='0']::before, #stage.galaxy > .card[data-id='0']::after, #stage.galaxy:not(.measuring) > .card[data-id='0'] > * { display: none; }
+.card[data-sky='card'] .card-head { width: calc((100% - 28px * var(--head-scale, 1)) / var(--head-scale, 1)); left: calc(14px * var(--head-scale, 1)); transform: scale(var(--head-scale, 1)); transform-origin: 0 0; }
 .card[data-sky='card'] .card-head { grid-template-columns: [icon] auto [title] 1fr [label] auto !important; }
 .card[data-sky='card'] :is(.card-spark, .card-links) { display: none; }
 /* As wide as OPEN_WIDTH in stage.ts, less the edges of a card. */

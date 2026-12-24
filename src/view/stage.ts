@@ -23,6 +23,8 @@ export interface CardView {
   openSize: OpenSize;
   narrow: boolean;
   tight: boolean;
+  /** Below 1 its title is drawn smaller, because the galaxy only fits the window with smaller cards. */
+  headScale: number;
 }
 
 /** Up to this width a card inside another is a round dot. */
@@ -117,6 +119,11 @@ export class Stage {
         view.tight = tight;
         dataset.tight = String(tight);
       }
+      const headScale = settled < IN_LIST && box.depth === 1 ? Math.min(1, box.width / Math.max(1, view.titleWidth)) : 1;
+      if (headScale !== view.headScale) {
+        view.headScale = headScale;
+        style.setProperty('--head-scale', String(headScale));
+      }
       const sky = settled >= IN_LIST ? '' : dot ? 'dot' : 'card';
       if (sky !== view.sky) {
         view.sky = sky;
@@ -172,7 +179,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
     this.views.push(view);
     this.host.append(element);
     for (const child of card.children) this.add(child, view, depth + 1);

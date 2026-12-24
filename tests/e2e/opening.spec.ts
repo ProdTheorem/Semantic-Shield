@@ -100,6 +100,9 @@ test('phase 3, reachable: the arrow keys open cards and dots, Enter goes in, Esc
   const [open] = await cards(page);
   const title = await page.locator(`.card[data-id="${open?.id}"] .card-title`).textContent();
   await expect(page.locator('#status')).toContainText(title ?? '');
+  const detail = await page.locator(`.card[data-id="${open?.id}"] .card-detail`).textContent();
+  expect(detail, 'the card has text').toBeTruthy();
+  await expect(page.locator('#status'), 'its text is read out too').toContainText((detail ?? '').replace(/\.$/, ''));
   await page.keyboard.press('Escape');
   await rest(page);
   expect(tall(await cards(page))).toEqual([]);

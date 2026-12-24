@@ -31,7 +31,9 @@ There are four topics, all with linked cards: **One second** (what fits inside a
 
 ## Add your own topic
 
-Put a JSON file in `content/`. It appears in the topic list, with no change to the code. To have Claude write one, use [this prompt](docs/prompts/new-topic.md). This is a complete one:
+**In the app:** choose **Your own…**, last in the topic menu. It copies a prompt for Claude and takes the answer, or you can drop a `.json` file anywhere on the page. The topic is kept in your browser only and nothing is sent anywhere. It can have up to 300 cards, 40 inside one card, 8 levels and 500 KB.
+
+**In the project:** put a JSON file in `content/`. It appears in the topic list, with no change to the code. To have Claude write one, use [this prompt](docs/prompts/new-topic.md). This is a complete one:
 
 ```json
 {
@@ -46,7 +48,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
       "share": 0.4,
       "summary": "Use fresh water.",
       "detail": "Pour it as soon as it boils.",
-      "links": ["steep"]
+      "links": [{ "to": "steep", "why": "The hot water is what draws out the taste" }]
     },
     {
       "key": "steep",
@@ -69,7 +71,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
 | `children` | optional | The cards inside this one, to any depth |
 | `key` | optional | A name other cards can link to, unique in the file |
-| `links` | optional | Up to three keys of related cards. The way back is added for you |
+| `links` | optional | Up to three related cards, each a key or `{ "to": key, "why": reason }`. The reason, up to 60 characters, shows under the name when there is room. The way back is added for you |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |

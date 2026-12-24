@@ -178,7 +178,7 @@ export class DebugOverlay {
       pen.fillRect(x, bottom - 1, 5, 1);
       // Measured down from the card's top, so its bottom edge crosses a band when detail switches.
       for (const level of LEVELS) {
-        const { gains, loses } = switchHeights(level, view.card.children.length);
+        const { gains, loses } = switchHeights(level, view.card.children.length, view.extra);
         if (box.height < loses) break;
         const inSlack = box.height < gains;
         pen.fillStyle = inSlack ? ink.text : ink.accent;
@@ -187,8 +187,8 @@ export class DebugOverlay {
 
       const lines = [`${Math.round(this.share(view, box, boxes) * 100)}% ${Math.round(box.height)}px`];
       const { detail } = view;
-      const up = detail < 3 ? ` ↑${switchHeights((detail + 1) as 1 | 2 | 3, view.card.children.length).gains}` : '';
-      const down = detail > 0 ? ` ↓${switchHeights(detail as 1 | 2 | 3, view.card.children.length).loses}` : '';
+      const up = detail < 3 ? ` ↑${switchHeights((detail + 1) as 1 | 2 | 3, view.card.children.length, view.extra).gains}` : '';
+      const down = detail > 0 ? ` ↓${switchHeights(detail as 1 | 2 | 3, view.card.children.length, view.extra).loses}` : '';
       lines.push(`L${detail}${up}${down}`);
       lines.forEach((line, index) => {
         const y = top + 9 + index * 13;

@@ -159,10 +159,11 @@ test('phase 3, reachable: a click or the keys go into a card, and Escape comes b
   await rest(page);
   await expect(here(page)).toHaveText('One second');
   expect(await picture(page)).toEqual(start);
+  // The first arrow opens the card you came from, the next one the closest card in its direction.
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await rest(page);
-  await expect(here(page)).toHaveText('Wingbeat');
+  await expect(here(page)).toHaveText('Camera flash');
 });
 
 test('a click between the cards opens nothing', async ({ page }) => {

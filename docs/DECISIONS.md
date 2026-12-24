@@ -2,6 +2,15 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-24 · How the galaxy is built (the lead session, for ProdTheorem to try)
+- **The galaxy is the outermost step of the same zoom,** not a second view with its own camera. It is one more layout that gives every card a box, so links, keys, the path and turning back halfway keep working. ProdTheorem asked for one unbroken zoom.
+- **Going in heads for the pointer, going out always ends in the whole galaxy.** What you point at stays under the pointer until its card starts to grow. Then it moves to the middle, because it has to fill the window.
+- **Focus and context:** the card you point at opens fully, up to four connected cards open halfway, and the others step aside. They are placed one by one, the open card first, each at the closest free spot. Pushing pairs apart got stuck in a crowd.
+- **Arrow keys go to the closest card in their quarter of the plane** (**spatial navigation**). A unit test checks that every card in every topic can be reached this way. Enter goes in, Escape closes. With a finger, the first tap opens and the second goes in.
+- **Lines, dot names and the pulse are drawn on one canvas,** because they change on every frame and nobody clicks them.
+- **The list stays the first screen for now.** The galaxy opens with the switch in the header or `?view=galaxy`.
+- **Not solved:** on a phone the whole galaxy only fits with very small titles.
+
 ## 2026-12-24 · A galaxy of connected cards (ProdTheorem)
 Inspired by what ProdTheorem liked in Helios; ideas only, no code. Chosen from a sketch that moves (`design/galaxy.html`) and pictures on the storyboard.
 - **Keep the engine, build around it.** The galaxy is a new outer level for one topic at a time. Inside a card, today's cards inside cards stay.
@@ -24,6 +33,30 @@ ProdTheorem asked for more visible progress and gave creative freedom, within In
 - **In a tiny chart every bar stands in a slot,** so an empty slot reads as "no number" and not as a glitch.
 - **The controls are one strip.** Anything added to the header becomes a cell in it.
 
+## 2026-12-24 · Reading without a mouse, or with large text (Claude, for review)
+From the expert review. Three problems were measured first; `accessibility.spec.ts` failed on each before the fix.
+- **A screen reader hears the text of a card, not only its name.** Moving on purpose is read out: title, label, summary and detail, and on opening a card what is inside it. A hover is not, and what was just said is left out. This is a **live region**: a hidden text the screen reader reads whenever it changes.
+- **Cards you have gone through are hidden from it,** because the open one covers them. The text of closed cards stays available, although it cannot be seen: some screen readers keep the arrow keys for themselves, and then it is the only way to read ahead.
+- **Text decides how much room it needs.** The sizes assumed one line of summary and three of detail. The browser now wraps all text once per window width, out of sight, and a card gets the difference. In a normal window that is 0, so nothing changes there.
+- **At 720 px and narrower the names of links lie below the cards,** because beside them they covered labels. At 600 px and narrower (300% and 400% zoom) titles wrap, the header takes more lines, and only the page scrolls (**reflow**, WCAG 1.4.10).
+- **Low windows are now high enough for measured lines and the source.** At 200% zoom these never appeared. A move with the keys or a click scrolls the page to the card.
+- **After going back through the path, the keyboard is on the card you went to.**
+- **Not changed:** the D key for Debug (WCAG 2.1.4) is ProdTheorem's to decide. Between 721 and about 1000 px the names still lie over the right edge of the cards, as decided under linked cards, but the title rows end before them, so no label is covered.
+
+## 2026-12-24 · A topic of your own, in the browser (Claude, ProdTheorem away)
+A visitor can copy the prompt, ask Claude, paste the answer and zoom through it, without a clone.
+- **Pasted text is untrusted input.** It goes through the same checks as our files, is only ever put on the page as text, and is checked again each time it is read back.
+- **Limits:** 500 KB, 300 cards, 40 cards inside one card and 8 levels. Our own files have none, because we test those. The numbers were chosen. Tried once near the limit (281 cards, 40 in a list) on a laptop: all of 300 frames took 20 ms or less.
+- **The app finds JSON mistakes itself.** Browsers word them differently, and Safari gives no position. So after `JSON.parse` fails, a small reader in `src/content/json.ts` looks for the line and the cause. It never decides whether a file is valid.
+- **Nothing is repaired silently.** Text around the JSON is left out, but a mistake inside it is shown and not guessed at.
+- **A topic with the same title is replaced,** so an answer can be corrected and pasted again.
+- **An own topic opens by loading the page again,** like every other topic, so there is one way in.
+
+## 2026-12-24 · A link can say why (Claude, ProdTheorem away)
+A link is a key, or `{ "to", "why" }`. The reason shows under the name, on both cards.
+- **One reason per connection,** of up to 60 characters. Two cards that link to each other can each give their own.
+- **When the names do not fit, the reasons give way first,** all of a card's at once, then second lines of titles, and last the list scrolls. A reason cut in half would say nothing. What is not on screen stays in the button's name for screen readers, and shows on hover.
+- **In very narrow windows the reasons are left out,** because the names lie over the cards there, and the card's own text comes first.
 
 ## 2026-12-24 · Richer cards (the lead session, ProdTheorem away)
 ProdTheorem chose four things seen in Helios, for every card. How they are built:

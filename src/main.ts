@@ -1,8 +1,11 @@
+import type { Card } from './content/content';
+import { loadOwnTopics, missingTopic } from './content/own-topics';
 import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
+import { heightForAll } from './layout/detail';
 import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, type GalaxyBox, type Point } from './layout/galaxy';
-import { computeLayout, heightForInner, type Shape } from './layout/layout';
+import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { placeCards } from './layout/places';
@@ -11,12 +14,17 @@ import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
 import { buildControls, loadFeel } from './view/controls';
 import { DebugOverlay } from './view/debug';
+import { factRows } from './view/extras';
+import { bringIntoView } from './view/in-view';
 import { LinkLayer } from './view/links';
+import { buildOwnTopic, OWN } from './view/own-topic';
 import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
 import { Scale } from './view/scale';
+import { ScreenReader } from './view/screen-reader';
 import { Sky } from './view/sky';
 import { Stage } from './view/stage';
+import { measureText } from './view/text-room';
 import { buildTrail } from './view/trail';
 import './view/style.css';
 
@@ -37,12 +45,19 @@ const files = import.meta.glob<string>('../content/*.json', { eager: true, query
 const loaded = loadTopics(files);
 const { topics, broken } = loaded;
 const FIRST_TOPIC = 'one-second';
-const chosen = chooseTopic(loaded, new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC, FIRST_TOPIC);
-showProblems(byId('problems'), [...(chosen?.notice ? [chosen.notice] : []), ...broken.map((file) => file.problem)]);
+// The topics a visitor added come after ours.
+const own = loadOwnTopics();
+for (const [name, card] of own.topics) topics.set(name, card);
+const asked = new URLSearchParams(location.search).get('topic') ?? FIRST_TOPIC;
+const chosen = chooseTopic(loaded, asked, FIRST_TOPIC);
+showProblems(byId('problems'), [
+  ...(chosen?.notice ? [chosen.notice] : []),
+  ...missingTopic(asked, own),
+  ...[...broken, ...own.broken].map((file) => file.problem),
+]);
 if (!chosen) throw new Error('No file in content/ could be loaded');
 const { name: topic, card: root } = chosen;
 const host = byId('stage');
-const status = byId('status');
 const nav = new Navigator(root);
 /** In the galaxy the cards of the topic are inside it, so a link to one of them arrives a level deeper. */
 const journey = new Journey(nav, () => Number(galaxy.target === 1));
@@ -60,12 +75,15 @@ const places = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
 /** 1 is the galaxy, 0 the list. In between, every card is on its way from one to the other. */
 const galaxy = spring(new URLSearchParams(location.search).get('view') === 'galaxy' ? 1 : 0);
 const anchor = { x: spring(0), y: spring(0) };
+const reader = new ScreenReader(byId('status'), host);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
 const scale = new Scale(byId('links'), root);
 const showTrail = buildTrail(byId('trail'), (level) => {
   nav.zoomTo(level);
   journey.interrupt();
   aim();
+  // The path itself stays in view, because the keyboard may be on it.
+  speak();
 });
 const feel = loadFeel();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,6 +113,7 @@ const prepareOpening = (card: typeof root): string[] => {
 };
 prepareOpening(root);
 
+let extras = new Map<string, Extra>();
 let boxes = new Map<string, GalaxyBox>();
 const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
@@ -111,6 +130,7 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
     zoom: at,
     openness: feel.openness,
     attention: (id: string) => (attention.get(id) ?? []).map(read),
+    extra: (id: string) => extras.get(id) ?? NO_EXTRA,
     places,
     field,
     anchor: { x: read(anchor.x), y: read(anchor.y) },
@@ -211,19 +231,35 @@ function aim(): void {
     });
   }
   const path = nav.path();
-  const names = path.map((shape) => titles.get(shape.id) ?? '');
-  showTrail(path.map(({ id }, index) => ({ id, title: names[index] ?? '' })));
-  const focused = path.at(-1);
-  const child = focused?.children[nav.focusOf(focused.id) ?? -1];
-  // In the galaxy it is the open card that counts, which can lie inside the one in focus.
-  const place = isFar() && opened !== undefined ? `${names[0]}: ${titles.get(opened)}` : child ? `${names.at(-1)}: ${titles.get(child.id)}` : (names.at(-1) ?? '');
-  const announcement = place + (isFar() ? '' : links.describe(nav.place().id, journey.returnsTo));
-  // On the way along a link nothing is read out, only where it ends.
-  if (!journey.current && status.textContent !== announcement) status.textContent = announcement;
+  showTrail(path.map(({ id }) => ({ id, title: cards.get(id)?.title ?? '' })));
+  reader.hideBehind(path);
   if (!frame) {
     lastTime = performance.now();
     frame = requestAnimationFrame(tick);
   }
+}
+
+/** Reads out where you are. Not for a card the pointer merely passes, and on a journey only at its end. */
+function speak(): void {
+  // In the galaxy it is the open card that counts, which can lie inside the one in focus.
+  if (isFar() && opened !== undefined) {
+    reader.say({ inside: root, chosen: cards.get(opened), more: '' });
+    return;
+  }
+  const { id } = nav.place();
+  const inside = cards.get(nav.current().id);
+  if (!inside || journey.current) return;
+  const chosen = id === inside.id ? undefined : cards.get(id);
+  // The names come before the header in the page, so from the path or a control, Tab leads away from them.
+  const tabReaches = !document.querySelector('header')?.contains(document.activeElement);
+  reader.say({ inside, chosen, more: links.describe(id, journey.returnsTo, tabReaches) });
+}
+
+/** After every move someone made on purpose. */
+function arrive(): void {
+  speak();
+  if (journey.current) return;
+  bringIntoView(host, layoutAt(zoom.target, (s) => s.target).get(nav.place().id), reducedMotion.matches);
 }
 
 function tick(now: number): void {
@@ -245,6 +281,7 @@ function tick(now: number): void {
   draw();
   if (journey.current && journey.advance(distanceLeft())) {
     aim();
+    arrive();
     moving = true;
   }
   debug.frame(elapsed, moving);
@@ -385,18 +422,33 @@ function startPinch(event: WheelEvent): void {
   }
 }
 
-const titles = new Map<string, string>();
-const collect = (card: typeof root): void => {
-  titles.set(card.id, card.title);
+const cards = new Map<string, Card>();
+const collect = (card: Card): void => {
+  cards.set(card.id, card);
   card.children.forEach(collect);
 };
 collect(root);
 
-// In a short window the page scrolls, so the cards inside a card always have room for their titles.
-const mostInner = (card: Shape): number => Math.max(card.children.length, ...card.children.map(mostInner));
-host.style.minHeight = `${heightForInner(mostInner(root)) + 12}px`;
+/** In a short window the page scrolls, so every card always has room for all it has to show. */
+function reserveRoom(): void {
+  host.style.setProperty('--stage-width', `${host.clientWidth}px`);
+  extras = measureText(root, host);
+  stage.reserve(extras);
+  host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
+  const needed = [...cards.values()].map((card) => heightForAll(card.children.length, factRows(card), extras.get(card.id)));
+  host.style.minHeight = `${Math.max(...needed) + 2}px`;
+}
+
+/** The widths the text was last wrapped for. */
+let wrappedFor = '';
 
 function measure(): void {
+  // The text goes by the window, which can change width while the cards keep theirs.
+  const widths = `${host.clientWidth} ${window.innerWidth}`;
+  if (widths !== wrappedFor) {
+    wrappedFor = widths;
+    reserveRoom();
+  }
   size = { width: host.clientWidth, height: host.clientHeight };
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
   sky.resize(field, size.height);
@@ -491,6 +543,7 @@ document.body.addEventListener(
       // In the galaxy every distance is a clear one, so there you stay where you let go.
       if (feel.pull > 0 && !isFar()) nav.settle(scrolling ? levels : 0);
       aim();
+      speak();
     }, RELEASE_MS);
   },
   { passive: false },
@@ -528,6 +581,7 @@ host.addEventListener('click', (event) => {
     // A finger cannot point, so the first tap opens a card and the second goes in.
     if (event.pointerType === 'touch' && id !== opened) {
       openCard(id);
+      arrive();
       return;
     }
     if (id === undefined) return;
@@ -540,6 +594,7 @@ host.addEventListener('click', (event) => {
   nav.forgetDeeper();
   nav.focusChild(childAt(card, stageY(event), boxes, true));
   zoomBy(1, first);
+  arrive();
 });
 
 // After using the header with the mouse, the keys should go back to moving between cards.
@@ -564,6 +619,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     journey.stop();
     openTowards(arrow);
+    arrive();
     return;
   }
   switch (event.key) {
@@ -598,13 +654,16 @@ window.addEventListener('keydown', (event) => {
     default:
       return;
   }
+  arrive();
   event.preventDefault();
 });
 
 
 const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
-picker.addEventListener('change', () => location.assign(`?topic=${encodeURIComponent(picker.value)}`));
+const openTopic = (name: string): void => location.assign(`?topic=${encodeURIComponent(name)}`);
+const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
+picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 
 const viewButtons = [...byId('view').querySelectorAll('button')];
 const showView = (): void => {
@@ -615,6 +674,7 @@ for (const button of viewButtons) {
     galaxy.target = Number(button.value === 'galaxy');
     showView();
     aim();
+    speak();
   });
 }
 showView();
@@ -622,3 +682,4 @@ showView();
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);
 aim();
+speak();

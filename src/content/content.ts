@@ -16,6 +16,8 @@ export interface Card extends Extras {
   links: string[];
   /** Ids of the cards that point here, leaving out those already in `links`. */
   backlinks: string[];
+  /** Why this card and another are related, by the other card's id, from whichever end wrote it. */
+  reasons: Record<string, string>;
   children: Card[];
 }
 
@@ -75,6 +77,7 @@ function readCard(raw: unknown, id: string, wanted: Wanted[]): Card {
     ...readExtras(source, name),
     links: [],
     backlinks: [],
+    reasons: {},
     children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted)),
   };
   wanted.push(readLinks(source, card));

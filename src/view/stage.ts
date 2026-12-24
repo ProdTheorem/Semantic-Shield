@@ -1,7 +1,7 @@
 import type { Card } from '../content/content';
 import { detailFor, factsFit, type Detail } from '../layout/detail';
 import type { GalaxyBox } from '../layout/galaxy';
-import type { Box } from '../layout/layout';
+import { NO_EXTRA, type Box, type Extra } from '../layout/layout';
 import type { OpenSize } from '../layout/opened';
 import { factRows, facts, figure, headColumns, icon, linkCounts, spark } from './extras';
 import { make } from './make';
@@ -14,6 +14,8 @@ export interface CardView {
   /** Lines of facts, 0 when it has none, and whether they show. */
   rows: number;
   factsShown: boolean;
+  /** Room its text needs beyond the usual, in a narrow window. */
+  extra: Extra;
   shown: boolean;
   /** How it looks while it rests in the galaxy: a card, a dot, or neither. */
   sky: '' | 'card' | 'dot';
@@ -31,7 +33,8 @@ export interface CardView {
 const DOT = 26;
 /** How wide a card is when it opens in the galaxy. The style sheet wraps its text for this width. */
 const OPEN_WIDTH = 330;
-const HEAD = 36;
+/** Room under the text of an open card. */
+const BELOW = 12;
 /** From here on a card inside another shows when the card around it has room for it, as in the list. */
 const IN_LIST = 0.85;
 /** What a card in the galaxy needs beside its title and label: its edges, icon and gaps. */
@@ -52,6 +55,11 @@ export class Stage {
     this.measure();
   }
 
+  /** Call when the text wraps differently, before the next `draw`. */
+  reserve(extras: ReadonlyMap<string, Extra>): void {
+    for (const view of this.views) view.extra = extras.get(view.card.id) ?? NO_EXTRA;
+  }
+
   /** Call when the window has changed. */
   measure(): void {
     const body = this.host.querySelector<HTMLElement>('.card-body');
@@ -61,9 +69,12 @@ export class Stage {
     // All at once: one change of style, then only reading, so the page is laid out a single time.
     this.host.classList.add('narrow');
     for (const view of this.views) {
-      const height = (part: string): number => view.element.querySelector<HTMLElement>(part)?.offsetHeight ?? 0;
-      const half = HEAD + height('.card-summary') + 14;
-      view.openSize = { width: Math.max(OPEN_WIDTH, view.titleWidth), half, full: half + height('.card-detail') + 12 };
+      /** How far down a part ends. */
+      const end = (part: string): number => {
+        const [element, around] = [view.element.querySelector<HTMLElement>(part), view.element.querySelector<HTMLElement>('.card-body')];
+        return element && around ? around.offsetTop + element.offsetTop + element.offsetHeight : 0;
+      };
+      view.openSize = { width: Math.max(OPEN_WIDTH, view.titleWidth), half: end('.card-summary') + BELOW, full: end('.card-detail') + BELOW };
     }
     this.host.classList.remove('measuring', 'narrow');
   }
@@ -103,12 +114,12 @@ export class Stage {
       }
       const { half, full } = view.openSize;
       const opened = !narrow || box.height < half - 4 ? 0 : box.height < full - 4 ? 1 : 2;
-      const detail = wideEnough && !narrow ? detailFor(box.height, view.detail, view.card.children.length) : opened;
+      const detail = wideEnough && !narrow ? detailFor(box.height, view.detail, view.card.children.length, view.extra) : opened;
       if (detail !== view.detail) {
         view.detail = detail;
         dataset.detail = String(detail);
       }
-      const factsShown = factsFit(box.height, view.rows, view.factsShown);
+      const factsShown = factsFit(box.height, view.rows, view.factsShown, view.extra);
       if (factsShown !== view.factsShown) {
         view.factsShown = factsShown;
         dataset.facts = String(factsShown);
@@ -171,7 +182,12 @@ export class Stage {
     body.append(make('card-summary', card.summary), make('card-detail', card.detail));
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
-    if (card.children.length === 0) body.append(figure(card.label));
+    if (card.children.length === 0) {
+      const large = figure(card.label);
+      // The same label is read beside the title.
+      large.ariaHidden = 'true';
+      body.append(large);
+    }
     element.append(head, body);
     // The topic itself is always the whole, so its bar would say nothing.
     if (parent && card.share !== undefined) {
@@ -180,7 +196,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, extra: NO_EXTRA, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
     this.views.push(view);
     this.byId.set(card.id, view);
     this.host.append(element);

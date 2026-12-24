@@ -70,6 +70,8 @@ const SLACK = 1.25;
 const PASSES = 3;
 const SHAPES_TRADED = 3;
 const FITS = 5;
+/** The work for one shape: tries times the square of the number of groups. All 16 groups get every try. */
+const WORK = 92_000;
 
 /** `links` are pairs of card ids. `widthOf` is how wide a main card must be to show its whole title. */
 export function placeCards(
@@ -258,11 +260,14 @@ function trade(groups: readonly Group[], sizes: readonly number[], weights: Weig
   const order = [...groups];
   const linked = (i: number): boolean => (weights.get(order[i]?.id ?? '')?.size ?? 0) > 0;
   let best = setOut(order, sizes, weights);
+  // Counted and not timed, so that a topic looks the same on every computer.
+  let tries = WORK / order.length ** 2;
   for (let pass = 0, better = true; better && pass < PASSES; pass++) {
     better = false;
     for (let i = 0; i < order.length; i++) {
       for (let j = i + 1; j < order.length; j++) {
         if (!linked(i) && !linked(j)) continue;
+        if (tries-- <= 0) return best;
         swap(order, i, j);
         const tried = setOut(order, sizes, weights);
         if (tried.price <= limit && tried.stretch < best.stretch - 1e-6) [best, better] = [tried, true];

@@ -1,4 +1,5 @@
 import type { Card } from '../content/content';
+import { inWords } from './radar';
 
 /** Joins parts into sentences. The last has no full stop, because what follows starts with one. */
 const sentences = (parts: (string | undefined)[]): string =>
@@ -30,10 +31,12 @@ export interface Spot {
   when?: string;
   /** The name of the view, right after choosing it. */
   view?: string;
+  /** What the topic compares its cards on. */
+  dimensions?: readonly string[] | undefined;
 }
 
 /** What to say on arriving at a spot, leaving out what was said on arriving at the one before. */
-export function spoken({ inside, chosen, more, when = '', view }: Spot, before?: Spot): string {
+export function spoken({ inside, chosen, more, when = '', view, dimensions }: Spot, before?: Spot): string {
   const card = chosen ?? inside;
   const known = before !== undefined && (before.chosen ?? before.inside) === card;
   const text = known ? [] : [card.summary, card.detail];
@@ -41,7 +44,8 @@ export function spoken({ inside, chosen, more, when = '', view }: Spot, before?:
   const place = chosen && (known || before?.inside !== inside) ? `${inside.title}: ` : '';
   const opened = !chosen && (!known || before?.inside !== inside);
   const name = known ? card.title + (opened ? ', open' : '') : named(card);
-  return sentences([view, place + name, when, ...text, opened ? contents(inside) : undefined]) + more;
+  const scores = inside.scores && dimensions ? inWords(dimensions, inside.scores.values) : undefined;
+  return sentences([view, place + name, when, ...text, opened ? contents(inside) : undefined, opened ? scores : undefined]) + more;
 }
 
 /** Tells a screen reader about the card you arrive at, and keeps the cards you are inside out of its way. */

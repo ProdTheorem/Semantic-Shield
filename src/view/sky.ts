@@ -109,7 +109,7 @@ export class Sky {
     pen.lineWidth = 1;
 
     pen.strokeStyle = colours.line;
-    pen.globalAlpha = 0.7 * strength;
+    pen.globalAlpha = strength;
     pen.beginPath();
     for (const { from, to } of this.families) {
       const [a, b] = [middle(boxes, from), middle(boxes, to)];
@@ -127,6 +127,35 @@ export class Sky {
     this.pulses(pen, boxes, strength);
 
     this.names(boxes, zoom, strength, onTime > 0.5);
+    this.key(strength * (1 - onTime) * (1 - Math.min(1, zoom / NAMES_FROM)));
+  }
+
+  /** What the two sorts of lines mean. Only in the overview, where nothing else explains them. */
+  private key(strength: number): void {
+    const { pen, field, colours } = this;
+    if (!pen || strength <= 0 || this.families.length + this.links.length === 0) return;
+    pen.font = this.font;
+    pen.textBaseline = 'middle';
+    pen.textAlign = 'left';
+    pen.lineWidth = 1;
+    let x = field.x + 12;
+    const y = field.height - 12;
+    const parts = [
+      { said: 'inside', drawn: this.families.length > 0, colour: colours.line, bend: 0 },
+      { said: 'linked', drawn: this.links.length > 0, colour: colours.accent, bend: 9 },
+    ];
+    for (const { said, drawn, colour, bend } of parts) {
+      if (!drawn) continue;
+      pen.globalAlpha = strength;
+      pen.strokeStyle = colour;
+      pen.beginPath();
+      pen.moveTo(x, y + bend / 3);
+      pen.quadraticCurveTo(x + 11, y - bend, x + 22, y + bend / 3);
+      pen.stroke();
+      pen.fillStyle = colours.dim;
+      pen.fillText(said, x + 28, y);
+      x += 28 + pen.measureText(said).width + 16;
+    }
   }
 
   /** The axis of the timeline. Drawn right after `draw`, on the same canvas. */

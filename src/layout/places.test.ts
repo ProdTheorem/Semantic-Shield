@@ -169,6 +169,14 @@ describe('placeCards on unusual topics', () => {
     check(card('0', ...leaves('0', 30)), [['0.0', '0.29']], wide);
   });
 
+  it('stays quick with forty main cards that are all linked', () => {
+    const root = card('0', ...leaves('0', 40));
+    const links: Links = Array.from({ length: 120 }, (_, i) => [`0.${i % 40}`, `0.${(i * 7 + 11) % 40}`]);
+    const start = performance.now();
+    check(root, links, wide);
+    expect(performance.now() - start).toBeLessThan(1500);
+  });
+
   it('ignores links to the topic itself, to unknown cards and within one card', () => {
     const root = card('0', card('0.0', ...leaves('0.0', 2)), card('0.1'));
     const odd: Links = [['0', '0.1'], ['0.0', 'nowhere'], ['0.0.0', '0.0.1']];

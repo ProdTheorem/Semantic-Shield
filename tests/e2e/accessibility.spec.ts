@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { atRest } from './at-rest';
 
 // Every move is instant, except where a test says otherwise.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -7,10 +8,6 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 const press = async (page: Page, ...keys: string[]): Promise<void> => {
   for (const key of keys) await page.keyboard.press(key);
 };
-const nextFrames = (page: Page) =>
-  page.evaluate(async () => {
-    for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
-  });
 const status = (page: Page) => page.locator('#status');
 const trail = (page: Page) => page.locator('#trail');
 const chosen = (page: Page) => page.locator('.card[data-focus="true"]');
@@ -62,7 +59,7 @@ test.describe('what a screen reader is told', () => {
     for (const id of ['0.2', '0.4', '0.1']) {
       const box = await page.locator(`[data-id="${id}"]`).boundingBox();
       await page.mouse.move(600, (box?.y ?? 0) + 5);
-      await nextFrames(page);
+      await atRest(page);
     }
     await expect(chosen(page)).not.toHaveAttribute('data-id', '0.0');
     expect(await said()).toEqual([]);
@@ -89,7 +86,7 @@ test.describe('what a screen reader is told', () => {
   test('cards out of sight or behind the open one are not in the accessibility tree', async ({ page }) => {
     await page.goto('/');
     await press(page, 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter');
-    await nextFrames(page);
+    await atRest(page);
     const tree = await page.locator('#stage').ariaSnapshot();
     expect(tree).toContain('Blood is pushed out');
     expect(tree).toContain('Refilling');
@@ -99,7 +96,7 @@ test.describe('what a screen reader is told', () => {
     }
     // They are back when you are.
     await press(page, 'Escape', 'Escape');
-    await nextFrames(page);
+    await atRest(page);
     const list = await page.locator('#stage').ariaSnapshot();
     expect(list).toContain('Five things that fit');
     expect(list).toContain('Blink');
@@ -212,7 +209,7 @@ test.describe('reflow', () => {
       );
       const problems: string[] = [];
       const check = async (place: string): Promise<void> => {
-        await nextFrames(page);
+        await atRest(page);
         for (const { what, text } of await unreadable(page)) problems.push(`${place}: "${text}" ${what}`);
         const start = await chosen(page).evaluate((card) => card.getBoundingClientRect().top);
         // At least the title row has to be there without scrolling.
@@ -288,7 +285,7 @@ test.describe('reflow', () => {
     await page.getByRole('button', { name: 'Go to Eggs and melted butter' }).click();
     await expect(status(page)).toHaveText(/Escape returns to Butter$/);
     // The pointer now rests over the page while it scrolls, which must not choose another card.
-    await nextFrames(page);
+    await atRest(page);
     await expect(chosen(page).locator('.card-title')).toHaveText('Eggs and melted butter');
     await press(page, 'Escape');
     await expect(chosen(page).locator('.card-title')).toHaveText('Butter');
@@ -414,7 +411,7 @@ for (const palette of ['Amber', 'Infrared', 'Bone']) {
     const found: Record<string, number> = {};
     for (const key of ['', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'Enter']) {
       if (key) await press(page, key);
-      await nextFrames(page);
+      await atRest(page);
       for (const [name, value] of Object.entries(await measure())) found[name] = Math.min(found[name] ?? Infinity, value);
     }
     console.log(palette, JSON.stringify(found));

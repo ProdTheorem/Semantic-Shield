@@ -1,12 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { atRest } from './at-rest';
 
 // Reduced motion makes every move instant, so this can visit every card quickly.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
-
-const nextFrames = (page: Page) =>
-  page.evaluate(async () => {
-    for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
-  });
 
 /** What is wrong with the chart of one card, if it shows. */
 const inspect = (page: Page, id: string) =>
@@ -44,14 +40,20 @@ const inspect = (page: Page, id: string) =>
 /** Opens every card in turn and reports on each scored one. */
 async function visitAll(page: Page, check: (id: string, found: { shown: boolean; wrong: string[] }) => void) {
   await page.goto('/?topic=this-engine');
-  const ids = await page.$$eval('.card', (all) => all.map((card) => (card as HTMLElement).dataset.id ?? ''));
+  const all = await page.$$eval('.card', (cards) =>
+    cards.map((card) => ({ id: (card as HTMLElement).dataset.id ?? '', scored: card.querySelector('.card-radar') !== null })),
+  );
+  const ids = all.map(({ id }) => id);
+  /** Whether there is a chart in a card or anywhere inside it. The rest does not have to be opened. */
+  const leads = (id: string): boolean => all.some((card) => card.scored && `${card.id}.`.startsWith(`${id}.`));
   const press = async (key: string) => {
     await page.keyboard.press(key);
-    await nextFrames(page);
+    await atRest(page);
   };
   const visit = async (id: string): Promise<void> => {
     for (const child of ids.filter((other) => other !== id && other.replace(/\.\d+$/, '') === id)) {
       await press('ArrowDown');
+      if (!leads(child)) continue;
       await press('Enter');
       const found = await inspect(page, child);
       if (found) check(child, found);

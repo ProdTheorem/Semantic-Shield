@@ -32,6 +32,11 @@
 :root {
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Light from the card in focus. Faint enough for text on top of it to stay readable in every palette. */
+  --glow: color-mix(in srgb, var(--accent) 7%, transparent);
+  --frame: color-mix(in srgb, var(--accent) 26%, transparent);
+  --dots: color-mix(in srgb, var(--accent) 22%, transparent);
   color-scheme: dark;
 }
 
@@ -43,6 +48,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 14px/22px var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 
 #app {
@@ -61,18 +67,30 @@ header, footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   font: 12px/1 var(--mono);
   color: var(--text-dim);
 }
+
+/* The controls stand side by side as one strip, and share the lines between them. */
+header > :not(:where(#trail)) {
+  flex: none;
+  height: 28px;
+  margin-left: -1px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+header > :is(button, select):hover, summary:hover { color: var(--text); background: var(--surface-active); }
+header > button, summary { letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; }
+header > button { font: 11px/1 var(--mono); padding: 0 12px; color: inherit; cursor: pointer; }
 
 #trail {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
+  margin-right: 16px;
   line-height: 16px;
-  color: var(--accent);
+  color: var(--text-dim);
 }
 
 #trail button {
@@ -90,32 +108,54 @@ header, footer {
   white-space: nowrap;
 }
 /* Only then does the name of the card you are in wrap, onto lines the header has room for. */
-#trail [aria-current] { overflow-wrap: anywhere; }
+#trail [aria-current] { overflow-wrap: anywhere; color: var(--accent); }
 #trail .between { white-space: pre; }
 /* Narrower gaps leave more room for the names. */
 @media (max-width: 900px) { #trail .between { white-space: normal; padding: 0 6px; } }
-#trail button:hover { text-decoration: underline; text-underline-offset: 4px; }
+#trail button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 
 #topic {
+  appearance: none;
   font: inherit;
-  padding: 6px 8px;
+  padding: 0 28px 0 12px;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  /* A small arrow, drawn with two slanted halves. */
+  background:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%) calc(100% - 15px) 12px / 4px 4px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--accent) 50%) calc(100% - 11px) 12px / 4px 4px no-repeat,
+    var(--surface);
+  cursor: pointer;
 }
 
-#palette { display: flex; }
+#palette { display: flex; align-items: center; padding: 0 5px; }
 #palette input {
+  --mark: transparent;
   appearance: none;
   width: 24px;
   height: 24px;
   margin: 0;
-  border: 6px solid var(--bg);
-  background: var(--accent);
+  /* The colour, between the same corner marks as a card when it is chosen. */
+  background:
+    linear-gradient(var(--accent) 0 0) 50% 50% / 8px 8px,
+    linear-gradient(var(--mark) 0 0) 4px 4px / 4px 1px,
+    linear-gradient(var(--mark) 0 0) 4px 4px / 1px 4px,
+    linear-gradient(var(--mark) 0 0) calc(100% - 4px) 4px / 4px 1px,
+    linear-gradient(var(--mark) 0 0) calc(100% - 4px) 4px / 1px 4px,
+    linear-gradient(var(--mark) 0 0) 4px calc(100% - 4px) / 4px 1px,
+    linear-gradient(var(--mark) 0 0) 4px calc(100% - 4px) / 1px 4px,
+    linear-gradient(var(--mark) 0 0) calc(100% - 4px) calc(100% - 4px) / 4px 1px,
+    linear-gradient(var(--mark) 0 0) calc(100% - 4px) calc(100% - 4px) / 1px 4px;
+  background-repeat: no-repeat;
   cursor: pointer;
 }
-#palette input:checked { outline: 1px solid var(--accent); outline-offset: -3px; }
+#palette input:hover { --mark: var(--text-dim); }
+#palette input:checked { --mark: var(--accent); }
 #palette input:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+
+/* The keys look like keys, so the hints can be read at a glance. */
+footer > span { white-space: nowrap; }
+kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+@media (max-width: 900px) { .roomy { display: none; } }
 
 #stage {
   position: relative;
@@ -142,6 +182,7 @@ header, footer {
   --edge: var(--line);
   --reach: 7px;
   --thick: 1.5px;
+  color: var(--text);
   background:
     linear-gradient(var(--edge) 0 0) 0 0 / var(--reach) var(--thick),
     linear-gradient(var(--edge) 0 0) 0 0 / var(--thick) var(--reach),
@@ -155,26 +196,53 @@ header, footer {
   background-repeat: no-repeat;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 150ms, visibility 150ms, background-color 165ms, --edge 165ms, --reach 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 150ms, visibility 150ms, background-color 165ms, --edge 165ms, --reach 260ms var(--settle);
 }
 .card[data-shown='true'] { opacity: 1; visibility: visible; }
-.card[data-focus='true'] { --edge: var(--line-active); --reach: 20px; background-color: var(--surface-active); }
+.card[data-focus='true'] { --edge: var(--line-active); --reach: 20px; --thick: 2px; background-color: var(--surface-active); }
 /* The cards directly inside the focused one share its fill, so they read as part of it at any depth. */
-.card[data-inner='true'] { --edge: var(--line-active); --thick: 1px; background-color: var(--surface-active); }
+.card[data-inner='true'] { --edge: color-mix(in srgb, var(--line-active) 55%, var(--line)); --thick: 1px; background-color: var(--surface-active); }
 /* The card around the focused one steps back to the page colour, so its cards stand out. */
 .card[data-outer='true'] { background-color: var(--bg); }
 
+/* The card in focus is nearer: a whole thin frame and light from above, where the others only have marks. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--frame);
+  background: linear-gradient(var(--glow), transparent 140px);
+  opacity: 0;
+  transition: opacity 260ms;
+}
+/* Its lower edge is a ruler, with a longer mark at every fifth step. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: auto 28px 0;
+  height: 7px;
+  background:
+    repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 40px) 0 100% / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 8px) 0 100% / 100% 4px no-repeat;
+  opacity: 0;
+  transition: opacity 260ms;
+}
+.card[data-focus='true']::before { opacity: 1; }
+.card[data-focus='true']::after { opacity: 0.45; }
+
+/* The columns are set for a whole list at once, see `headColumns`, so its rows line up. */
 .card-head {
   position: absolute;
   inset: 0 14px auto;
   height: 36px;
-  display: flex;
+  display: grid;
   align-items: center;
-  gap: 12px;
+  column-gap: 12px;
+  font: 12px/1 var(--mono);
   white-space: nowrap;
 }
-.card-title { margin-right: auto; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
-.card-label { font: 12px/1 var(--mono); color: var(--text-dim); transition: color 165ms; }
+.card-title { grid-column: title; font: 500 14px/22px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; }
+.card-label { grid-column: label; padding-left: 12px; text-align: right; color: var(--text-dim); transition: color 165ms, opacity 165ms; }
 .card:is([data-focus='true'], [data-inner='true']) .card-label { color: var(--accent); }
 
 /* One column under the title, so the large number can never lie on the text. The card cuts off what
@@ -191,24 +259,39 @@ header, footer {
 .card-summary, .card-detail {
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 180ms, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 180ms, transform 260ms var(--settle);
 }
+/* Rows at rest step back, so the one in focus is read first. */
+.card-summary { color: var(--text-dim); }
+.card:is([data-focus='true'], [data-inner='true'], [data-outer='true']) .card-summary { color: var(--text); }
 .card-detail { margin-block: 8px; color: var(--text-dim); transition-delay: 25ms; }
 .card:not([data-detail='0']) .card-summary,
 .card:is([data-detail='2'], [data-detail='3']) .card-detail { opacity: 1; transform: none; }
 
-/* The share runs along the top edge, between the corner marks, where it never crosses a title. */
+/* The share is read off a scale along the top edge, one mark for every tenth, where it never crosses a title. */
 .card-bar {
   position: absolute;
   inset: 0 28px auto;
+  height: 5px;
+  background:
+    linear-gradient(var(--line) 0 0) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%);
+}
+.card-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
   height: 2px;
   background: var(--accent);
   transform-origin: left;
-  transform: scaleX(var(--share));
+  transform: scaleX(0);
+  /* Runs up when the card appears, and starts over only once it is out of sight. */
+  transition: transform 0s 150ms;
 }
+.card[data-shown='true'] .card-bar::before { transform: scaleX(var(--share)); transition: transform 520ms var(--settle) 60ms; }
 
 .card-icon {
-  flex: none;
+  grid-column: icon;
   width: 16px;
   height: 16px;
   fill: none;
@@ -219,11 +302,36 @@ header, footer {
 .card:is([data-focus='true'], [data-inner='true']) .card-icon { stroke: var(--accent); }
 
 /* A tiny chart of what is inside. Once the inner cards show, they say the same thing better. */
-.card-spark { display: flex; align-items: flex-end; gap: 2px; height: 14px; transition: opacity 165ms; }
-.card-spark-bar { width: 4px; height: max(1px, 100% * var(--value)); background: var(--accent); }
-.card-spark-bar[data-missing] { height: 1px; background: var(--text-dim); }
+.card-spark {
+  grid-column: spark;
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  /* Every bar stands in a slot as high as the largest one. A slot without a bar has no number. */
+  background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 6px);
+  transition: opacity 165ms;
+}
+.card-spark-bar {
+  width: 4px;
+  height: max(1px, 100% * var(--value));
+  background: var(--accent);
+  /* All bars of a chart are lowered alike, so they still compare. They rise when the card gets the focus. */
+  transform-origin: bottom;
+  transform: scaleY(0.8);
+  opacity: 0.7;
+  transition: transform 320ms var(--settle), opacity 165ms;
+}
+.card-spark-bar:nth-child(n + 2) { transition-delay: 30ms; }
+.card-spark-bar:nth-child(n + 3) { transition-delay: 60ms; }
+.card-spark-bar:nth-child(n + 5) { transition-delay: 90ms; }
+.card:is([data-focus='true'], [data-inner='true']) .card-spark-bar { opacity: 1; }
+.card[data-focus='true'] .card-spark-bar, .card-spark-bar[data-missing] { transform: none; }
+.card-spark-bar[data-missing] { background: none; }
 .card[data-detail='3'] .card-spark { opacity: 0; }
-.card-links { font: 12px/1 var(--mono); color: var(--text-dim); }
+.card-links { grid-column: out; text-align: right; color: var(--text-dim); }
+.card-links[data-back] { grid-column: in; }
 
 .card-facts {
   /* Takes no room until it shows, and by then there is enough, so the large number stays where it is. */
@@ -232,7 +340,7 @@ header, footer {
   width: 100%;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 180ms, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 180ms, transform 260ms var(--settle);
 }
 /* Going away it does not fade, because it leaves its place in the column at once. */
 .card:not([data-facts='true']) .card-facts { transition: none; }
@@ -240,21 +348,59 @@ header, footer {
 .card-measure { display: grid; grid-template-columns: 160px 1fr 100px; align-items: center; gap: 12px; height: 24px; font: 12px/1 var(--mono); }
 .card-measure-name { color: var(--text-dim); }
 .card-measure-label { text-align: right; }
-.card-measure-bar { height: 6px; background: linear-gradient(var(--accent) 0 0) 0 0 / calc(100% * var(--value)) 100% no-repeat var(--line); }
+.card-measure-bar {
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10%) 0 0 / calc(100% - 1px) 100% no-repeat;
+  border-right: 1px solid var(--line);
+}
+.card-measure-bar::before {
+  content: '';
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+/* Each line runs up to its value just after the one above it. */
+.card[data-facts='true'] .card-measure-bar::before { transform: scaleX(var(--value)); transition: transform 560ms var(--settle) var(--wait, 100ms); }
+.card-measure:nth-child(2) { --wait: 150ms; }
+.card-measure:nth-child(3) { --wait: 200ms; }
+.card-measure:nth-child(4) { --wait: 250ms; }
+.card-measure:nth-child(5) { --wait: 300ms; }
 .card-source { font: 12px/24px var(--mono); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .card-figure {
-  /* At the bottom while there is room, otherwise right after the text. */
+  /* At the bottom when there is a drawing above it, see below. */
+  order: 1;
   margin-top: auto;
   align-self: flex-start;
   font: 64px/1 var(--mono);
   color: var(--accent);
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 215ms, transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(16px) scale(0.92);
+  transform-origin: left bottom;
+  transition: opacity 165ms, transform 260ms var(--settle);
 }
-.card[data-detail='3'] .card-figure { opacity: 1; transform: none; }
+/* It settles last, when the card is nearly at rest. */
+.card[data-detail='3'] .card-figure { opacity: 1; transform: none; transition: opacity 260ms 70ms, transform 560ms var(--settle) 70ms; }
+/* Without a drawing the number belongs to the text, so it follows it, closer when the card is low. */
+.card:not(:has(> .picture)) .card-figure { margin-top: 0; }
+.card:not(:has(> .picture)) .card-body::before { content: ''; order: 1; flex: 0 1 36px; }
+/* What is left below is an empty screen: points in step with the ruler, for as far as there is room. */
+.card[data-detail='3']:not(:has(> .picture)):has(.card-figure) .card-body::after {
+  content: '';
+  order: 2;
+  flex: 1 1 0;
+  /* As wide as the card, which cuts off the rest. */
+  width: 100vw;
+  margin: 28px 0 -10px 14px;
+  background: radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 1.5px) 0 100% / 40px 40px;
+}
+/* The label says the same as the number, so only one of them shows. */
+.card[data-detail='3']:has(.card-figure) .card-label { opacity: 0; }
+.card-unit { font-size: 24px; color: var(--text-dim); }
 
 /* Links lie over the stage and stick out to its right. Being fixed, they never stretch the page. */
 #links { position: fixed; z-index: 5; pointer-events: none; outline: none; }
@@ -262,12 +408,45 @@ header, footer {
 .link-line {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.5px;
+  stroke-width: 1.25px;
   opacity: 0;
-  transition: opacity 150ms;
+  /* Hidden from the far end back to the start, and put back there once it has faded out. */
+  clip-path: inset(-8px -8px calc(100% + 8px) -8px);
+  transition: opacity 150ms, clip-path 0s 150ms;
 }
-.link-line[data-shown='true'] { opacity: 1; }
+.link-line[data-up='true'] { clip-path: inset(calc(100% + 8px) -8px -8px -8px); }
+.link-line:not([marker-end]) { clip-path: inset(-8px calc(100% + 8px) -8px -8px); }
+/* Drawn from the card to the name, and then on to the target. */
+.link-line[data-shown='true'] { opacity: 1; clip-path: inset(-8px); transition: opacity 60ms 150ms, clip-path 380ms ease-in-out 150ms; }
+.link-line[data-shown='true']:not([marker-end]) { transition: opacity 60ms, clip-path 180ms ease-out; }
+/* On the way along a link its line is simply there: it may move on to another card at any moment. */
+[data-journey='true'] .link-line { transition: opacity 150ms; }
 .link-line[data-back='true'] { stroke-dasharray: 4 4; }
+.link-glow { fill: none; stroke: var(--accent); stroke-width: 7px; stroke-linecap: round; opacity: 0; transition: opacity 150ms; }
+.link-glow[data-shown='true'] { opacity: 0.13; transition: opacity 400ms 350ms; }
+/* Here the names and lines lie over the cards, and a glow would only make the text under it harder to read. */
+@media (max-width: 1015px) { .link-glow { display: none; } }
+/* A small light that runs along the line once while you travel. */
+.link-light {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 3.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 7 200;
+  opacity: 0;
+}
+.link-light[data-shown='true'] { animation: link-there 620ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.link-light[data-shown='true'][data-back='true'] { animation-name: link-back; }
+@keyframes link-there {
+  from { stroke-dashoffset: 7; opacity: 1; }
+  85% { opacity: 1; }
+  to { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes link-back {
+  from { stroke-dashoffset: -100; opacity: 1; }
+  85% { opacity: 1; }
+  to { stroke-dashoffset: 7; opacity: 0; }
+}
 .link-dot { fill: var(--accent); }
 
 .link-tags {
@@ -291,16 +470,59 @@ header, footer {
   background: var(--surface);
   border: 1px solid var(--line);
   cursor: pointer;
+  transform: translateX(-4px);
+  transition: transform 300ms var(--settle) 60ms;
 }
+.link-tags[data-shown='true'] .link { transform: none; }
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
 .link span { color: var(--accent); }
 
+/* Numbered marks beside the cards, like a scale: which card in the list you are at. */
+#scale {
+  position: absolute;
+  inset: 0 100% 0 auto;
+  width: 24px;
+  background:
+    repeating-linear-gradient(var(--line) 0 1px, transparent 1px 50px) 100% 0 / 7px 100% no-repeat,
+    repeating-linear-gradient(var(--line) 0 1px, transparent 1px 10px) 100% 0 / 4px 100% no-repeat;
+}
+.scale-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding-right: 10px;
+  font: 11px/16px var(--mono);
+  color: var(--text-dim);
+  opacity: 0;
+  transition: opacity 150ms, color 165ms;
+}
+.scale-mark[data-shown='true'] { opacity: 1; }
+.scale-mark::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 7px;
+  width: 7px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: right;
+  transform: scaleX(0);
+  transition: transform 260ms var(--settle);
+}
+.scale-mark[data-here='true'] { color: var(--accent); }
+.scale-mark[data-here='true']::after { transform: none; }
+
+/* The graphs of the debug overlay use this room. */
+#app:has(> header > #debug[aria-pressed='true']) .scale-mark { visibility: hidden; }
+
 details { position: relative; }
-summary { cursor: pointer; padding: 8px 0; }
+summary { height: 100%; padding: 0 12px; line-height: 26px; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+[open] > summary { color: var(--accent); }
 #controls {
   position: absolute;
   z-index: 10;
-  right: 0;
+  right: -1px;
   top: 32px;
   width: 220px;
   padding: 14px;
@@ -314,7 +536,6 @@ summary { cursor: pointer; padding: 8px 0; }
 #controls input { accent-color: var(--accent); width: 100%; margin: 0; }
 #controls button { font: inherit; padding: 8px; color: var(--text); background: none; border: 1px solid var(--line); cursor: pointer; }
 
-#debug { font: inherit; padding: 8px 0; color: inherit; background: none; border: 0; cursor: pointer; }
 #debug[aria-pressed='true'] { color: var(--accent); }
 /* A see-through layer over the whole page, below the link names. It never takes a click, scroll or pinch. */
 #debug-overlay { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
@@ -324,7 +545,7 @@ summary { cursor: pointer; padding: 8px 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
 }
 
 /* ---- Broken content files (for the author) ---- */

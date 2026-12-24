@@ -25,6 +25,11 @@ export class Journey {
     return this.trip && { from: this.trip.from.id, to: this.trip.to.id };
   }
 
+  /** Whether that link is being travelled back to where it was followed from. */
+  get returning(): boolean {
+    return this.trip !== undefined && this.trip !== this.followed.at(-1);
+  }
+
   /** The card that `back` would return to, if any. */
   get returnsTo(): string | undefined {
     const last = this.followed.at(-1);

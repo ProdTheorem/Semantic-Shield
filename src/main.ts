@@ -10,6 +10,7 @@ import { DebugOverlay } from './view/debug';
 import { LinkLayer } from './view/links';
 import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
+import { Scale } from './view/scale';
 import { Stage } from './view/stage';
 import { buildTrail } from './view/trail';
 import './view/style.css';
@@ -41,6 +42,7 @@ const nav = new Navigator(root);
 const journey = new Journey(nav);
 const stage = new Stage(host, root);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
+const scale = new Scale(byId('links'), root);
 const showTrail = buildTrail(byId('trail'), (level) => {
   nav.zoomTo(level);
   journey.interrupt();
@@ -119,7 +121,9 @@ function draw(): void {
   boxes = layoutAt(zoom.value, (s) => s.value);
   const { id } = nav.place();
   stage.draw(boxes, id);
-  links.draw(boxes, stage.visible(), id, journey.current);
+  const visible = stage.visible();
+  links.draw(boxes, visible, id, journey.current, journey.returning);
+  scale.draw(boxes, visible, id);
   showCursor();
 }
 

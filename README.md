@@ -44,7 +44,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
       "share": 0.4,
       "summary": "Use fresh water.",
       "detail": "Pour it as soon as it boils.",
-      "links": ["steep"]
+      "links": [{ "to": "steep", "why": "The hot water is what draws out the taste" }]
     },
     {
       "key": "steep",
@@ -67,7 +67,7 @@ Put a JSON file in `content/`. It appears in the topic list, with no change to t
 | `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
 | `children` | optional | The cards inside this one, to any depth |
 | `key` | optional | A name other cards can link to, unique in the file |
-| `links` | optional | Up to three keys of related cards. The way back is added for you |
+| `links` | optional | Up to three related cards, each a key or `{ "to": key, "why": reason }`. The reason, up to 60 characters, shows under the name when there is room. The way back is added for you |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name`, a `value` from 0 to 1 and a `label`. Shown in cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Shown in cards without inner cards |

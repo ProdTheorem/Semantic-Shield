@@ -273,6 +273,7 @@ header, footer {
   top: 0;
   left: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 6px;
   opacity: 0;
@@ -282,6 +283,8 @@ header, footer {
 .link-tags[data-shown='true'] { opacity: 1; visibility: visible; }
 .link-tags[data-shown='true'] .link { pointer-events: auto; }
 .link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 6px 10px;
   font: 12px/18px var(--mono);
   text-align: left;
@@ -291,7 +294,16 @@ header, footer {
   cursor: pointer;
 }
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
-.link span { color: var(--accent); }
+.link-name, .link-why { display: block; }
+.link-arrow { color: var(--accent); }
+.link-why { font-size: 11px; line-height: 16px; color: var(--text-dim); }
+/* When the names do not fit, `links.ts` lets these give way, one step at a time. */
+.link-tags:not([data-fit='full']) .link-why { display: none; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) { gap: 2px; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) .link { padding-block: 1px; line-height: 16px; }
+.link-tags:is([data-fit='tight'], [data-fit='scroll']) .link-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-tags[data-fit='scroll'] { overflow-y: auto; overscroll-behavior: contain; }
+.link-tags[data-fit='scroll'] .link:focus-visible { outline-offset: -2px; }
 
 details { position: relative; }
 summary { cursor: pointer; padding: 8px 0; }

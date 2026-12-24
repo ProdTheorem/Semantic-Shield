@@ -9,7 +9,7 @@
       "summary": "Union raiders really did steal a train called the General.",
       "source": "Wikipedia, Great Locomotive Chase",
       "detail": "Southerners chased it for 87 miles and caught the raiders. Some were hanged as spies. The film turns the story round, so that the hero is on the Southern side.",
-      "links": ["bridge"]
+      "links": [{ "to": "bridge", "why": "In the film, it is a Union train that comes to grief" }]
     },
     {
       "kind": "person", "title": "The people", "label": "5 people",
@@ -21,28 +21,28 @@
           "summary": "He starred, and shared the directing, writing, producing and editing.",
           "source": "Roger Ebert, Great Movies",
           "detail": "He grew up in vaudeville, where being thrown about the stage was part of the family act. In this film the running, jumping and climbing on moving trains is his own.",
-          "links": ["rod", "ties", "proud"]
+          "links": [{ "to": "rod", "why": "Keaton sat on the moving rod himself" }, { "to": "ties", "why": "The climbing on moving trains is Keaton’s own" }, { "to": "proud", "why": "Keaton called it the picture he was proudest of" }]
         },
         {
           "kind": "person", "title": "Clyde Bruckman", "label": "co-director",
           "summary": "A gag writer who became one of Keaton's main partners.",
           "source": "Wikipedia, Clyde Bruckman",
           "detail": "He started out as a sports writer. Keaton said it was Bruckman who handed him a raider's book about the chase, and the two then directed the film together.",
-          "links": ["raid"]
+          "links": [{ "to": "raid", "why": "Keaton said Bruckman gave him a raider’s book on it" }]
         },
         {
           "key": "mack", "kind": "person", "title": "Marion Mack", "label": "age 24",
           "summary": "She plays Annabelle Lee, who is carried off with the train.",
           "source": "Wikipedia, Marion Mack",
           "detail": "She began as a bathing beauty in Mack Sennett's comedies. Years after The General she wrote a short film, Streamlined Swing, and the man who directed it was Keaton.",
-          "links": ["stick", "spout"]
+          "links": [{ "to": "stick", "why": "Annabelle, played by Mack, picks the tiny stick" }, { "to": "spout", "why": "Annabelle, played by Mack, gets drenched too" }]
         },
         {
           "kind": "step", "title": "The camera", "label": "cameramen",
           "summary": "Bert Haines and Dev Jennings filmed real trains on real track.",
           "source": "San Francisco Silent Film Festival",
           "detail": "For parts of the chase the camera rode on a flatcar on a second track, moving alongside. No model trains and no projected backgrounds were used.",
-          "links": ["one-chance"]
+          "links": [{ "to": "one-chance", "why": "The crash had six cameras and no second take" }]
         }
       ]
     },
@@ -118,7 +118,7 @@
               "summary": "A trestle bridge made for one collapse.",
               "source": "Oregon Encyclopedia",
               "detail": "The crew put it up across the Row River in Oregon and designed it to give way under the train. In the story it is called the Rock River Bridge.",
-              "links": ["cost"]
+              "links": [{ "to": "cost", "why": "Dropping a train through it was a $42,000 shot" }]
             },
             {
               "key": "one-chance", "kind": "step", "title": "One chance", "label": "6 cameras",
@@ -148,7 +148,7 @@
           "measures": [{ "name": "First budget", "value": 0.533, "label": "$400,000" }, { "name": "Final cost", "value": 1, "label": "$750,000" }, { "name": "US takings", "value": 0.632, "label": "about $474,000" }],
           "source": "Oregon Encyclopedia, Wikipedia",
           "detail": "The budget began at $400,000 and ended near $750,000. Accidents and fires added to it, and so did a stop of some weeks when smoke from fires filled the air.",
-          "links": ["mgm"]
+          "links": [{ "to": "mgm", "why": "Cost and weak earnings led to the MGM deal" }]
         },
         {
           "kind": "number", "title": "Running time", "label": "8 reels",
@@ -174,7 +174,7 @@
           "summary": "He gave up running his own productions.",
           "source": "Wikipedia, The General",
           "detail": "The film's cost and weak earnings led to a restrictive deal with the studio Metro-Goldwyn-Mayer. His most independent years as a film maker were soon over.",
-          "links": ["keaton"]
+          "links": [{ "to": "keaton", "why": "The deal ended Keaton’s most independent years" }]
         },
         {
           "key": "proud", "kind": "idea", "title": "A classic after all", "label": "8th in 1972",

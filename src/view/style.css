@@ -195,6 +195,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 /* It is only lined up under its card, which says nothing about when. */
 #stage.on-time .card[data-sky='dot'][data-untimed] { background: var(--bg) !important; box-shadow: inset 0 0 0 1.5px var(--text-dim); }
 #stage.on-time .card[data-sky='dot'][data-untimed][data-inner='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* The colour of a dot goes at once when it becomes a card, or it would flash as a solid block. */
+.card[data-sky='card'], .card[data-sky='dot'] { transition: opacity 150ms, visibility 150ms, --edge 165ms, --reach 260ms var(--settle); }
 #app:has(#stage.far) #scale { opacity: 0; }
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 

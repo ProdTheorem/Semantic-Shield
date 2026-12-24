@@ -268,19 +268,28 @@ export class Sky {
     pen.font = this.font;
     pen.textBaseline = 'middle';
     pen.fillStyle = colours.dim;
+    const drawn: { left: number; right: number; y: number }[] = [];
     for (const { from, to, title, depth } of this.families) {
       if (depth > 1) continue;
       const [a, b, box] = [middle(boxes, from), middle(boxes, to), boxes.get(to)];
       if (!a || !b || !box) continue;
       // A dot that is becoming a row gets its title there instead.
-      const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8));
+      // One that is opening says its own name.
+      const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8)) * (1 - Math.min(1, box.open * 4));
       if (alpha <= 0) continue;
       // Dots in a line have no room for their names until they are far enough apart.
       if (inLine && this.crowded(boxes, from, to, b, pen.measureText(title).width + 24)) continue;
-      pen.globalAlpha = alpha;
       const left = !inLine && b.x < a.x;
+      const start = b.x + (left ? -1 : 1) * (box.width / 2 + 6);
+      const width = pen.measureText(title).width;
+      const place = { left: left ? start - width : start, right: left ? start : start + width, y: b.y };
+      if (place.right < this.field.x || place.left > this.field.x + this.field.width) continue;
+      // Where two would lie over each other, the first one stays readable.
+      if (drawn.some((other) => Math.abs(other.y - place.y) < 14 && place.left < other.right + 6 && other.left < place.right + 6)) continue;
+      drawn.push(place);
+      pen.globalAlpha = alpha;
       pen.textAlign = left ? 'right' : 'left';
-      pen.fillText(title, b.x + (left ? -1 : 1) * (box.width / 2 + 6), b.y);
+      pen.fillText(title, start, b.y);
     }
   }
 }

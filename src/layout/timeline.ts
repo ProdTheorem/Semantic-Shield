@@ -144,7 +144,7 @@ export function placeOnTimeline(
       while (taken[line]?.some((other) => Math.abs(other - x) < DOT + 2)) line++;
       (taken[line] ??= []).push(x);
       const size = depth === 2 ? DOT : SMALL_DOT;
-      spots.set(inner.id, { x, y: y + TO_DOTS + line * LINE, width: size, height: size, depth });
+      spots.set(inner.id, { x, y: y + TO_DOTS + line * LINE, width: size, height: size, depth, inLine: true });
       inner.children.forEach((next, index) => put(next, next.time ? at(next.time[0]) : x + index * (DOT + 2), depth + 1, line + 1));
     };
     const step = Math.min(DOT_STEP, Math.max(DOT + 2, (width - left) / Math.max(1, card.children.length)));

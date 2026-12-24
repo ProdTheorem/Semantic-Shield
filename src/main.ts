@@ -525,8 +525,8 @@ let drag: { x: number; y: number; from: Point; moved: boolean } | undefined;
 const DRAG_FROM = 4;
 host.addEventListener('pointerdown', (event) => {
   drag = undefined;
-  if (event.button !== 0 || !isFar()) return;
-  clearTimeout(openTimer);
+  if (event.button !== 0) return;
+  if (isFar()) clearTimeout(openTimer);
   drag = { x: event.clientX, y: event.clientY, from: view().anchor, moved: false };
 });
 window.addEventListener('pointerup', () => {
@@ -536,12 +536,18 @@ window.addEventListener('pointerup', () => {
 });
 
 function dragTo(event: PointerEvent): boolean {
-  if (!drag || !isFar()) return false;
+  if (!drag) return false;
   const moved = { x: event.clientX - drag.x, y: event.clientY - drag.y };
+  if (!isFar()) {
+    // There is nothing to drag inside a card, but letting go is no click either.
+    if (Math.hypot(moved.x, moved.y) >= DRAG_FROM) drag.moved = true;
+    return false;
+  }
   if (!drag.moved && Math.hypot(moved.x, moved.y) < DRAG_FROM) return true;
   if (!drag.moved) host.setPointerCapture(event.pointerId);
   drag.moved = true;
-  host.classList.add('dragging');
+  // From furthest away everything is in the window, and nothing moves.
+  host.classList.toggle('dragging', zoom.value > 0.02);
   moveAnchor(anchorForDrag({ ...view(), anchor: drag.from }, moved, zoom.value), true);
   aim();
   return true;
@@ -735,6 +741,8 @@ const shownView = (): 'galaxy' | 'list' | 'timeline' => (galaxy.target === 0 ? '
 const openTopic = (name: string): void =>
   location.assign(`?topic=${encodeURIComponent(name)}${shownView() === 'galaxy' ? '' : `&view=${shownView()}`}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
+// Back brings the page as it was left, with the topic you went on to still in the menu.
+window.addEventListener('pageshow', () => (picker.value = topic));
 picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 
 const viewButtons = [...byId('view').querySelectorAll('button')];
@@ -748,6 +756,11 @@ for (const button of viewButtons) {
     if (button.value !== 'list') timeline.target = Number(button.value === 'timeline');
     // Out of the list the cards go straight to the view you chose, not past the other one.
     if (galaxy.value === 0) Object.assign(timeline, { value: timeline.target, velocity: 0 });
+    // Inside a card nothing would change, so the button also leads out to the view.
+    clearTimeout(releaseTimer);
+    pinching = false;
+    nav.zoomTo(0);
+    journey.interrupt();
     showView();
     aim();
     speak(`${button.ariaLabel ?? ''} view`);

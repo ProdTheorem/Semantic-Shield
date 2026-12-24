@@ -641,6 +641,10 @@ summary::-webkit-details-marker { display: none; }
   /* The margin fills the first line, so everything else starts a second one. */
   .card-title { order: -1; margin-right: calc(100% - var(--text-width)); letter-spacing: 0.04em; white-space: normal; }
   .card-label { line-height: 20px; }
+  /* From far away a card at rest has one line, as in a wide window. */
+  .titles .card-head, .card[data-sky='card']:not([data-narrow='true']) .card-head { display: grid; height: 38px; padding: 0; }
+  .titles .card-title, .card[data-sky='card']:not([data-narrow='true']) .card-title { order: 0; width: auto; margin-right: 0; white-space: nowrap; }
+  .titles .card-label, .card[data-sky='card']:not([data-narrow='true']) .card-label { line-height: inherit; }
   .card-figure { font-size: 24px; line-height: 64px; }
   .card-measure { grid-template-columns: 1fr auto; row-gap: 0; height: auto; padding: 4px 0; line-height: 16px; }
   .card-measure-label { grid-area: 1 / 2; }

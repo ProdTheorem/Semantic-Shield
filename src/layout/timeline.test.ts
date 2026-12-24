@@ -33,6 +33,17 @@ describe('placing cards by their time', () => {
     expect(spot(places, '0.4').right).toBeLessThan(places.bounds.width);
   });
 
+  it.each([320, 390, 700, 1280])('never hides a mark behind a card in a window of %i px', (width) => {
+    for (const name of topics) {
+      const { axis, ...places } = place(name, { width, height: 800 });
+      for (const mark of axis.marks) {
+        const { left, right, y, height } = spot({ axis, ...places }, mark.id);
+        const beside = mark.x + mark.width <= left || mark.x >= right;
+        expect(beside || mark.y < y - height / 2, `${name} ${mark.id}`).toBe(true);
+      }
+    }
+  });
+
   it('gives each tenfold the same step for durations, and says so', () => {
     const { axis } = place('one-second');
     expect(axis.ticks.map(({ label }) => label)).toEqual(['10 ns', '100 ns', '1 µs', '10 µs', '100 µs', '1 ms', '10 ms', '100 ms', '1 s']);

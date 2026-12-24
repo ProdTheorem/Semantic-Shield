@@ -10,8 +10,8 @@ export interface TimedShape extends Shape, Timed {
 /** What is drawn behind the cards of a timeline, in the same units as their places. */
 export interface Axis {
   ticks: { x: number; label: string }[];
-  /** The true length of cards that are too short to hold their own title, which stands beside it. */
-  marks: { id: string; x: number; y: number; width: number }[];
+  /** The true length of cards too short for their title, which stands beside it, or below it in a narrow window. */
+  marks: { id: string; x: number; y: number; width: number; above?: boolean }[];
   /** Said beside the axis when its steps are not even. */
   note?: string;
   /** Where the cards without a time start, if there are any. */
@@ -147,10 +147,11 @@ export function placeOnTimeline(
       row([{ card, left: start }]);
       continue;
     }
-    marks.push({ id: card.id, x: start, y: 0, width: end - start });
-    // After its mark, or before it where the axis ends.
-    const after = end + BESIDE;
-    row([{ card, left: after + title <= width ? after : Math.max(0, start - BESIDE - title) }]);
+    // After its mark, or before it where the axis ends. Without room on either side, below it.
+    const [after, before] = [end + BESIDE, start - BESIDE - title];
+    const above = after + title > width && before < 0;
+    marks.push({ id: card.id, x: start, y: 0, width: end - start, ...(above ? { above } : {}) });
+    row([{ card, left: above ? Math.min(start, width - title) : before < 0 || after + title <= width ? after : before }]);
   }
   const timed = rows.length;
 
@@ -183,7 +184,7 @@ export function placeOnTimeline(
     for (const id of ids) {
       const spot = spots.get(id);
       if (spot) spots.set(id, { ...spot, y: spot.y + y });
-      for (const mark of marks) if (mark.id === id) mark.y = y;
+      for (const mark of marks) if (mark.id === id) mark.y = mark.above ? y - CARD / 2 - 5 : y;
     }
     y += height + ROW_GAP + free;
   });

@@ -105,10 +105,12 @@ export class Stage {
 
   /** How wide a card must be in the galaxy to show its whole title and label. */
   titleWidths(): Map<string, number> {
+    this.host.classList.add('titles');
     for (const view of this.views) {
       const width = (part: string): number => view.element.querySelector<HTMLElement>(part)?.scrollWidth ?? 0;
       view.titleWidth = Math.ceil(width('.card-title') + width('.card-label') + AROUND_TITLE);
     }
+    this.host.classList.remove('titles');
     return new Map(this.views.map(({ card, titleWidth }) => [card.id, titleWidth]));
   }
 

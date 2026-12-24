@@ -13,7 +13,7 @@ const TAIL = 0.16;
 const TAIL_DOTS = 10;
 const LIGHT_SPEED = 14;
 const AXIS_TOP = 14;
-const MARK = { least: 3, height: 26 };
+const MARK = { least: 3, height: 26, above: 6 };
 
 interface Link {
   from: string;
@@ -164,13 +164,14 @@ export class Sky {
       const to = project({ x: mark.x + mark.width, y: mark.y });
       const width = Math.max(MARK.least, to.x - from.x);
       const left = from.x + (to.x - from.x - width) / 2;
-      const top = from.y - MARK.height / 2;
+      const height = mark.above ? MARK.above : MARK.height;
+      const top = from.y - height / 2;
       // A clear edge where it starts and ends, and in between only a tint, so that it stays in the background.
       pen.globalAlpha = 0.22 * strength;
-      pen.fillRect(left, top, width, MARK.height);
+      pen.fillRect(left, top, width, height);
       pen.globalAlpha = strength;
-      pen.fillRect(left, top, MARK.least, MARK.height);
-      pen.fillRect(left + width - MARK.least, top, MARK.least, MARK.height);
+      pen.fillRect(left, top, MARK.least, height);
+      pen.fillRect(left + width - MARK.least, top, MARK.least, height);
     }
   }
 

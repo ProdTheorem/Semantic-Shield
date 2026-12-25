@@ -9,9 +9,7 @@ const MARGIN = 40;
 /** A topic with few cards is not spread out more than this. */
 const WIDEST = 1.7;
 /** The zoom at which the card in focus starts to grow into the stage. */
-export const GROWS_FROM = 0.3;
-/** Between a line of dots and the card that opens from it. */
-const BESIDE_LINE = 2;
+const GROWS_FROM = 0.3;
 
 export interface Point {
   x: number;
@@ -173,7 +171,6 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
   // Cards keep their size, so their titles stay readable. Only a galaxy too large for the stage shrinks them.
   const size = Math.min(1, overview);
   // What is as wide as it lasts grows with the distances, until a card starts to fill the stage.
-  const long = scaleAt(overview, Math.min(zoom, GROWS_FROM));
   const boxes = new Map<string, GalaxyBox>();
   boxes.set(root.id, { x: 0, y: 0, width, height, depth: 0, settled: 1, strength: 1, open: 0 });
   const inside = computeLayout({ ...input, zoom: Math.max(1, input.zoom), attention: input.attention });
@@ -184,13 +181,10 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
     const end = inside.get(card.id);
     if (!spot || !end) return;
     const opening = input.opening?.(card.id);
-    const closed = { width: spot.width * (spot.long ? long : size), height: spot.height * size };
+    const closed = { width: spot.width * size, height: spot.height * size };
     const rest = opening ? openedSize(closed, opening.size, opening.open) : closed;
     const at = project(spot);
-    // Below its line, or above it at the lower edge of the window. Close enough for the pointer to stay on it.
-    const beyond = opening && spot.inLine ? (rest.height - closed.height) / 2 + (closed.height + BESIDE_LINE) * Math.min(1, opening.open * 2) : 0;
-    const below = opening !== undefined && at.y + opening.size.full + 24 < height;
-    const from = { x: at.x + (opening?.aside.x ?? 0), y: at.y + (opening?.aside.y ?? 0) + (below ? beyond : -beyond) };
+    const from = { x: at.x + (opening?.aside.x ?? 0), y: at.y + (opening?.aside.y ?? 0) };
     // An inner card heads for its row in the card as large as that is now, so it never sticks out of it.
     const to = around ? within(end, around) : end;
     // The width leads, so that text has its full lines before there is height to show them. A dot
@@ -261,21 +255,6 @@ export function blend(
           }
         : { ...from, settled: 1, strength: 1, open: 0 },
     );
-  }
-  return boxes;
-}
-
-/** Every card on its way from one far view to another. */
-export function between(one: Map<string, GalaxyBox> | undefined, other: Map<string, GalaxyBox> | undefined, part: number): Map<string, GalaxyBox> {
-  if (!one || !other) return one ?? other ?? new Map();
-  const boxes = new Map<string, GalaxyBox>();
-  for (const [id, a] of one) {
-    const b = other.get(id) ?? a;
-    const at = (side: 'x' | 'y' | 'width' | 'height' | 'settled' | 'strength' | 'open'): number => mix(a[side], b[side], part);
-    boxes.set(id, {
-      x: at('x'), y: at('y'), width: at('width'), height: at('height'), depth: a.depth,
-      settled: at('settled'), strength: at('strength'), open: at('open'),
-    });
   }
   return boxes;
 }

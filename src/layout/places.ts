@@ -8,10 +8,6 @@ export interface Spot {
   height: number;
   /** 1 for a main card, 2 for a card inside it, and so on. */
   depth: number;
-  /** Its width says how long something lasts, so it grows along with the distances. */
-  long?: boolean;
-  /** It is one of a line of dots, so it opens beside the line and not over the others. */
-  inLine?: boolean;
 }
 
 export interface Places {

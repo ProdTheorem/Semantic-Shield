@@ -51,8 +51,6 @@ test('the heading leaves as you zoom in, comes back on the way out, and is only 
   });
   expect(Math.min(...strengths), 'it was leaving').toBeLessThan(1);
   expect(strengths.at(-1), 'and came back').toBe(1);
-  for (const name of ['Timeline', 'List']) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('#heading')).toBeHidden();
-  }
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(page.locator('#heading')).toBeHidden();
 });

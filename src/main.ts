@@ -1,16 +1,14 @@
 import type { Card } from './content/content';
 import { loadOwnTopics, missingTopic } from './content/own-topics';
-import { hasTimeline } from './content/times';
 import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, between, blend, computeGalaxy, GROWS_FROM, overviewPoint, projection, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { placeCards, type Places } from './layout/places';
-import { alongLines, placeOnTimeline, timeInWords, type TimelinePlaces } from './layout/timeline';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
@@ -78,15 +76,9 @@ pair(root);
 const placed = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
 /** With room for the heading, which goes by the size of the window. */
 let places: Places = placed;
-/** Goes by the size of the window, so it is worked out again when that changes. */
-let onTime: TimelinePlaces | undefined;
 const askedView = new URLSearchParams(location.search).get('view');
-/** 1 is a view from far away, 0 the list. In between, every card is on its way from one to the other. */
+/** 1 is the galaxy, 0 the list. In between, every card is on its way from one to the other. */
 const galaxy = spring(askedView === 'list' ? 0 : 1);
-/** Which view from far away: 0 is the galaxy, 1 the timeline. */
-const timeline = spring(askedView === 'timeline' && hasTimeline(root) ? 1 : 0);
-/** The places of the view you are in or on your way to. */
-const spotsNow = (): Places => (timeline.target === 1 && onTime ? onTime : places);
 const anchor = { x: spring(0), y: spring(0) };
 const reader = new ScreenReader(byId('status'), host);
 const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
@@ -156,19 +148,13 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
   const part = read(galaxy);
   const list = part < 1 ? computeLayout(input) : undefined;
   if (part <= 0) return blend(list, undefined, part);
-  const late = onTime ? read(timeline) : 0;
-  const far = between(
-    late < 1 ? computeGalaxy({ ...input, places }) : undefined,
-    late > 0 && onTime ? computeGalaxy({ ...input, places: onTime }) : undefined,
-    late,
-  );
-  return blend(list, far, part);
+  return blend(list, computeGalaxy({ ...input, places }), part);
 }
 
 /** Whether the galaxy is what you see and steer, and not a card inside it. */
 const isFar = (): boolean => galaxy.target === 1 && zoom.target < 0.5;
 const view = (): { places: Places; field: typeof field; height: number; anchor: Point } => ({
-  places: spotsNow(),
+  places,
   field,
   height: size.height,
   anchor: { x: anchor.x.target, y: anchor.y.target },
@@ -276,8 +262,7 @@ function speak(chosenView?: string): void {
   // In the galaxy it is the open card that counts, which can lie inside the one in focus.
   if (isFar() && opened !== undefined) {
     const chosen = cards.get(opened);
-    const when = timeline.target === 1 ? timeInWords(root.timeline, chosen?.time) : '';
-    reader.say({ inside: root, chosen, more: chosen ? around(chosen) : '', when, ...(chosenView === undefined ? {} : { view: chosenView }) });
+    reader.say({ inside: root, chosen, more: chosen ? around(chosen) : '', ...(chosenView === undefined ? {} : { view: chosenView }) });
     return;
   }
   const { id } = nav.place();
@@ -308,7 +293,7 @@ function tick(now: number): void {
   lastTime = now;
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
-  for (const s of [galaxy, timeline, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;
+  for (const s of [galaxy, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
@@ -338,20 +323,9 @@ function draw(): void {
   links.draw(boxes, visible, near, journey.current, journey.returning);
   scale.draw(boxes, visible, near);
   host.classList.toggle('galaxy', galaxy.value > 0);
-  host.classList.toggle('on-time', timeline.value > 0.5);
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
-  sky.draw(boxes, zoom.value, strength, timeline.value);
-  // Once a card grows into the stage it leaves its place in time, so the axis goes first.
-  const axis = galaxy.value * timeline.value * (1 - Math.min(1, Math.max(0, (zoom.value - GROWS_FROM) / 0.08)));
-  heading.show(galaxy.value * (1 - timeline.value) * (1 - Math.min(1, zoom.value / 0.12)));
-  if (onTime && axis > 0) {
-    const project = projection({
-      root, places: onTime, field, height: size.height, zoom: zoom.value,
-      anchor: { x: anchor.x.value, y: anchor.y.value },
-      attention: (id) => (attention.get(id) ?? []).map((s) => s.value),
-    });
-    sky.axis(onTime.axis, project, axis);
-  }
+  sky.draw(boxes, zoom.value, strength);
+  heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)));
   showCursor();
 }
 
@@ -504,10 +478,6 @@ function measure(): void {
   }
   size = { width: host.clientWidth, height: host.clientHeight };
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
-  if (hasTimeline(root)) {
-    onTime = placeOnTimeline(root, (id) => widths.get(id) ?? 0, { width: field.width, height: size.height });
-    stage.standBeside(new Set(onTime.axis.marks.map(({ id }) => id)));
-  }
   places = withRoomAbove({ places: placed, field, height: size.height }, heading.fit(field));
   sky.resize(field, size.height);
   stage.measure();
@@ -627,12 +597,8 @@ const ARROWS: Partial<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: '
 /** In the galaxy an arrow opens the closest card in that direction. The first one opens the card in focus. */
 function openTowards(direction: Direction): void {
   const start = opened ?? nav.place().id;
-  const { spots } = spotsNow();
-  // Before anything was chosen you start at the first card, which on a timeline is the highest one.
-  const heights = root.children.map(({ id }) => spots.get(id)?.y ?? 0);
-  const first = root.children[timeline.target === 1 ? heights.indexOf(Math.min(...heights)) : 0]?.id ?? '';
-  const next = timeline.target === 1 ? alongLines : nearby;
-  const id = opened === undefined ? (start === root.id ? first : start) : next(spots, start, direction);
+  const first = root.children[0]?.id ?? '';
+  const id = opened === undefined ? (start === root.id ? first : start) : nearby(places.spots, start, direction);
   if (id === undefined) return;
   openCard(id);
   const box = boxes.get(id);
@@ -742,8 +708,8 @@ window.addEventListener('keydown', (event) => {
 
 const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
-const shownView = (): 'galaxy' | 'list' | 'timeline' => (galaxy.target === 0 ? 'list' : timeline.target === 1 ? 'timeline' : 'galaxy');
-/** Another topic opens in the view you are using, or in the galaxy if it has no times. */
+const shownView = (): 'galaxy' | 'list' => (galaxy.target === 0 ? 'list' : 'galaxy');
+/** Another topic opens in the view you are using. */
 const openTopic = (name: string): void =>
   location.assign(`?topic=${encodeURIComponent(name)}${shownView() === 'galaxy' ? '' : `&view=${shownView()}`}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
@@ -752,16 +718,12 @@ window.addEventListener('pageshow', () => (picker.value = topic));
 picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 
 const viewButtons = [...byId('view').querySelectorAll('button')];
-for (const button of viewButtons) if (button.value === 'timeline') button.hidden = !hasTimeline(root);
 const showView = (): void => {
   for (const button of viewButtons) button.ariaPressed = String(button.value === shownView());
 };
 for (const button of viewButtons) {
   button.addEventListener('click', () => {
     galaxy.target = Number(button.value !== 'list');
-    if (button.value !== 'list') timeline.target = Number(button.value === 'timeline');
-    // Out of the list the cards go straight to the view you chose, not past the other one.
-    if (galaxy.value === 0) Object.assign(timeline, { value: timeline.target, velocity: 0 });
     // Inside a card nothing would change, so the button also leads out to the view.
     clearTimeout(releaseTimer);
     pinching = false;

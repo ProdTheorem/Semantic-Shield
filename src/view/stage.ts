@@ -102,11 +102,6 @@ export class Stage {
     this.host.classList.remove('measuring', 'narrow');
   }
 
-  /** The cards whose title stands beside a mark on the timeline. */
-  standBeside(ids: ReadonlySet<string>): void {
-    for (const { card, element } of this.views) element.toggleAttribute('data-beside', ids.has(card.id));
-  }
-
   openSize(id: string): OpenSize | undefined {
     return this.byId.get(id)?.openSize;
   }
@@ -208,7 +203,6 @@ export class Stage {
     element.style.zIndex = String(depth);
     element.dataset.id = card.id;
     element.dataset.detail = '0';
-    if (!card.time) element.dataset.untimed = '';
     element.dataset.shown = 'false';
 
     const head = make('card-head');

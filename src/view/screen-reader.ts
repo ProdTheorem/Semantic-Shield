@@ -27,8 +27,6 @@ export interface Spot {
   chosen: Card | undefined;
   /** What can be done from here, as links and ways back. Starts with its own full stop. */
   more: string;
-  /** When the chosen card is, in a view that shows it. */
-  when?: string;
   /** The name of the view, right after choosing it. */
   view?: string;
   /** What the topic compares its cards on. */
@@ -36,7 +34,7 @@ export interface Spot {
 }
 
 /** What to say on arriving at a spot, leaving out what was said on arriving at the one before. */
-export function spoken({ inside, chosen, more, when = '', view, dimensions }: Spot, before?: Spot): string {
+export function spoken({ inside, chosen, more, view, dimensions }: Spot, before?: Spot): string {
   const card = chosen ?? inside;
   const known = before !== undefined && (before.chosen ?? before.inside) === card;
   const text = known ? [] : [card.summary, card.detail];
@@ -45,7 +43,7 @@ export function spoken({ inside, chosen, more, when = '', view, dimensions }: Sp
   const opened = !chosen && (!known || before?.inside !== inside);
   const name = known ? card.title + (opened ? ', open' : '') : named(card);
   const scores = inside.scores && dimensions ? inWords(dimensions, inside.scores.values) : undefined;
-  return sentences([view, place + name, when, ...text, opened ? contents(inside) : undefined, opened ? scores : undefined]) + more;
+  return sentences([view, place + name, ...text, opened ? contents(inside) : undefined, opened ? scores : undefined]) + more;
 }
 
 /** Tells a screen reader about the card you arrive at, and keeps the cards you are inside out of its way. */

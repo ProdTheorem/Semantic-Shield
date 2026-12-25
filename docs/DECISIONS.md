@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-25 · The General and Swedish pancakes are gone (ProdTheorem)
+- **Two topics are left:** One second, and this engine's own code. One obscure film made nobody curious, and a recipe has little to connect. ProdTheorem had expected films linked to each other.
+- **What this teaches:** a galaxy needs a subject where the links are the interesting part, and names people already know.
+- **The two files live on in `tests/topics/`,** as practice material for the browser tests. One is four levels deep, the other has reasons on its links. They are only in the build the tests use.
+
 ## 2026-12-25 · The Timeline is gone again (ProdTheorem)
 - **Two views: Galaxy and List.** After trying it, ProdTheorem did not want the cards on one straight axis. The view, its button, and the fields `timeline` and `time` are removed. This replaces the entry about the Timeline and "Three views" below.
 - **Old addresses with `?view=timeline` open the galaxy.** A topic of your own that still has the two fields gets a message naming them.

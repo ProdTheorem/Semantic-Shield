@@ -42,7 +42,11 @@ const byId = (id: string): HTMLElement => {
 
 // Every file in content/ becomes a topic, named after the file. The files are loaded as plain text
 // and parsed here, so that a broken one is reported instead of stopping the whole app.
-const files = import.meta.glob<string>('../content/*.json', { eager: true, query: '?raw', import: 'default' });
+const files = {
+  ...import.meta.glob<string>('../content/*.json', { eager: true, query: '?raw', import: 'default' }),
+  // Practice topics, only in the build the browser tests use. Visitors never get them.
+  ...(import.meta.env.MODE === 'e2e' ? import.meta.glob<string>('../tests/topics/*.json', { eager: true, query: '?raw', import: 'default' }) : {}),
+};
 const loaded = loadTopics(files);
 const { topics, broken } = loaded;
 const FIRST_TOPIC = 'one-second';

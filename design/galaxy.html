@@ -33,7 +33,7 @@
   <span>Point to open. Drag to move, scroll to zoom, click to go in, Esc to go out.</span>
 </div>
 <script type="module">
-const TOPICS = { 'one-second': 'One second', 'this-engine': 'This engine’s code', 'the-general': 'The General' };
+const TOPICS = { 'one-second': 'One second', 'this-engine': 'This engine’s code' };
 const MODES = { main: 'A: main cards only', dots: 'B: inner cards as dots', all: 'C: every card' };
 const query = new URLSearchParams(location.search);
 let topic = query.get('topic') ?? 'one-second', mode = query.get('mode') ?? 'dots';

@@ -104,7 +104,7 @@ describe.each(topics)('placeCards on $file', ({ root, links, widthOf }) => {
   });
 
   it('never lets links end up longer than they would be without them', () => {
-    // Equal is possible: in The General, reading order is already the shortest.
+    // Equal is possible: reading order can already be the shortest.
     const without = reach(placeCards(root, [], widthOf), links);
     expect(reach(placeCards(root, links, widthOf), links)).toBeLessThanOrEqual(without);
   });

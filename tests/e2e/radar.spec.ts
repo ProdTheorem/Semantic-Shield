@@ -89,7 +89,9 @@ for (const [width, height, expected] of [
 
 test('the chart reads out every dimension, and a topic without them has none', async ({ page }) => {
   await page.goto('/?topic=this-engine&view=list');
-  await expect(page.locator('[data-id="0.0"] .card-radar svg')).toHaveAttribute(
+  const chart = (file: string) => page.locator(`.card-radar svg[aria-label^="Radar chart. ${file}:"]`);
+  await expect(chart('main.ts'), 'no file is really like this one').not.toHaveAttribute('aria-label', /Most similar/);
+  await expect(chart('sky.ts')).toHaveAttribute(
     'aria-label',
     /Length \d+%, Imports \d+%, Used by \d+%, Functions \d+%, Tests \d+%\..*Most similar, .*Measured/,
   );

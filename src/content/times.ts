@@ -26,19 +26,25 @@ export function readTimed(raw: Record<string, unknown>, card: string, topic?: Ti
   if (time === undefined) return {};
   if (!topic.timeline) throw new Error(`${card}: time needs a timeline on the top card`);
   if (topic.timeline === 'durations') {
-    if (!isNumber(time) || time <= 0) throw new Error(`${card}: time must be a number of seconds above 0`);
+    if (!isNumber(time) || time <= 0) throw new Error(`${card}: time must be a number of seconds above 0, and at most ${LARGEST}`);
     return { time: [time, time] };
   }
   if (isNumber(time)) return { time: [time, time] };
   const [start, end, ...more] = Array.isArray(time) ? (time as unknown[]) : [];
   if (!isNumber(start) || !isNumber(end) || more.length > 0) {
-    throw new Error(`${card}: time must be a number or [start, end], not ${kind(time)}`);
+    throw new Error(
+      typeof time === 'number'
+        ? `${card}: time must be between -${LARGEST} and ${LARGEST}`
+        : `${card}: time must be a number or [start, end], not ${kind(time)}`,
+    );
   }
   if (end <= start) throw new Error(`${card}: time must end after it starts`);
   return { time: [start, end] };
 }
 
-const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+/** Far more than any topic needs. Beyond it, whole numbers run out and the axis could not count its steps. */
+const LARGEST = 1e12;
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Math.abs(value) <= LARGEST;
 
 /** Fewer than two times on the main cards make no timeline. */
 export const hasTimeline = (root: Timed & { children: readonly Timed[] }): boolean =>

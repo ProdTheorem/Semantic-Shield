@@ -8,6 +8,15 @@ Newest first. Each entry says what was decided and why. Do not rewrite old entri
 - A card with inner cards makes room above them only once they can still show their summaries. The room is given a pixel at a time, so nothing jumps.
 - Windows narrower than 760 px get no chart, because the text wraps into its place.
 
+## 2026-12-24 · After the review of phase 3 (five reviewers, every claim checked)
+- **A view button also leads out of a card.** It used to light up while nothing moved.
+- **A title beside its mark on the timeline has no frame,** so only what is as wide as it lasts looks like a bar.
+- **A card from a line of dots opens beside the line,** so the pointer can slide along the dots.
+- **What the list does not show fades instead of becoming a row,** and a card keeps its text all the way in.
+- **Card titles are buttons for voice control and screen readers,** but Tab does not stop at them, since the arrow keys lead to every card.
+- **"Most similar" only shows when a card is alike:** at most 0.25 apart per dimension on average.
+- **The galaxy has a fixed amount of work for shortening links,** counted and not timed, so a topic of 40 linked main cards opens quickly and looks the same everywhere.
+
 ## 2026-12-24 · The Timeline (ProdTheorem chose the first two)
 - **Bars on one axis** (a **Gantt chart**): a card starts where it begins and is as wide as it lasts. One too short for its title gets a mark of its true length, with the title beside it, or below it on a phone.
 - **How long things last goes on a logarithmic scale:** every step is ten times the one before, or a thousand where the window is narrow, and the axis says which. On an even scale, four of the five cards in One second would be too thin to read. There a mark shows how long a card lasts, not when it happens.

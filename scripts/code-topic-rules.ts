@@ -31,7 +31,7 @@ const ROOT = 'src/';
 
 /** What file cards are compared on, in the order of their scores. */
 export const DIMENSIONS = ['Length', 'Imports', 'Used by', 'Functions', 'Tests'];
-const COUNTED_BY = 'Counted from src/ by scripts/code-topic-rules.ts';
+const COUNTED_BY = 'Counted from src/. Outer ring: the largest file';
 
 export type Kind = 'folder' | 'file' | 'function' | 'class' | 'type';
 

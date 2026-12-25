@@ -27,6 +27,8 @@ describe('reading times', () => {
     ['minutes', [[5, 5]], 'time must end after it starts'],
     ['minutes', [[1, 2, 3]], 'time must be a number or [start, end]'],
     ['years', ['1862'], 'time must be a number or [start, end], not text'],
+    ['years', [1e20], 'time must be between -1000000000000 and 1000000000000'],
+    ['years', [[0, 1e20]], 'time must be a number or [start, end]'],
     ['durations', [0], 'time must be a number of seconds above 0'],
     ['durations', [[1, 2]], 'time must be a number of seconds above 0'],
   ])('refuses %s with %j', (timeline, times, message) => {

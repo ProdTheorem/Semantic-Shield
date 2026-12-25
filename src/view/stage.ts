@@ -88,15 +88,23 @@ export class Stage {
     this.lineWidth = body ? body.offsetWidth + 2 * body.offsetLeft : 0;
     // All at once: one change of style, then only reading, so the page is laid out a single time.
     this.host.classList.add('narrow');
+    // At 400% browser zoom the window is narrower than an open card would be.
+    const widest = document.documentElement.clientWidth - 24;
+    this.host.style.setProperty('--open-width', `${Math.min(OPEN_WIDTH, widest)}px`);
     for (const view of this.views) {
       /** How far down a part ends. */
       const end = (part: string): number => {
         const [element, around] = [view.element.querySelector<HTMLElement>(part), view.element.querySelector<HTMLElement>('.card-body')];
         return element && around ? around.offsetTop + element.offsetTop + element.offsetHeight : 0;
       };
-      view.openSize = { width: Math.max(OPEN_WIDTH, view.titleWidth), half: end('.card-summary') + BELOW, full: end('.card-detail') + BELOW };
+      view.openSize = { width: Math.min(widest, Math.max(OPEN_WIDTH, view.titleWidth)), half: end('.card-summary') + BELOW, full: end('.card-detail') + BELOW };
     }
     this.host.classList.remove('measuring', 'narrow');
+  }
+
+  /** The cards whose title stands beside a mark on the timeline. */
+  standBeside(ids: ReadonlySet<string>): void {
+    for (const { card, element } of this.views) element.toggleAttribute('data-beside', ids.has(card.id));
   }
 
   openSize(id: string): OpenSize | undefined {
@@ -129,7 +137,7 @@ export class Stage {
       }
       // On its way out of the galaxy a card is narrower than its lines, and would cut them off.
       const wideEnough = settled >= 1 || box.width >= this.lineWidth;
-      const narrow = settled < 1 && open > 0.02 && (settled === 0 || box.width <= view.openSize.width + 40);
+      const narrow = settled < 1 && open > 0.02 && (settled === 0 || !wideEnough);
       if (narrow !== view.narrow) {
         view.narrow = narrow;
         dataset.narrow = String(narrow);
@@ -206,7 +214,10 @@ export class Stage {
     const head = make('card-head');
     head.style.gridTemplateColumns = headColumns(parent?.card.children ?? [card]);
     if (card.kind) head.append(icon(card.kind));
-    head.append(make('card-title', card.title));
+    const title = make('card-title', card.title);
+    // For voice control and screen readers. The arrow keys lead to every card, so Tab does not stop at each.
+    title.role = 'button';
+    head.append(title);
     const chart = spark(card);
     if (chart) head.append(chart);
     head.append(...linkCounts(card));

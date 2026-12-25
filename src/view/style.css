@@ -184,7 +184,10 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 /* On an axis of time, a bar for a part of the whole would read as a time too. */
 #stage.on-time .card[data-sky='card'] .card-bar { opacity: 0; }
 /* As wide as OPEN_WIDTH in stage.ts, less the edges of a card. */
-.card[data-narrow='true'] .card-body, .narrow .card-body { width: 302px; }
+.card[data-narrow='true'] .card-body, .narrow .card-body { width: calc(var(--open-width, 330px) - 28px); }
+/* Beside its mark on the timeline a title is only a name. With a frame it would look like a time. */
+#stage.on-time.far .card[data-sky='card'][data-beside]:not([data-narrow='true']) { background: none; }
+#stage.on-time.far .card[data-sky='card'][data-beside]:not([data-narrow='true'])::before, #stage.on-time.far .card[data-sky='card'][data-beside]:not([data-narrow='true'])::after { display: none; }
 .card[data-tight='true'] .card-head { opacity: 0; }
 .card-head { transition: opacity 120ms; }
 .card[data-sky='dot'] { background: var(--text-dim) !important; border-radius: 50%; }
@@ -192,6 +195,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 /* It is only lined up under its card, which says nothing about when. */
 #stage.on-time .card[data-sky='dot'][data-untimed] { background: var(--bg) !important; box-shadow: inset 0 0 0 1.5px var(--text-dim); }
 #stage.on-time .card[data-sky='dot'][data-untimed][data-inner='true'] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* The colour of a dot goes at once when it becomes a card, or it would flash as a solid block. */
+.card[data-sky='card'], .card[data-sky='dot'] { transition: opacity 150ms, visibility 150ms, --edge 165ms, --reach 260ms var(--settle); }
 #app:has(#stage.far) #scale { opacity: 0; }
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 
@@ -203,7 +208,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 #view button { width: 24px; padding: 5px 4px; color: inherit; background: none; border: 0; cursor: pointer; }
 #view svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; }
 #view circle { fill: currentColor; stroke: none; }
-#view button[aria-pressed='true'] { color: var(--accent); }
+/* The line as well, because the colours alone are too close to tell apart. */
+#view button[aria-pressed='true'] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 
 /* Registered, so the corner marks can glide instead of jump. */
 @property --edge { syntax: '<color>'; inherits: false; initial-value: transparent; }

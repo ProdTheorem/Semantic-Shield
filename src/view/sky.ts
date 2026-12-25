@@ -109,7 +109,7 @@ export class Sky {
     pen.lineWidth = 1;
 
     pen.strokeStyle = colours.line;
-    pen.globalAlpha = 0.7 * strength;
+    pen.globalAlpha = strength;
     pen.beginPath();
     for (const { from, to } of this.families) {
       const [a, b] = [middle(boxes, from), middle(boxes, to)];
@@ -127,6 +127,35 @@ export class Sky {
     this.pulses(pen, boxes, strength);
 
     this.names(boxes, zoom, strength, onTime > 0.5);
+    this.key(strength * (1 - onTime) * (1 - Math.min(1, zoom / NAMES_FROM)));
+  }
+
+  /** What the two sorts of lines mean. Only in the overview, where nothing else explains them. */
+  private key(strength: number): void {
+    const { pen, field, colours } = this;
+    if (!pen || strength <= 0 || this.families.length + this.links.length === 0) return;
+    pen.font = this.font;
+    pen.textBaseline = 'middle';
+    pen.textAlign = 'left';
+    pen.lineWidth = 1;
+    let x = field.x + 12;
+    const y = field.height - 12;
+    const parts = [
+      { said: 'inside', drawn: this.families.length > 0, colour: colours.line, bend: 0 },
+      { said: 'linked', drawn: this.links.length > 0, colour: colours.accent, bend: 9 },
+    ];
+    for (const { said, drawn, colour, bend } of parts) {
+      if (!drawn) continue;
+      pen.globalAlpha = strength;
+      pen.strokeStyle = colour;
+      pen.beginPath();
+      pen.moveTo(x, y + bend / 3);
+      pen.quadraticCurveTo(x + 11, y - bend, x + 22, y + bend / 3);
+      pen.stroke();
+      pen.fillStyle = colours.dim;
+      pen.fillText(said, x + 28, y);
+      x += 28 + pen.measureText(said).width + 16;
+    }
   }
 
   /** The axis of the timeline. Drawn right after `draw`, on the same canvas. */
@@ -239,19 +268,28 @@ export class Sky {
     pen.font = this.font;
     pen.textBaseline = 'middle';
     pen.fillStyle = colours.dim;
+    const drawn: { left: number; right: number; y: number }[] = [];
     for (const { from, to, title, depth } of this.families) {
       if (depth > 1) continue;
       const [a, b, box] = [middle(boxes, from), middle(boxes, to), boxes.get(to)];
       if (!a || !b || !box) continue;
       // A dot that is becoming a row gets its title there instead.
-      const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8));
+      // One that is opening says its own name.
+      const alpha = Math.min(1, near) * strength * box.strength * (1 - Math.min(1, box.settled * 8)) * (1 - Math.min(1, box.open * 4));
       if (alpha <= 0) continue;
       // Dots in a line have no room for their names until they are far enough apart.
       if (inLine && this.crowded(boxes, from, to, b, pen.measureText(title).width + 24)) continue;
-      pen.globalAlpha = alpha;
       const left = !inLine && b.x < a.x;
+      const start = b.x + (left ? -1 : 1) * (box.width / 2 + 6);
+      const width = pen.measureText(title).width;
+      const place = { left: left ? start - width : start, right: left ? start : start + width, y: b.y };
+      if (place.right < this.field.x || place.left > this.field.x + this.field.width) continue;
+      // Where two would lie over each other, the first one stays readable.
+      if (drawn.some((other) => Math.abs(other.y - place.y) < 14 && place.left < other.right + 6 && other.left < place.right + 6)) continue;
+      drawn.push(place);
+      pen.globalAlpha = alpha;
       pen.textAlign = left ? 'right' : 'left';
-      pen.fillText(title, b.x + (left ? -1 : 1) * (box.width / 2 + 6), b.y);
+      pen.fillText(title, start, b.y);
     }
   }
 }

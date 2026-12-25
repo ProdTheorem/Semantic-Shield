@@ -27,7 +27,8 @@ const shape = (className: string, values: readonly number[]): SVGElement =>
     points: values.map((far, index) => point(index, values.length, far)).map(({ x, y }) => `${x},${y}`).join(' '),
   });
 
-const inWords = (names: readonly string[], values: readonly number[]): string =>
+/** Scores as a sentence, for those who cannot see the chart or have no room for it. */
+export const inWords = (names: readonly string[], values: readonly number[]): string =>
   names.map((name, index) => `${name} ${Math.round((values[index] ?? 0) * 100)}%`).join(', ');
 
 /** Where the scores come from, in words. Judged scores are never passed off as measured. */

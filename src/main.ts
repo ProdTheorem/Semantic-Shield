@@ -255,13 +255,25 @@ function aim(): void {
   }
 }
 
+/** What the lines show in the galaxy, in words: the card around this one and the cards it is linked to. */
+function around(card: Card): string {
+  const parent = cards.get(card.id.split('.').slice(0, -1).join('.'));
+  const linked = [...card.links, ...card.backlinks].map((id) => cards.get(id)?.title ?? '');
+  const more = linked.length > MOST_NAMED ? ` and ${linked.length - MOST_NAMED} more` : '';
+  return [
+    ...(parent && parent !== root ? [`. Inside ${parent.title}`] : []),
+    ...(linked.length > 0 ? [`. Linked to ${linked.slice(0, MOST_NAMED).join(', ')}${more}`] : []),
+  ].join('');
+}
+const MOST_NAMED = 4;
+
 /** Reads out where you are. Not for a card the pointer merely passes, and on a journey only at its end. */
 function speak(chosenView?: string): void {
   // In the galaxy it is the open card that counts, which can lie inside the one in focus.
   if (isFar() && opened !== undefined) {
     const chosen = cards.get(opened);
     const when = timeline.target === 1 ? timeInWords(root.timeline, chosen?.time) : '';
-    reader.say({ inside: root, chosen, more: '', when, ...(chosenView === undefined ? {} : { view: chosenView }) });
+    reader.say({ inside: root, chosen, more: chosen ? around(chosen) : '', when, ...(chosenView === undefined ? {} : { view: chosenView }) });
     return;
   }
   const { id } = nav.place();
@@ -274,6 +286,7 @@ function speak(chosenView?: string): void {
     inside,
     chosen,
     more: links.describe(id, journey.returnsTo, tabReaches),
+    dimensions: root.dimensions,
     ...(chosenView === undefined ? {} : { view: chosenView }),
   });
 }
@@ -296,7 +309,7 @@ function tick(now: number): void {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
   // Once inside, a card is closed in the galaxy behind it, ready for the way back.
-  if (zoom.value > 0.98) for (const { open } of opening.values()) Object.assign(open, { value: 0, velocity: 0, target: 0 });
+  if (zoom.value > 0.98 && !isFar()) for (const { open } of opening.values()) Object.assign(open, { value: 0, velocity: 0, target: 0 });
   for (const springs of opening.values()) {
     for (const s of [springs.open, springs.x, springs.y]) moving = step(s, speed, dt) || moving;
   }
@@ -486,7 +499,10 @@ function measure(): void {
   }
   size = { width: host.clientWidth, height: host.clientHeight };
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
-  if (hasTimeline(root)) onTime = placeOnTimeline(root, (id) => widths.get(id) ?? 0, { width: field.width, height: size.height });
+  if (hasTimeline(root)) {
+    onTime = placeOnTimeline(root, (id) => widths.get(id) ?? 0, { width: field.width, height: size.height });
+    stage.standBeside(new Set(onTime.axis.marks.map(({ id }) => id)));
+  }
   sky.resize(field, size.height);
   stage.measure();
   draw();
@@ -509,8 +525,8 @@ let drag: { x: number; y: number; from: Point; moved: boolean } | undefined;
 const DRAG_FROM = 4;
 host.addEventListener('pointerdown', (event) => {
   drag = undefined;
-  if (event.button !== 0 || !isFar()) return;
-  clearTimeout(openTimer);
+  if (event.button !== 0) return;
+  if (isFar()) clearTimeout(openTimer);
   drag = { x: event.clientX, y: event.clientY, from: view().anchor, moved: false };
 });
 window.addEventListener('pointerup', () => {
@@ -520,12 +536,18 @@ window.addEventListener('pointerup', () => {
 });
 
 function dragTo(event: PointerEvent): boolean {
-  if (!drag || !isFar()) return false;
+  if (!drag) return false;
   const moved = { x: event.clientX - drag.x, y: event.clientY - drag.y };
+  if (!isFar()) {
+    // There is nothing to drag inside a card, but letting go is no click either.
+    if (Math.hypot(moved.x, moved.y) >= DRAG_FROM) drag.moved = true;
+    return false;
+  }
   if (!drag.moved && Math.hypot(moved.x, moved.y) < DRAG_FROM) return true;
   if (!drag.moved) host.setPointerCapture(event.pointerId);
   drag.moved = true;
-  host.classList.add('dragging');
+  // From furthest away everything is in the window, and nothing moves.
+  host.classList.toggle('dragging', zoom.value > 0.02);
   moveAnchor(anchorForDrag({ ...view(), anchor: drag.from }, moved, zoom.value), true);
   aim();
   return true;
@@ -585,11 +607,11 @@ document.body.addEventListener(
   { passive: false },
 );
 
-/** From the galaxy into a card. You arrive in the list around it, with that card in focus. */
-function enter(id: string): void {
+/** From the galaxy into a card. You arrive in the list around it, with that card in focus, or as deep as you say. */
+function enter(id: string, level = Math.max(1, id.split('.').length - 2)): void {
   travel(() => {
     nav.forgetDeeper();
-    nav.goTo({ id, level: Math.max(1, id.split('.').length - 2) });
+    nav.goTo({ id, level });
     journey.interrupt();
   });
 }
@@ -616,6 +638,15 @@ function openTowards(direction: Direction): void {
 
 host.addEventListener('click', (event) => {
   if (drag?.moved) return;
+  // Voice control and screen readers click on a card without a place in the window.
+  if (event.detail === 0) {
+    const id = event.target instanceof Element ? event.target.closest<HTMLElement>('.card')?.dataset.id : undefined;
+    if (id === undefined || id === nav.current().id) return;
+    if (isFar()) enter(id);
+    else enter(id, id.split('.').length - 1);
+    arrive();
+    return;
+  }
   stageY(event);
   if (isFar()) {
     const id = cardAt(false)?.id;
@@ -682,8 +713,11 @@ window.addEventListener('keydown', (event) => {
     case 'Escape':
     case 'ArrowLeft':
       if (isFar() && opened !== undefined) {
+        const closed = cards.get(opened)?.title ?? '';
         openCard(undefined);
-        break;
+        speak(`${closed} closed`);
+        event.preventDefault();
+        return;
       }
       nav.settle();
       if (event.key === 'Escape' && journey.returnsTo !== undefined) {
@@ -707,6 +741,8 @@ const shownView = (): 'galaxy' | 'list' | 'timeline' => (galaxy.target === 0 ? '
 const openTopic = (name: string): void =>
   location.assign(`?topic=${encodeURIComponent(name)}${shownView() === 'galaxy' ? '' : `&view=${shownView()}`}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
+// Back brings the page as it was left, with the topic you went on to still in the menu.
+window.addEventListener('pageshow', () => (picker.value = topic));
 picker.addEventListener('change', () => (picker.value === OWN ? openOwn() : openTopic(picker.value)));
 
 const viewButtons = [...byId('view').querySelectorAll('button')];
@@ -720,6 +756,11 @@ for (const button of viewButtons) {
     if (button.value !== 'list') timeline.target = Number(button.value === 'timeline');
     // Out of the list the cards go straight to the view you chose, not past the other one.
     if (galaxy.value === 0) Object.assign(timeline, { value: timeline.target, velocity: 0 });
+    // Inside a card nothing would change, so the button also leads out to the view.
+    clearTimeout(releaseTimer);
+    pinching = false;
+    nav.zoomTo(0);
+    journey.interrupt();
     showView();
     aim();
     speak(`${button.ariaLabel ?? ''} view`);

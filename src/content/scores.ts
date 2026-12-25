@@ -76,12 +76,15 @@ function readValues(raw: unknown, card: string, dimensions: readonly string[] | 
   return { values, from };
 }
 
-/** The other scored card with the closest scores, the earlier one on a tie. Undefined when alone. */
+/** Cards that differ more than this, on average per dimension, are not alike. */
+const ALIKE = 0.25;
+
+/** The other scored card with the closest scores, the earlier one on a tie. Undefined when none is alike. */
 export function mostSimilar<T extends Pick<Scored, 'scores'>>(one: T, all: readonly T[]): T | undefined {
   const mine = one.scores?.values;
   let best: T | undefined;
-  let nearest = Infinity;
   if (!mine) return best;
+  let nearest = ALIKE * Math.sqrt(mine.length) + 1e-6;
   for (const other of all) {
     if (other === one || !other.scores) continue;
     const far = Math.hypot(...other.scores.values.map((value, index) => value - (mine[index] ?? 0)));

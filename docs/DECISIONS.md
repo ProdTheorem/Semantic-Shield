@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-25 · A galaxy for upright phones
+- **Below 600 px the galaxy is laid out anew,** higher than wide and with the cards close together. Shrinking the picture made for a laptop left titles of about 4 px.
+- **One card opens at a time there.** Its linked cards only light up, because half-open cards covered each other.
+- **In a topic without inner cards,** the names of linked cards lie in the empty lower part of the card, instead of taking room below the galaxy.
+
 ## 2026-12-25 · Movies and books (ProdTheorem)
 - **A galaxy where a movie leads to a book and back,** so a reader finds a movie and a cinephile a book. This is a **recommendation graph**. The movies come from ProdTheorem's own favourites. Movies and books are equal cards, 12 and 16 of them.
 - **Three sorts of link:** "Same story", "In the movie" (the book is read, named or quoted there) and "Same feeling". The first two are facts with a source, the third is our own judgement, and each has its own line: whole, dashed, dotted.

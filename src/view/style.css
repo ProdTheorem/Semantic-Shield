@@ -42,9 +42,11 @@
 
 * { box-sizing: border-box; }
 
+html { overflow: hidden auto; }
 body {
   margin: 0;
-  overflow: hidden auto;
+  /* What the galaxy spreads beyond the window must not make a phone zoom out to show it all. */
+  overflow: clip visible;
   background: var(--bg);
   color: var(--text);
   font: 14px/22px var(--sans);
@@ -158,6 +160,8 @@ header > button { font: 11px/1 var(--mono); padding: 0 12px; color: inherit; cur
 footer > span { white-space: nowrap; }
 kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(--text); background: var(--surface); border: 1px solid var(--line); }
 @media (max-width: 900px) { .roomy { display: none; } }
+/* On a phone there are no keys to press. */
+@media (hover: none) and (pointer: coarse) { footer > span:has(kbd) { display: none; } }
 
 #stage {
   position: relative;
@@ -171,13 +175,15 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 
 /* ---- Galaxy: the whole window, with the cards as a network ---- */
 .sky { position: absolute; top: 0; pointer-events: none; }
+/* On the way back to a scrolled list, everything in the galaxy moves along with the page. */
+.sky, #heading { transform: translateY(var(--galaxy-shift, 0)); }
 /* Says what the topic is. It lies behind the cards, so an open one can cover it. */
 #heading { position: absolute; top: 0; margin: 0; padding: 14px 0 10px; max-width: 460px; pointer-events: none; }
 #heading h1 { margin: 0 0 4px; font: 500 14px/20px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); }
 #heading span { margin-left: 12px; color: var(--accent); text-transform: none; }
 #heading p { margin: 0; color: var(--text-dim); }
 /* The galaxy is wider than the column of cards, but never lies over the header and the footer. */
-#stage.galaxy { overflow: visible; clip-path: inset(0 -100vw); }
+#stage.galaxy { overflow: visible clip; clip-path: inset(0 -100vw); }
 /* Makes the whole width part of the stage while the galaxy shows. */
 #stage.far::before { content: ''; position: absolute; inset: 0 -100vw; cursor: grab; }
 #stage.dragging, #stage.dragging::before { cursor: grabbing; }
@@ -625,8 +631,8 @@ summary::-webkit-details-marker { display: none; }
   header { grid-row: 1; }
   #stage { grid-row: 2; }
   /* Then the names lie in the empty lower part of the card instead of taking their own room. */
-  #stage.names-inside { grid-row: 2 / 4; }
-  #links { grid-row: 3; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
+  #stage.names-inside { grid-area: 2 / 1 / 4; }
+  #links { grid-area: 3 / 1; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg, .scale-mark { display: none; }
   .card-head { right: 14px; }

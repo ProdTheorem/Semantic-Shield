@@ -1,6 +1,6 @@
 # Sources for "Movies and books"
 
-For [`content/movies-and-books.json`](../content/movies-and-books.json), checked on 2026-12-25. This is a first version: the claims were checked against search results that quote these pages, and the pages themselves were not all read in full.
+For [`content/movies-and-books.json`](../content/movies-and-books.json), checked on 2026-12-25 by opening the pages. Metro Times, TV Tropes and the Booker page refused to open; what they say was also found in the [shooting script](http://faculty.washington.edu/jwhelan/Disenchantment%20Site/Scripts/Good%20Will%20Hunting%20.pdf) and on [Wikipedia](https://en.wikipedia.org/wiki/Schindler%27s_Ark).
 
 **"Same feeling" links are our own judgement** and have no source. The other two sorts are facts:
 
@@ -19,6 +19,7 @@ For [`content/movies-and-books.json`](../content/movies-and-books.json), checked
 
 ## Weaker spots
 
-- **Vineland** is a loose inspiration. Reviewers disagree on whether to call the movie an adaptation.
-- **Przygody kanoniera Dolasa** has no year on its card. Only one catalogue made by readers gives one (1967).
-- **Catch-22, Walden, The Wild Palms, The Book of Hours and the plots of the movies** are described from general knowledge and still need a source of their own.
+- **Vineland** is a loose inspiration. Reviewers disagree on whether to call the movie an adaptation, so the reason on the link says "loosely".
+- **Caging Skies** is dated both 2004 and 2008. A [Spanish translation from 2004](https://www.lecturalia.com/libro/10189/el-cielo-enjaulado) means it cannot be from 2008.
+- **Przygody kanoniera Dolasa** has no year on its card. Poland's National Library has an edition from 1967, but perhaps not the first.
+- **The scripts** of Good Will Hunting and Dead Poets Society are drafts, and may differ from the finished movies.

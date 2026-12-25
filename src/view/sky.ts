@@ -100,7 +100,7 @@ export class Sky {
   }
 
   /** `strength` is 0 when the galaxy cannot be seen. Then a frame costs nothing here. */
-  draw(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number): void {
+  draw(boxes: ReadonlyMap<string, GalaxyBox>, zoom: number, strength: number, shift: number): void {
     const { pen, field, colours } = this;
     if (!pen || (strength <= 0 && this.empty)) return;
     const ratio = window.devicePixelRatio;
@@ -108,7 +108,8 @@ export class Sky {
     pen.clearRect(0, 0, field.width, field.height);
     this.empty = strength <= 0;
     if (this.empty) return;
-    pen.translate(-field.x, 0);
+    // The style sheet has moved the canvas just as far.
+    pen.translate(-field.x, -shift);
     pen.lineWidth = 1;
 
     pen.strokeStyle = colours.line;
@@ -129,6 +130,7 @@ export class Sky {
     this.pulses(pen, boxes, strength);
 
     this.names(boxes, zoom, strength);
+    pen.translate(0, shift);
     this.key(strength * (1 - Math.min(1, zoom / NAMES_FROM)));
   }
 

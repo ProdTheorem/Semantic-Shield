@@ -58,7 +58,11 @@ export class Sky {
         if (depth > 0) this.families.push({ from: card.id, to: child.id, title: child.title, depth });
         collect(child, depth + 1);
       }
-      for (const to of card.links) this.links.push({ from: card.id, to, sort: card.sorts[to] ?? 0 });
+      for (const to of card.links) {
+        // Two cards that link to each other share one line.
+        if (this.links.some((link) => link.from === to && link.to === card.id)) continue;
+        this.links.push({ from: card.id, to, sort: card.sorts[to] ?? 0 });
+      }
     };
     collect(root, 0);
     // Reading colours from the page is slow, so it happens when the palette changes and not in a frame.

@@ -1,5 +1,6 @@
 import type { Card } from '../content/content';
 import type { Box } from '../layout/layout';
+import { icon } from './extras';
 
 /** The space between the cards and the names, where the lines bend. */
 const LANE = 56;
@@ -296,17 +297,19 @@ export class LinkLayer {
     const glow = svg('path', { class: 'link-glow' });
     this.drawing.append(glow);
     const line = (target: string, back: boolean): Line => {
-      const title = this.cards.get(target)?.title ?? '';
+      const { title = '', kind } = this.cards.get(target) ?? {};
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'link';
       const sort = card.sorts[target];
       const why = [sort === undefined ? undefined : this.sorts[sort], card.reasons[target]].filter(Boolean).join(': ') || undefined;
-      const said = back ? `Linked from ${title}` : `Go to ${title}`;
+      const said = back ? `Linked from ${title}` : `Go to ${title}${sort !== undefined && kind ? `, ${kind}` : ''}`;
       // The name says what is on screen, the reason included, so it can be asked for by voice.
       name.ariaLabel = why === undefined ? said : `${said}. ${why}`;
       const heading = part('link-name', title);
       heading.prepend(part('link-arrow', back ? '← ' : '→ '));
+      // Where links have sorts, what is at the other end matters as well: a movie and a book can share a title.
+      if (sort !== undefined && kind) heading.append(icon(kind));
       name.append(heading);
       if (why !== undefined) name.append(part('link-why', why));
       name.addEventListener('click', () => {

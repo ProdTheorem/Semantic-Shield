@@ -72,7 +72,8 @@ const heading = buildHeading(host, root);
 const widths = stage.titleWidths();
 const pairs: [string, string][] = [];
 const pair = (card: typeof root): void => {
-  for (const to of card.links) pairs.push([card.id, to]);
+  // Two cards that link to each other count once.
+  for (const to of card.links) if (!pairs.some(([a, b]) => a === to && b === card.id)) pairs.push([card.id, to]);
   card.children.forEach(pair);
 };
 pair(root);

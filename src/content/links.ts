@@ -117,6 +117,8 @@ export function connect(all: readonly Wanted[], sorts?: readonly string[]): void
       }
     }
   }
+  // A named sort reads the same from both ends, so there each link leads both ways.
+  if (sorts) for (const { card } of all) card.links.push(...card.backlinks.filter((id) => !card.links.includes(id)));
   // Two cards that point at each other need one connection, not two.
   for (const { card } of all) card.backlinks = card.backlinks.filter((id) => !card.links.includes(id));
 }

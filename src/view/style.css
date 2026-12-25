@@ -556,6 +556,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
 .link-name, .link-why { display: block; }
 .link-arrow { color: var(--accent); }
+#links .link-name svg { position: static; display: inline-block; width: 12px; height: 12px; margin-left: 7px; vertical-align: -1px; fill: none; stroke: var(--accent); }
 .link-why { font-size: 11px; line-height: 16px; color: var(--text-dim); }
 /* When the names do not fit, `links.ts` lets these give way, one step at a time. */
 .link-tags:not([data-fit='full']) .link-why { display: none; }

@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4664 lines",
+  "label": "4662 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -16,8 +16,8 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "698 lines",
-      "share": 0.15,
+      "label": "696 lines",
+      "share": 0.149,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
       "kind": "file",
@@ -35,13 +35,13 @@
       "measures": [
         {
           "name": "This part",
-          "value": 0.15,
-          "label": "698 lines"
+          "value": 0.149,
+          "label": "696 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4664 lines"
+          "label": "4662 lines"
         }
       ],
       "links": [
@@ -786,7 +786,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.054,
+              0.055,
               0,
               0.067,
               0.06,
@@ -859,7 +859,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.054,
+              0.055,
               0.033,
               0.267,
               0.14,
@@ -1030,7 +1030,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.298,
+              0.299,
               0.1,
               0.2,
               0.46,
@@ -1544,7 +1544,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.453,
+              0.454,
               0.033,
               0.2,
               0.48,
@@ -1861,7 +1861,7 @@
     {
       "title": "view",
       "label": "2329 lines",
-      "share": 0.499,
+      "share": 0.5,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 10 smaller ones are not shown.",
       "kind": "folder",
@@ -1875,7 +1875,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.407,
+              0.408,
               0.133,
               0.067,
               0.4,
@@ -1922,7 +1922,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.15,
+              0.151,
               0.1,
               0.267,
               0.18,
@@ -2093,7 +2093,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.391,
+              0.392,
               0.1,
               0.067,
               0.42,
@@ -2139,7 +2139,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.298,
+              0.299,
               0.167,
               0.067,
               0.3,
@@ -2185,7 +2185,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.324,
+              0.325,
               0.1,
               0.067,
               0.3,
@@ -2320,7 +2320,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.924,
+              0.927,
               0,
               0.067,
               0,

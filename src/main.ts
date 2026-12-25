@@ -343,7 +343,6 @@ function arrive(): void {
 /** The galaxy unfolds once, when the page opens. Nothing waits for it: cards can be used on the way. */
 const ARRIVAL_MS = 750;
 let arrival = galaxy.value === 1 && !reducedMotion.matches ? 0 : 1;
-let arrivalFrom: number | undefined;
 
 function tick(now: number): void {
   const elapsed = now - lastTime;
@@ -352,8 +351,8 @@ function tick(now: number): void {
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
   if (arrival < 1) {
-    arrivalFrom ??= now;
-    arrival = Math.min(1, (now - arrivalFrom) / ARRIVAL_MS);
+    // By the same steps as the springs, so that a page that starts slowly does not skip it.
+    arrival = Math.min(1, arrival + (dt * 1000) / ARRIVAL_MS);
     moving = true;
   }
   for (const s of [galaxy, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;

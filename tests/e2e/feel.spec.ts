@@ -10,6 +10,11 @@ const hover = async (page: Page, id: string): Promise<void> => {
   if (!box) throw new Error(`Card ${id} is not there`);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 };
+/** A computer this many times slower, as GitHub's is. */
+const slowDown = async (page: Page, rate: number): Promise<void> => {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate });
+};
 /** The heights of these cards on every frame, for this long. */
 const heights = (page: Page, ids: string[], ms: number): Promise<number[][]> =>
   page.evaluate(
@@ -45,8 +50,9 @@ test('a linked card opens after the one under the pointer, also when the pointer
   for (const height of after ?? []) expect(height).toBeLessThan(40);
 });
 
-test('zooming out, the lines to the names stay on their card while they fade', async ({ page }) => {
+for (const rate of [1, 20]) test(`zooming out, the lines to the names stay on their card while they fade, ${rate} times slower`, async ({ page }) => {
   await open(page);
+  await slowDown(page, rate);
   await hover(page, '0.8');
   await page.mouse.down();
   await page.mouse.up();
@@ -93,7 +99,8 @@ test('the text above the list comes up bit by bit while the rows arrive', async 
   expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
 });
 
-test('the galaxy unfolds from the middle, and a card can be opened on the way', async ({ page }) => {
+for (const rate of [1, 6]) test(`the galaxy unfolds from the middle, and a card can be opened on the way, ${rate} times slower`, async ({ page }) => {
+  await slowDown(page, rate);
   await page.addInitScript(() => {
     const seen: number[] = [];
     Object.assign(window, { seen });
@@ -106,7 +113,7 @@ test('the galaxy unfolds from the middle, and a card can be opened on the way', 
   });
   await page.goto('/?topic=movies-and-books');
   await hover(page, '0.8');
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1500 * Math.sqrt(rate));
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
   // It only ever comes up.

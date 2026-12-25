@@ -31,8 +31,8 @@ interface Line {
   middle: number;
 }
 
-/** As long as the style sheet takes to fade the names and lines. */
-const FADE_MS = 160;
+/** The style sheet fades names and lines in 150 ms, but on a slow computer that starts some frames late. */
+const FADE_MS = 500;
 
 interface Group {
   tags: HTMLElement;

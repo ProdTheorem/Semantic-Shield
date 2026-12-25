@@ -23,7 +23,7 @@ const drawn = (page: Page) => page.evaluate(() => (window as unknown as { drawn:
 
 test.beforeEach(async ({ page }) => {
   await countDrawing(page);
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
 });
 
 test('the key and the button both switch the debug overlay', async ({ page }) => {

@@ -49,7 +49,7 @@ const files = {
 };
 const loaded = loadTopics(files);
 const { topics, broken } = loaded;
-const FIRST_TOPIC = 'one-second';
+const FIRST_TOPIC = 'movies-and-books';
 // The topics a visitor added come after ours.
 const own = loadOwnTopics();
 for (const [name, card] of own.topics) topics.set(name, card);

@@ -57,11 +57,12 @@ for (const rate of [1, 20]) test(`zooming out, the lines to the names stay on th
   await page.mouse.down();
   await page.mouse.up();
   await rest(page);
-  await page.keyboard.press('Escape');
   const loose = await page.evaluate(async () => {
     const card = document.querySelector('.card[data-id="0.8"]');
     const lines = [...document.querySelectorAll<SVGPathElement>('.link-line:not([marker-end])')];
     let [worst, seen] = [0, 0];
+    // From here, so that a slow computer has not finished before anyone looks.
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     for (let i = 0; i < 40; i++) {
       await new Promise(requestAnimationFrame);
       for (const line of lines) {

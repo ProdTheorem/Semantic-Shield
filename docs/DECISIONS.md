@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-25 · The light wakes the book
+From a review by a motion designer, who looked at every frame:
+- **A linked card opens when the light on its line is halfway there,** not together with the card you point at. So you see where to look, and why. A card close by is reached sooner. With reduced motion everything opens at once.
+- **Lines fade over from one card to the next.** Before, all of them went dark for a moment.
+- **Books have a spine and movies the holes of a film strip,** so you can tell them apart without reading.
+- **Following a link no longer waits in the galaxy** for something nobody could see.
+
 ## 2026-12-25 · A galaxy for upright phones
 - **Below 600 px the galaxy is laid out anew,** higher than wide and with the cards close together. Shrinking the picture made for a laptop left titles of about 4 px.
 - **One card opens at a time there.** Its linked cards only light up, because half-open cards covered each other.

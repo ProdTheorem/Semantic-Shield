@@ -7,7 +7,9 @@ const NAMES_FROM = 0.12;
 const NAMES_FULL = 0.24;
 
 /** How long a pulse takes from one card to the other, and how long its tail is, as a part of the way. */
-const PULSE_MS = 650;
+const PULSE_MS = { least: 280, most: 650 };
+/** A pulse to a card close by is there sooner. */
+export const pulseTime = (distance: number): number => Math.min(PULSE_MS.most, Math.max(PULSE_MS.least, distance * 1.1));
 const TAIL = 0.16;
 const TAIL_DOTS = 10;
 const LIGHT_SPEED = 14;
@@ -37,6 +39,9 @@ export class Sky {
   private lit: Link[] = [];
   private litAt = 0;
   private readonly light = spring(0);
+  /** The lines that were lit before these. Their light goes out while the new ones light up. */
+  private old: Link[] = [];
+  private readonly oldLight = spring(0);
   private last = 0;
   private colours = { line: '', accent: '', dim: '' };
   private font = '';
@@ -85,6 +90,10 @@ export class Sky {
     this.light.target = Number(lit.length > 0);
     // The old lines stay while their light goes out.
     if (lit.length === 0) return;
+    if (this.light.value > this.oldLight.value) {
+      this.old = this.lit;
+      this.oldLight.value = this.light.value;
+    }
     this.light.value = 0;
     this.lit = lit;
     this.litAt = performance.now();
@@ -95,8 +104,8 @@ export class Sky {
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     if (still) this.litAt = -Infinity;
-    const changing = step(this.light, LIGHT_SPEED, dt);
-    return changing || now - this.litAt < PULSE_MS;
+    const changing = [this.light, this.oldLight].map((light) => step(light, LIGHT_SPEED, dt)).some(Boolean);
+    return changing || now - this.litAt < PULSE_MS.most;
   }
 
   /** `strength` is 0 when the galaxy cannot be seen. Then a frame costs nothing here. */
@@ -125,7 +134,7 @@ export class Sky {
 
     pen.strokeStyle = colours.accent;
     // The others step back while some are lit.
-    pen.globalAlpha = (0.45 - 0.25 * this.light.value) * strength;
+    pen.globalAlpha = (0.45 - 0.25 * Math.max(this.light.value, this.oldLight.value)) * strength;
     this.lines(pen, boxes, this.links);
     this.pulses(pen, boxes, strength);
 
@@ -183,18 +192,21 @@ export class Sky {
   }
 
   private pulses(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, strength: number): void {
-    if (this.light.value <= 0) return;
-    pen.globalAlpha = 0.9 * this.light.value * strength;
     pen.lineWidth = 1.5;
-    this.lines(pen, boxes, this.lit);
+    for (const [links, light] of [[this.old, this.oldLight], [this.lit, this.light]] as const) {
+      if (light.value <= 0) continue;
+      pen.globalAlpha = 0.9 * light.value * strength;
+      this.lines(pen, boxes, links);
+    }
     pen.lineWidth = 1;
-    const part = (this.last - this.litAt) / PULSE_MS;
-    if (part >= 1) return;
+    const since = this.last - this.litAt;
+    if (this.light.value <= 0 || since >= PULSE_MS.most) return;
     pen.fillStyle = this.colours.accent;
     for (const link of this.lit) {
       const curve = this.curve(boxes, link);
       if (!curve) continue;
       const [a, bend, b] = curve;
+      const part = since / pulseTime(Math.hypot(b.x - a.x, b.y - a.y));
       for (let dot = 0; dot < TAIL_DOTS; dot++) {
         // Runs the tail in at the far end too, so the light arrives instead of vanishing.
         const along = part * (1 + TAIL) - (dot / TAIL_DOTS) * TAIL;

@@ -4,7 +4,7 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
@@ -23,7 +23,7 @@ import { showProblems } from './content/problems';
 import { Scale } from './view/scale';
 import { ScreenReader } from './view/screen-reader';
 import { buildHeading } from './view/heading';
-import { Sky } from './view/sky';
+import { pulseTime, Sky } from './view/sky';
 import { Stage } from './view/stage';
 import { measureText } from './view/text-room';
 import { buildTrail } from './view/trail';
@@ -190,6 +190,10 @@ const view = (): { places: Places; field: typeof field; height: number; anchor: 
   anchor: { x: anchor.x.target, y: anchor.y.target },
 });
 
+/** When a linked card starts to open, and how far the light has come by then. */
+const waking = new Map<string, number>();
+const WAKES_AT = 0.5;
+
 /** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
 function openCard(id: string | undefined): void {
   clearTimeout(openTimer);
@@ -198,6 +202,16 @@ function openCard(id: string | undefined): void {
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
   const half = new Set(others.slice(0, field.width > NARROW ? MOST_PARTNERS : 0));
+  // The light of the line wakes the card at its end.
+  waking.clear();
+  const from = boxes.get(id ?? '');
+  if (from && !reducedMotion.matches) {
+    for (const key of half) {
+      const to = boxes.get(key);
+      const way = to ? Math.hypot(to.x + to.width / 2 - from.x - from.width / 2, to.y + to.height / 2 - from.y - from.height / 2) : 0;
+      if (opening.get(key)?.open.value === 0) waking.set(key, performance.now() + WAKES_AT * pulseTime(way));
+    }
+  }
   for (const [key, springs] of opening) springs.open.target = key === id ? 1 : half.has(key) ? 0.5 : 0;
   if (id !== undefined) nav.pointAt(id.split('.').slice(0, 2).join('.'));
   aim();
@@ -331,10 +345,16 @@ function tick(now: number): void {
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
   }
+  // From this far away nobody sees which card has the attention, so a journey does not wait for it.
+  if (journey.current && galaxy.value === 1 && zoom.value < GROWS_FROM) {
+    for (const s of attention.get(root.id) ?? []) Object.assign(s, { value: s.target, velocity: 0 });
+  }
   // Once inside, a card is closed in the galaxy behind it, ready for the way back.
   if (zoom.value > 0.98 && !isFar()) for (const { open } of opening.values()) Object.assign(open, { value: 0, velocity: 0, target: 0 });
-  for (const springs of opening.values()) {
-    for (const s of [springs.open, springs.x, springs.y]) moving = step(s, speed, dt) || moving;
+  for (const [id, { open, x, y }] of opening) {
+    const asleep = (waking.get(id) ?? 0) > now && open.target > 0;
+    for (const s of asleep ? [x, y] : [open, x, y]) moving = step(s, speed, dt) || moving;
+    moving ||= asleep;
   }
   moving = sky.advance(now, reducedMotion.matches) || moving;
   draw();
@@ -357,6 +377,9 @@ function draw(): void {
   links.draw(boxes, visible, near, journey.current, journey.returning);
   scale.draw(boxes, visible, near);
   host.classList.toggle('galaxy', galaxy.value > 0);
+  const intro = Math.max(0, 1 - galaxy.value / 0.35);
+  host.classList.toggle('no-intro', intro === 0);
+  host.style.setProperty('--intro', String(intro));
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
   const shift = shifts().galaxy;
   host.style.setProperty('--galaxy-shift', `${shift}px`);

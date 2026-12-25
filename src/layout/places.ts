@@ -55,8 +55,9 @@ const USUAL_DOTS = 9;
 const TURN = 2.39996;
 /** More than the card gap, so that each group reads as one thing. */
 const GROUP_GAP = 36;
-/** A laptop window: this much wider than high. */
-const LANDSCAPE = 1.6;
+/** How much wider than high the picture gets: for a laptop window, and for a phone held upright. */
+export const LANDSCAPE = 1.6;
+export const PORTRAIT = 0.6;
 /** Rows of fewer groups are drawn in, which rounds the picture into a loose ring. */
 const SHORT_ROW = 0.66;
 /** How far groups may sit above or below their row, so that the rows do not show. */
@@ -76,9 +77,10 @@ export function placeCards(
   root: Shape,
   links: readonly (readonly [string, string])[],
   widthOf: (id: string) => number,
+  aspect = LANDSCAPE,
 ): Places {
   const groups = root.children.map((card, index) => arrange(card, widthOf(card.id), index));
-  const at = settle(groups, weigh(root, links));
+  const at = settle(groups, weigh(root, links), aspect);
   const spots = new Map<string, Spot>();
   for (const group of groups) {
     const centre = at.get(group) ?? { x: 0, y: 0 };
@@ -221,20 +223,20 @@ interface Arrangement {
  * linked groups then trade places, and the one with the shortest links wins. Without links the
  * groups stay in reading order.
  */
-function settle(groups: readonly Group[], weights: Weights): Map<Group, Point> {
+function settle(groups: readonly Group[], weights: Weights, aspect: number): Map<Group, Point> {
   const total = groups.length;
   if (total === 0) return new Map();
   // From four cards on, one row would be a line, and one card in each row would be a column.
   const [fewest, most] = total < 4 ? [1, Math.min(2, total)] : [2, Math.ceil(total / 2)];
   const shapes = Array.from({ length: most - fewest + 1 }, (_, i) => rowSizes(total, fewest + i))
     .flat()
-    .map((sizes) => ({ sizes, price: setOut(groups, sizes, weights).price }))
+    .map((sizes) => ({ sizes, price: setOut(groups, sizes, weights, aspect).price }))
     .sort((a, b) => a.price - b.price);
   const limit = (shapes[0]?.price ?? 0) * SLACK;
   return shapes
     .filter((shape) => shape.price <= limit)
     .slice(0, SHAPES_TRADED)
-    .map((shape) => trade(groups, shape.sizes, weights, limit))
+    .map((shape) => trade(groups, shape.sizes, weights, aspect, limit))
     .reduce((a, b) => (b.stretch < a.stretch - 1e-6 ? b : a)).at;
 }
 
@@ -254,10 +256,16 @@ function rowSizes(total: number, count: number): number[][] {
 }
 
 /** Swaps two groups whenever that shortens the links and the picture stays nearly as compact. */
-function trade(groups: readonly Group[], sizes: readonly number[], weights: Weights, limit: number): Arrangement {
+function trade(
+  groups: readonly Group[],
+  sizes: readonly number[],
+  weights: Weights,
+  aspect: number,
+  limit: number,
+): Arrangement {
   const order = [...groups];
   const linked = (i: number): boolean => (weights.get(order[i]?.id ?? '')?.size ?? 0) > 0;
-  let best = setOut(order, sizes, weights);
+  let best = setOut(order, sizes, weights, aspect);
   // Counted and not timed, so that a topic looks the same on every computer.
   let tries = WORK / order.length ** 2;
   for (let pass = 0, better = true; better && pass < PASSES; pass++) {
@@ -267,7 +275,7 @@ function trade(groups: readonly Group[], sizes: readonly number[], weights: Weig
         if (!linked(i) && !linked(j)) continue;
         if (tries-- <= 0) return best;
         swap(order, i, j);
-        const tried = setOut(order, sizes, weights);
+        const tried = setOut(order, sizes, weights, aspect);
         if (tried.price <= limit && tried.stretch < best.stretch - 1e-6) [best, better] = [tried, true];
         else swap(order, i, j);
       }
@@ -289,7 +297,7 @@ interface Row {
 }
 
 /** Gives every group a slot, then spreads the rows until the picture is as wide as a window. */
-function setOut(order: readonly Group[], sizes: readonly number[], weights: Weights): Arrangement {
+function setOut(order: readonly Group[], sizes: readonly number[], weights: Weights, aspect: number): Arrangement {
   let next = 0;
   const rows = sizes.map((size) => packRow(order.slice(next, next + size), (next += size) - size));
   const narrowest = Math.max(...rows.map((row) => row.width));
@@ -298,17 +306,17 @@ function setOut(order: readonly Group[], sizes: readonly number[], weights: Weig
   let width = narrowest;
   let stacked = stack(rows, width, longest);
   for (let fit = 1; fit < FITS; fit++) {
-    width = (width + Math.max(narrowest, LANDSCAPE * stacked.height)) / 2;
+    width = (width + Math.max(narrowest, aspect * stacked.height)) / 2;
     stacked = stack(rows, width, longest);
   }
 
   // Still too flat: move the rows apart, which cannot make anything overlap.
-  const missing = Math.max(0, stacked.width / LANDSCAPE - stacked.height) / Math.max(1, rows.length - 1);
+  const missing = Math.max(0, stacked.width / aspect - stacked.height) / Math.max(1, rows.length - 1);
   const at = new Map<Group, Point>();
   stacked.rows.forEach((row, i) => {
     for (const { group, x, y } of row) at.set(group, { x, y: y + i * missing });
   });
-  const price = Math.max(stacked.width / LANDSCAPE, stacked.height);
+  const price = Math.max(stacked.width / aspect, stacked.height);
   return { at, price, stretch: stretch(at, weights) };
 }
 

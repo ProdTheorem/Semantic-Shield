@@ -624,7 +624,9 @@ summary::-webkit-details-marker { display: none; }
   #app { grid-template-rows: 48px 1fr auto 40px; }
   header { grid-row: 1; }
   #stage { grid-row: 2; }
-  #links { grid-row: 3; position: static; display: grid; width: auto !important; height: auto !important; }
+  /* Then the names lie in the empty lower part of the card instead of taking their own room. */
+  #stage.names-inside { grid-row: 2 / 4; }
+  #links { grid-row: 3; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg, .scale-mark { display: none; }
   .card-head { right: 14px; }

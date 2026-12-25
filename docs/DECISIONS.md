@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-25 · The Timeline is gone again (ProdTheorem)
+- **Two views: Galaxy and List.** After trying it, ProdTheorem did not want the cards on one straight axis. The view, its button, and the fields `timeline` and `time` are removed. This replaces the entry about the Timeline and "Three views" below.
+- **Old addresses with `?view=timeline` open the galaxy.** A topic of your own that still has the two fields gets a message naming them.
+- It can be brought back from the git history, up to PR 56.
+
 ## 2026-12-24 · Cards can be compared on dimensions
 - A topic names three to six dimensions, and a scored card shows a radar chart with the most similar card dashed over it (smallest distance between scores, the earlier card on a tie).
 - Every score says whether it was measured or is our own judgement, and a measured one needs a source. Only this engine's own code is scored so far, because it can be counted.

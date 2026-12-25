@@ -482,35 +482,7 @@
   },
   "src/layout/galaxy.ts#projection": {
     "summary": "Turns a place in the galaxy into one on the stage.",
-    "detail": "The axis of the timeline uses it too, so ticks and cards always move together, however far you have zoomed."
-  },
-  "src/layout/galaxy.ts#between": {
-    "summary": "Every card on its way from the galaxy to the timeline, or back.",
-    "detail": "Both views give each card a box. This mixes the two, so turning back halfway carries on from where the cards are."
-  },
-  "src/layout/timeline.ts": {
-    "summary": "Places the same cards by when they happen or how long they last.",
-    "detail": "A card is as wide as it lasts. One too short for its title gets a mark of its true length, and one without a time stays off the axis."
-  },
-  "src/layout/timeline.ts#TimedShape": {
-    "summary": "A card as the timeline sees it, with perhaps a time.",
-    "detail": "The layout knows ids, times and what is inside what. It never sees a text, so it works for any topic."
-  },
-  "src/layout/timeline.ts#Axis": {
-    "summary": "What is drawn behind the cards: ticks, marks and a note.",
-    "detail": "The note says how the steps grow. It comes from the steps themselves, so it is also right in a narrow window that skips some."
-  },
-  "src/layout/timeline.ts#TimelinePlaces": {
-    "summary": "Where every card stands on the timeline, and its axis.",
-    "detail": "It has the same form as the places of the galaxy, so zooming, opening and dragging work without a line of their own."
-  },
-  "src/layout/timeline.ts#alongLines": {
-    "summary": "Finds the card an arrow key leads to, line by line.",
-    "detail": "Up and down go to the next line, left and right along it. So every card can be reached and none is passed over."
-  },
-  "src/layout/timeline.ts#timeInWords": {
-    "summary": "Says when a card happens, for people who cannot see the axis.",
-    "detail": "For example \"From minute 15 to 35\". A duration is left out, because the card's label already says it."
+    "detail": "Zooming and dragging both go through here, so everything moves together, however far you have zoomed."
   },
   "src/layout/galaxy.ts#withRoomAbove": {
     "summary": "Makes room for the heading above the galaxy.",

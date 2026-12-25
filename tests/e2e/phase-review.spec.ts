@@ -37,7 +37,7 @@ test('voice control can click a card by its name, in the galaxy and in the list'
 
 test('at 400% browser zoom an open card fits the window', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 });
-  for (const query of ['topic=the-general', 'topic=the-general&view=timeline']) {
+  for (const query of ['topic=the-general', 'topic=one-second']) {
     await open(page, query);
     await page.keyboard.press('ArrowDown');
     await page.waitForTimeout(900);
@@ -51,7 +51,7 @@ test('at 400% browser zoom an open card fits the window', async ({ page }) => {
 });
 
 test('a screen reader hears what the lines of the galaxy show, and that a card closed', async ({ page }) => {
-  await open(page, 'topic=the-general&view=timeline');
+  await open(page, 'topic=the-general');
   await page.keyboard.press('ArrowDown');
   await expect(status(page)).toContainText('The true story');
   await page.keyboard.press('Escape');
@@ -61,13 +61,6 @@ test('a screen reader hears what the lines of the galaxy show, and that a card c
   await expect(status(page)).toContainText('Linked to ');
   await page.keyboard.press('Enter');
   await expect(status(page), 'the scores, also where the chart has no room').toContainText(/Length \d+%, Imports \d+%/);
-});
-
-test('on the timeline a title beside its mark has no frame, so it does not look like a time', async ({ page }) => {
-  await open(page, 'topic=swedish-pancakes&view=timeline');
-  const background = (id: string) => page.locator(`.card[data-id="${id}"]`).evaluate((card) => getComputedStyle(card).backgroundImage + getComputedStyle(card).backgroundColor);
-  expect(await background('0.4')).toBe('nonergba(0, 0, 0, 0)');
-  expect(await background('0.3')).not.toBe('nonergba(0, 0, 0, 0)');
 });
 
 test('a card keeps its text all the way from the galaxy until it fills the window', async ({ page }) => {
@@ -105,23 +98,6 @@ test('after Back the menu shows the topic you are looking at', async ({ page }) 
   await expect(page.locator('#topic')).toHaveValue('swedish-pancakes');
 });
 
-test('on the timeline the pointer can slide along a line of dots, and a click goes into the one it is on', async ({ page }) => {
-  await open(page, 'topic=one-second&view=timeline');
-  const dots = await page.$$eval('.card[data-id^="0.2."]', (cards) =>
-    cards.map((card) => card.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 })),
-  );
-  const last = dots.at(-1);
-  if (!last || dots.length < 3) throw new Error('No line of dots');
-  for (const [index, { x, y }] of dots.entries()) {
-    await page.mouse.move(x, y, { steps: 4 });
-    await page.waitForTimeout(500);
-    await expect(chosen(page)).toHaveAttribute('data-id', `0.2.${index}`);
-  }
-  await page.mouse.click(last.x, last.y);
-  await page.waitForTimeout(900);
-  await expect(chosen(page)).toHaveAttribute('data-id', `0.2.${dots.length - 1}`);
-});
-
 test('dots stay dots on the way to the list and back', async ({ page }) => {
   await open(page, 'topic=one-second');
   for (const name of ['List', 'Galaxy']) {
@@ -141,7 +117,7 @@ test('dots stay dots on the way to the list and back', async ({ page }) => {
 
 test('a view button leads out of a card to that view', async ({ page }) => {
   await open(page, 'topic=one-second');
-  for (const name of ['Timeline', 'List', 'Galaxy']) {
+  for (const name of ['List', 'Galaxy']) {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.waitForTimeout(700);

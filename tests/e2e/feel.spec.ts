@@ -92,3 +92,35 @@ test('the text above the list comes up bit by bit while the rows arrive', async 
   expect(seen.at(-1)).toBe(1);
   expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
 });
+
+test('the galaxy unfolds from the middle, and a card can be opened on the way', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    const look = (): void => {
+      const card = document.querySelector('.card[data-id="0.8"]');
+      if (card) seen.push(Number(getComputedStyle(card).opacity));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto('/?topic=movies-and-books');
+  await hover(page, '0.8');
+  await page.waitForTimeout(1500);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
+  // It only ever comes up.
+  for (const [i, opacity] of seen.entries()) expect(opacity).toBeGreaterThanOrEqual((seen[i - 1] ?? 0) - 0.01);
+  expect(seen.at(-1)).toBe(1);
+  await expect(page.locator('.card[data-narrow="true"]').first()).toBeVisible();
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('the galaxy is simply there', async ({ page }) => {
+    await page.goto('/?topic=movies-and-books');
+    const opacities = await page.$$eval('.card[data-sky="card"]', (cards) => cards.map((card) => getComputedStyle(card).opacity));
+    expect(opacities).toHaveLength(28);
+    expect(new Set(opacities)).toEqual(new Set(['1']));
+  });
+});

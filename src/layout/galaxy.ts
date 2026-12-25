@@ -213,6 +213,25 @@ export function computeGalaxy(input: GalaxyInput): Map<string, GalaxyBox> {
   return boxes;
 }
 
+/** How far a card is with arriving, when the page is. The middle goes first and the edge follows. */
+export function arrived(part: number, fromMiddle: number): number {
+  const own = clamp((part - 0.45 * clamp(fromMiddle, 0, 1)) / 0.55, 0, 1);
+  return 1 - (1 - own) ** 3;
+}
+
+/** The galaxy while it unfolds: every card comes up a little closer to the middle than its place. */
+export function unfold(boxes: Map<string, GalaxyBox>, part: number, width: number, height: number): Map<string, GalaxyBox> {
+  if (part >= 1) return boxes;
+  for (const [id, box] of boxes) {
+    if (box.depth === 0) continue;
+    const from = { x: box.x + box.width / 2 - width / 2, y: box.y + box.height / 2 - height / 2 };
+    const there = arrived(part, Math.hypot(from.x / width, from.y / height) * 1.4);
+    const back = 0.12 * (1 - there);
+    boxes.set(id, { ...box, x: box.x - from.x * back, y: box.y - from.y * back, strength: box.strength * there });
+  }
+  return boxes;
+}
+
 /** Where a main card is in the overview, from the middle of the field. */
 export function overviewPoint(view: View, id: string): Point {
   const { spots, bounds } = view.places;

@@ -250,6 +250,9 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   transition: opacity 150ms, visibility 150ms, background-color 165ms, --edge 165ms, --reach 260ms var(--settle);
 }
 .card[data-shown='true'] { opacity: 1; visibility: visible; }
+/* A card that has become wide enough wraps its lines anew. The text comes up again, so that nobody sees it jump. */
+.card[data-focus='true'][data-narrow='false'] > .card-body { animation: wrapped 200ms ease-out; }
+@keyframes wrapped { from { opacity: 0; } }
 /* A book has a spine, and a movie the holes of a film strip. */
 .card[data-kind='book'] { --spine: linear-gradient(var(--text-dim) 0 0); }
 .card[data-kind='movie'] { --spine: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 7px); }

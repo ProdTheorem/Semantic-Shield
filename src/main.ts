@@ -4,7 +4,7 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, arrived, overviewPoint, unfold, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
@@ -335,12 +335,22 @@ function arrive(): void {
   bringIntoView(host, layoutAt(zoom.target, (s) => s.target).get(nav.place().id), reducedMotion.matches);
 }
 
+/** The galaxy unfolds once, when the page opens. Nothing waits for it: cards can be used on the way. */
+const ARRIVAL_MS = 750;
+let arrival = galaxy.value === 1 && !reducedMotion.matches ? 0 : 1;
+let arrivalFrom: number | undefined;
+
 function tick(now: number): void {
   const elapsed = now - lastTime;
   const dt = Math.min(0.05, Math.max(0, elapsed / 1000));
   lastTime = now;
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
+  if (arrival < 1) {
+    arrivalFrom ??= now;
+    arrival = Math.min(1, (now - arrivalFrom) / ARRIVAL_MS);
+    moving = true;
+  }
   for (const s of [galaxy, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
@@ -368,7 +378,7 @@ function tick(now: number): void {
 }
 
 function draw(): void {
-  boxes = layoutAt(zoom.value, (s) => s.value);
+  boxes = unfold(layoutAt(zoom.value, (s) => s.value), arrival, size.width, size.height);
   const { id } = nav.place();
   stage.draw(boxes, isFar() ? (opened ?? id) : id);
   const visible = stage.visible();
@@ -383,7 +393,8 @@ function draw(): void {
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
   const shift = shifts().galaxy;
   host.style.setProperty('--galaxy-shift', `${shift}px`);
-  sky.draw(boxes, zoom.value, strength, shift);
+  // The lines come last, when there is something for them to join.
+  sky.draw(boxes, zoom.value, strength * arrived(arrival, 1), shift);
   // On a phone the titles that step aside for an open card need its place.
   const covered = field.width > NARROW ? 0 : Math.max(0, ...[...opening.values()].map(({ open }) => open.value));
   heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)) * (1 - Math.min(1, covered)));

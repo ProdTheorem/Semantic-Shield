@@ -131,6 +131,13 @@ describe('sorts of link', () => {
     expect(to?.sorts).toEqual({ '0.0': 1 });
   });
 
+  it('refuses two cards that name two sorts for the same connection', () => {
+    const link = (to: string, sort: string) => ({ ...text, key: to === 'a' ? 'b' : 'a', links: [{ to, why: 'W', sort }] });
+    const pair = (second: string) => loadContent({ ...text, linkSorts: sorts, children: [link('b', 'Same story'), link('a', second)] });
+    expect(() => pair('Same feeling')).toThrow('link to each other with two different sorts');
+    expect(() => pair('Same story')).not.toThrow();
+  });
+
   it.each([
     [sorts, {}, {}, 'Card 0.0 ("A"): the link to "x" needs a sort, one of Same story, Same feeling'],
     [sorts, { sort: 'Other' }, {}, 'needs a sort, one of Same story, Same feeling'],

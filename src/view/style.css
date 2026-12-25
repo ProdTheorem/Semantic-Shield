@@ -171,13 +171,15 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 
 /* ---- Galaxy: the whole window, with the cards as a network ---- */
 .sky { position: absolute; top: 0; pointer-events: none; }
+/* On the way back to a scrolled list, everything in the galaxy moves along with the page. */
+.sky, #heading { transform: translateY(var(--galaxy-shift, 0)); }
 /* Says what the topic is. It lies behind the cards, so an open one can cover it. */
 #heading { position: absolute; top: 0; margin: 0; padding: 14px 0 10px; max-width: 460px; pointer-events: none; }
 #heading h1 { margin: 0 0 4px; font: 500 14px/20px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); }
 #heading span { margin-left: 12px; color: var(--accent); text-transform: none; }
 #heading p { margin: 0; color: var(--text-dim); }
 /* The galaxy is wider than the column of cards, but never lies over the header and the footer. */
-#stage.galaxy { overflow: visible; clip-path: inset(0 -100vw); }
+#stage.galaxy { overflow: visible clip; clip-path: inset(0 -100vw); }
 /* Makes the whole width part of the stage while the galaxy shows. */
 #stage.far::before { content: ''; position: absolute; inset: 0 -100vw; cursor: grab; }
 #stage.dragging, #stage.dragging::before { cursor: grabbing; }

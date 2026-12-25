@@ -40,26 +40,58 @@ test('a topic with many cards fits the window as a galaxy, and scrolls as a list
   expect(await taller(), 'and back').toBeLessThanOrEqual(0);
 });
 
-test('going from a scrolled list to the galaxy halfway and back leaves the list as it was', async ({ page }) => {
+test('a movie you go into is still there afterwards, also after turning back halfway', async ({ page }) => {
+  await page.goto('/?topic=movies-and-books');
+  await rest(page);
+  const movie = page.locator('.card[data-id="0.8"]');
+  const box = await movie.boundingBox();
+  if (!box) throw new Error('The movie is not in the galaxy');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // Every frame on the way: once the card has started to grow it never goes away.
+  const faintest = await movie.evaluate(async (card) => {
+    let least = 1;
+    for (let i = 0; i < 70; i++) {
+      await new Promise(requestAnimationFrame);
+      least = Math.min(least, Number(getComputedStyle(card).opacity));
+    }
+    return least;
+  });
+  expect(faintest).toBeGreaterThan(0.9);
+  await expect(movie.locator('.card-detail')).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), 'nothing to scroll to').toBe(0);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+  await page.keyboard.press('Enter');
+  await rest(page);
+  await expect(movie).toHaveCSS('opacity', '1');
+  await expect(movie).toHaveAttribute('data-focus', 'true');
+});
+
+test('a scrolled list does not jump on the way to the galaxy, halfway back, or when the window changes', async ({ page }) => {
   await page.goto('/?topic=movies-and-books&view=list');
   await rest(page);
-  const rows = () => page.$$eval('.card[data-shown="true"]', (cards) => cards.map((card) => Math.round(card.getBoundingClientRect().height)));
-  const before = await rows();
-  const wrong = await page.evaluate(async () => {
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.waitForTimeout(100);
+  await page.setViewportSize({ width: 1270, height: 700 });
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY), 'after a resize').toBe(400);
+  const jumps = await page.evaluate(async () => {
     const press = (name: string): void => document.querySelector<HTMLElement>(`#view [aria-label="${name}"]`)?.click();
-    press('Galaxy');
-    let wrong = 0;
-    for (let i = 0; i < 40; i++) {
-      if (i === 5) press('List');
+    const tops = (): number[] => [...document.querySelectorAll('.card[data-id^="0."]')].map((card) => card.getBoundingClientRect().y);
+    const jumps: number[] = [];
+    for (const name of ['Galaxy', 'List']) {
+      const before = tops();
+      press(name);
+      // The very next frame may only have moved a little.
       await new Promise(requestAnimationFrame);
-      for (const card of document.querySelectorAll('.card')) {
-        const { x, y, width, height } = card.getBoundingClientRect();
-        if (![x, y, width, height].every(Number.isFinite)) wrong++;
-      }
+      const after = tops();
+      jumps.push(Math.max(...after.map((y, i) => Math.abs(y - (before[i] ?? 0)))));
+      for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
     }
-    return wrong;
+    return jumps;
   });
-  expect(wrong).toBe(0);
+  expect(jumps[0], 'to the galaxy').toBeLessThan(60);
+  expect(jumps[1], 'and back halfway').toBeLessThan(60);
   await rest(page);
-  expect(await rows()).toEqual(before);
+  expect(await page.evaluate(() => scrollY), 'the list is where it was').toBe(400);
 });

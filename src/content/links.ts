@@ -104,6 +104,9 @@ export function connect(all: readonly Wanted[], sorts?: readonly string[]): void
       card.links.push(target.id);
       target.backlinks.push(card.id);
       if (sort !== undefined) {
+        if ((card.sorts[target.id] ?? sort) !== sort) {
+          throw new Error(`Card ${card.id} ("${card.title}") and card ${target.id} link to each other with two different sorts`);
+        }
         card.sorts[target.id] = sort;
         target.sorts[card.id] ??= sort;
       }

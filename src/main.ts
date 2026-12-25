@@ -749,7 +749,7 @@ const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
 const shownView = (): 'galaxy' | 'list' => (galaxy.target === 0 ? 'list' : 'galaxy');
 /** Another topic opens in the view you are using. */
-const openTopic = (name: string): void =>
+const openTopic = (name = FIRST_TOPIC): void =>
   location.assign(`?topic=${encodeURIComponent(name)}${shownView() === 'galaxy' ? '' : `&view=${shownView()}`}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
 // Back brings the page as it was left, with the topic you went on to still in the menu.

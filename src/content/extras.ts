@@ -1,5 +1,5 @@
 /** What sort of thing a card is about, shown as an icon. */
-export const KINDS = ['moment', 'step', 'idea', 'item', 'person', 'scene', 'number', 'folder', 'file', 'function'] as const;
+export const KINDS = ['moment', 'step', 'idea', 'item', 'person', 'scene', 'movie', 'book', 'number', 'folder', 'file', 'function'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /** One measured line in an open card: a name, a bar from 0 to 1, and the number in words. */

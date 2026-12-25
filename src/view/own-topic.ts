@@ -58,7 +58,7 @@ export function buildOwnTopic(
   picker: HTMLSelectElement,
   shown: string,
   own: ReadonlyMap<string, Card>,
-  goTo: (topic: string) => void,
+  goTo: (topic?: string) => void,
 ): () => void {
   picker.add(new Option('Your own…', OWN));
 
@@ -180,8 +180,7 @@ export function buildOwnTopic(
         }
         removeTopic(name);
         if (name === shown) {
-          // The first topic in the menu is always one of ours.
-          goTo(picker.options[0]?.value ?? '');
+          goTo();
           return;
         }
         row.remove();

@@ -5,7 +5,7 @@ import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
 import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
-import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
+import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { placeCards, type Places } from './layout/places';
@@ -126,11 +126,27 @@ let extras = new Map<string, Extra>();
 let boxes = new Map<string, GalaxyBox>();
 const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
+/** A long list needs more height than the window has, and the galaxy never does. */
+let heights = { list: 0, galaxy: 0 };
+let needs = { list: 0, galaxy: 0 };
+/**
+ * How far the list was scrolled when the galaxy took over, whose page does not scroll. While the views
+ * change, the one you are leaving is moved by this, so that nothing on the screen jumps.
+ */
+let listScroll = 0;
+const shifts = (): { list: number; galaxy: number } =>
+  galaxy.target === 0 ? { list: 0, galaxy: listScroll } : { list: -listScroll, galaxy: 0 };
 let field = { x: 0, width: 0 };
 let frame = 0;
 let lastTime = 0;
 let releaseTimer = 0;
 let pinching = false;
+
+/** The same boxes, this much lower. */
+function moved<T extends Box>(all: Map<string, T>, by: number): Map<string, T> {
+  if (by !== 0) for (const [id, box] of all) all.set(id, { ...box, y: box.y + by });
+  return all;
+}
 
 function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<string, GalaxyBox> {
   const input = {
@@ -150,9 +166,10 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
     },
   };
   const part = read(galaxy);
-  const list = part < 1 ? computeLayout(input) : undefined;
+  const shift = shifts();
+  const list = part < 1 ? moved(computeLayout({ ...input, height: heights.list }), shift.list) : undefined;
   if (part <= 0) return blend(list, undefined, part);
-  return blend(list, computeGalaxy({ ...input, places }), part);
+  return blend(list, moved(computeGalaxy({ ...input, height: heights.galaxy, places }), shift.galaxy), part);
 }
 
 /** Whether the galaxy is what you see and steer, and not a card inside it. */
@@ -160,7 +177,7 @@ const isFar = (): boolean => galaxy.target === 1 && zoom.target < 0.5;
 const view = (): { places: Places; field: typeof field; height: number; anchor: Point } => ({
   places,
   field,
-  height: size.height,
+  height: heights.galaxy,
   anchor: { x: anchor.x.target, y: anchor.y.target },
 });
 
@@ -252,11 +269,15 @@ function aim(): void {
 /** What the lines show in the galaxy, in words: the card around this one and the cards it is linked to. */
 function around(card: Card): string {
   const parent = cards.get(card.id.split('.').slice(0, -1).join('.'));
-  const linked = [...card.links, ...card.backlinks].map((id) => cards.get(id)?.title ?? '');
-  const more = linked.length > MOST_NAMED ? ` and ${linked.length - MOST_NAMED} more` : '';
+  const linked = [...card.links, ...card.backlinks];
+  const named = (ids: readonly string[], sort: string): string[] => {
+    if (ids.length === 0) return [];
+    const more = ids.length > MOST_NAMED ? ` and ${ids.length - MOST_NAMED} more` : '';
+    return [`. ${sort} ${ids.slice(0, MOST_NAMED).map((id) => cards.get(id)?.title ?? '').join(', ')}${more}`];
+  };
   return [
     ...(parent && parent !== root ? [`. Inside ${parent.title}`] : []),
-    ...(linked.length > 0 ? [`. Linked to ${linked.slice(0, MOST_NAMED).join(', ')}${more}`] : []),
+    ...(root.linkSorts?.flatMap((sort, at) => named(linked.filter((id) => card.sorts[id] === at), `${sort}:`)) ?? named(linked, 'Linked to')),
   ].join('');
 }
 const MOST_NAMED = 4;
@@ -328,7 +349,9 @@ function draw(): void {
   scale.draw(boxes, visible, near);
   host.classList.toggle('galaxy', galaxy.value > 0);
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
-  sky.draw(boxes, zoom.value, strength);
+  const shift = shifts().galaxy;
+  host.style.setProperty('--galaxy-shift', `${shift}px`);
+  sky.draw(boxes, zoom.value, strength, shift);
   heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)));
   showCursor();
 }
@@ -466,8 +489,10 @@ function reserveRoom(): void {
   extras = measureText(root, host);
   stage.reserve(extras);
   host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
-  const needed = [...cards.values()].map((card) => heightForAll(card.children.length, factRows(card), extras.get(card.id)));
-  host.style.minHeight = `${Math.max(...needed) + 2}px`;
+  const needed = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
+  // In the galaxy the cards of the topic are spread out, so only what is inside them has to fit.
+  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needed));
+  needs = { list: Math.max(galaxy, needed(root)), galaxy };
 }
 
 /** The widths the text was last wrapped for. */
@@ -480,13 +505,23 @@ function measure(): void {
     wrappedFor = wide;
     reserveRoom();
   }
-  size = { width: host.clientWidth, height: host.clientHeight };
+  // A page that gets shorter, even for a moment, loses its place.
+  const scrolled = window.scrollY;
+  const heightFor = (need: number): number => {
+    host.style.minHeight = `${need}px`;
+    return host.clientHeight;
+  };
+  heights = { list: heightFor(needs.list), galaxy: heightFor(needs.galaxy) };
+  const height = galaxy.target === 0 ? heightFor(needs.list) : heights.galaxy;
+  // Last, because a page that scrolls can have a bar that takes some of the width.
+  size = { width: host.clientWidth, height };
+  if (window.scrollY !== scrolled) window.scrollTo({ top: scrolled, behavior: 'instant' });
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
-  places = withRoomAbove({ places: placed, field, height: size.height }, heading.fit(field));
-  sky.resize(field, size.height);
+  places = withRoomAbove({ places: placed, field, height: heights.galaxy }, heading.fit(field));
+  sky.resize(field, heights.galaxy);
   stage.measure();
   draw();
-  debug.redraw();
+  debug.scrolled();
 }
 
 // Measure before listening, so the very first pointer movement already finds a card.
@@ -714,7 +749,7 @@ const picker = byId('topic') as HTMLSelectElement;
 for (const [name, card] of topics) picker.add(new Option(card.title, name, false, name === topic));
 const shownView = (): 'galaxy' | 'list' => (galaxy.target === 0 ? 'list' : 'galaxy');
 /** Another topic opens in the view you are using. */
-const openTopic = (name: string): void =>
+const openTopic = (name = FIRST_TOPIC): void =>
   location.assign(`?topic=${encodeURIComponent(name)}${shownView() === 'galaxy' ? '' : `&view=${shownView()}`}`);
 const openOwn = buildOwnTopic(picker, topic, own.topics, openTopic);
 // Back brings the page as it was left, with the topic you went on to still in the menu.
@@ -727,12 +762,17 @@ const showView = (): void => {
 };
 for (const button of viewButtons) {
   button.addEventListener('click', () => {
+    const [before, inside] = [galaxy.target, zoom.target >= 0.5];
     galaxy.target = Number(button.value !== 'list');
+    // Leaving a card, the list starts at the top.
+    if (galaxy.target !== before) listScroll = galaxy.target === 1 ? window.scrollY : inside ? 0 : listScroll;
     // Inside a card nothing would change, so the button also leads out to the view.
     clearTimeout(releaseTimer);
     pinching = false;
     nav.zoomTo(0);
     journey.interrupt();
+    measure();
+    if (galaxy.target === 0 && before === 1) window.scrollTo({ top: listScroll, behavior: 'instant' });
     showView();
     aim();
     speak(`${button.ariaLabel ?? ''} view`);

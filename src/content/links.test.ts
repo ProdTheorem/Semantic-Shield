@@ -119,3 +119,36 @@ describe('links', () => {
     expect(() => loadContent(raw)).toThrow(message);
   });
 });
+
+describe('sorts of link', () => {
+  const sorts = ['Same story', 'Same feeling'];
+  const sorted = (linkSorts: unknown, link: object, card: object = {}) =>
+    loadContent({ ...text, ...(linkSorts === undefined ? {} : { linkSorts }), children: [{ ...text, links: [{ to: 'x', why: 'W', ...link }], ...card }, { ...text, key: 'x' }] });
+
+  it('tells both ends which sort their connection is', () => {
+    const [from, to] = sorted(sorts, { sort: 'Same feeling' }).children;
+    expect(from?.sorts).toEqual({ '0.1': 1 });
+    expect(to?.sorts).toEqual({ '0.0': 1 });
+  });
+
+  it('refuses two cards that name two sorts for the same connection', () => {
+    const link = (to: string, sort: string) => ({ ...text, key: to === 'a' ? 'b' : 'a', links: [{ to, why: 'W', sort }] });
+    const pair = (second: string) => loadContent({ ...text, linkSorts: sorts, children: [link('b', 'Same story'), link('a', second)] });
+    expect(() => pair('Same feeling')).toThrow('link to each other with two different sorts');
+    expect(() => pair('Same story')).not.toThrow();
+  });
+
+  it.each([
+    [sorts, {}, {}, 'Card 0.0 ("A"): the link to "x" needs a sort, one of Same story, Same feeling'],
+    [sorts, { sort: 'Other' }, {}, 'needs a sort, one of Same story, Same feeling'],
+    [undefined, { sort: 'Same story' }, {}, 'has a sort, which needs linkSorts on the top card'],
+    [sorts, { sort: 3 }, {}, 'sort must be text, not a number'],
+    [['One'], { sort: 'One' }, {}, 'linkSorts must be a list of 2 to 3 names'],
+    [['a', 'b', 'c', 'd'], { sort: 'a' }, {}, 'linkSorts must be a list of 2 to 3 names'],
+    [['One', 'One'], { sort: 'One' }, {}, 'linkSorts has the same name twice'],
+    [['One', 'A name that is too long'], { sort: 'One' }, {}, 'at most 14 characters'],
+    [sorts, { sort: 'Same story' }, { linkSorts: sorts }, 'linkSorts only works on the top card'],
+  ])('refuses %j with %j and %j', (linkSorts, link, card, message) => {
+    expect(() => sorted(linkSorts, link, card)).toThrow(message);
+  });
+});

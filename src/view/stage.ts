@@ -124,7 +124,8 @@ export class Stage {
       const { style, dataset } = view.element;
 
       const { settled, strength, open } = 'settled' in box ? box : { settled: 1, strength: 1, open: 0 };
-      const fits = !view.parent || (view.parent.shown && view.parent.detail === 3);
+      // The stage is made high enough for the main cards, so only cards inside those have to wait for room.
+      const fits = !view.parent?.parent || (view.parent.shown && view.parent.detail === 3);
       const shown = box.height > 1 && strength > 0.02 && (fits || settled < IN_LIST);
       if (shown !== view.shown) {
         view.shown = shown;

@@ -122,7 +122,7 @@ export class DebugOverlay {
   }
 
   /** In a short window the page scrolls, and the layer stays put while the cards move. */
-  private readonly scrolled = (): void => {
+  readonly scrolled = (): void => {
     this.locate();
     this.redraw();
   };

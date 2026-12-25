@@ -208,7 +208,10 @@ export class Stage {
 
     const head = make('card-head');
     head.style.gridTemplateColumns = headColumns(parent?.card.children ?? [card]);
-    if (card.kind) head.append(icon(card.kind));
+    if (card.kind) {
+      element.dataset.kind = card.kind;
+      head.append(icon(card.kind));
+    }
     const title = make('card-title', card.title);
     // For voice control and screen readers. The arrow keys lead to every card, so Tab does not stop at each.
     title.role = 'button';

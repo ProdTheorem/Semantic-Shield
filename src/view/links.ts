@@ -30,6 +30,9 @@ interface Line {
   middle: number;
 }
 
+/** As long as the style sheet takes to fade the names and lines. */
+const FADE_MS = 160;
+
 interface Group {
   tags: HTMLElement;
   /** A soft, wide line under all lines of the group. */
@@ -38,6 +41,8 @@ interface Group {
   height: number;
   /** How far the list is scrolled. Kept here, because asking the page on every frame makes it lay out again. */
   scrolled: number;
+  /** When it was last the card in focus. */
+  seenAt: number;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
@@ -150,11 +155,15 @@ export class LinkLayer {
     mark(this.host, 'journey', journey !== undefined);
     let travelled = '';
     const active = journey?.from ?? focusId;
+    const now = performance.now();
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
       const shown = id === active && box !== undefined;
       show(group.tags, shown && !journey);
-      if (shown) this.move(group, box);
+      if (shown && !journey) group.seenAt = now;
+      // While it fades out it stays with its card, or the lines would hang in the air.
+      const fading = !shown && box !== undefined && now - group.seenAt < FADE_MS;
+      if (shown || fading) this.move(group, box);
       const drawn: string[] = [];
       // Zooming out can close the card being left. The line then starts at the closest one around it.
       const left = journey && shown ? this.around.get(id)?.find((card) => visible.has(card)) : undefined;
@@ -168,7 +177,7 @@ export class LinkLayer {
         for (const option of line.ends) {
           show(option.path, option === end);
           const target = boxes.get(option.id);
-          if (!wanted || !target) continue;
+          if (!(wanted || fading) || !target) continue;
           const start = journey
             ? edge(leaving ?? box)
             : { x: this.nameX(), y: this.endOf(group, this.top(group, box), line.middle) };
@@ -323,7 +332,7 @@ export class LinkLayer {
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    const group = { tags, glow, lines, height: 0, scrolled: 0 };
+    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity };
     // Only a list that scrolls does this. Its lines have to follow their names.
     tags.addEventListener('scroll', () => {
       group.scrolled = tags.scrollTop;

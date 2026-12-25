@@ -491,5 +491,13 @@
   "src/content/links.ts#readLinkSorts": {
     "summary": "Reads the names a topic gives to its sorts of link.",
     "detail": "Two or three short names on the top card. The first is drawn as a whole line, the second dashed and the third dotted."
+  },
+  "src/layout/places.ts#Picture": {
+    "summary": "The kind of picture the galaxy becomes: wide or upright.",
+    "detail": "How much wider than high it is, and how close together the cards sit. A laptop window and an upright phone each have their own."
+  },
+  "src/view/sky.ts#pulseTime": {
+    "summary": "How long the light travels along a line of this length.",
+    "detail": "A card close by is reached sooner. The linked card at the far end starts to open when the light is halfway."
   }
 }

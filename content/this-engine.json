@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4655 lines",
+  "label": "4664 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -16,8 +16,8 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "692 lines",
-      "share": 0.149,
+      "label": "698 lines",
+      "share": 0.15,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
       "kind": "file",
@@ -35,13 +35,13 @@
       "measures": [
         {
           "name": "This part",
-          "value": 0.149,
-          "label": "692 lines"
+          "value": 0.15,
+          "label": "698 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4655 lines"
+          "label": "4664 lines"
         }
       ],
       "links": [
@@ -69,10 +69,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.107,
+              0.106,
               0.133,
               1,
-              0.063,
+              0.06,
               0.474
             ],
             "from": "measured"
@@ -140,7 +140,7 @@
               0.066,
               0,
               0.133,
-              0.063,
+              0.06,
               0.158
             ],
             "from": "measured"
@@ -242,10 +242,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.169,
+              0.168,
               0,
               0.2,
-              0.063,
+              0.06,
               0.316
             ],
             "from": "measured"
@@ -305,10 +305,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.149,
+              0.148,
               0.067,
               0.067,
-              0.104,
+              0.1,
               0.789
             ],
             "from": "measured"
@@ -413,10 +413,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.071,
+              0.07,
               0.067,
               0.133,
-              0.104,
+              0.1,
               0.316
             ],
             "from": "measured"
@@ -543,10 +543,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.127,
+              0.126,
               0.067,
               0.133,
-              0.167,
+              0.16,
               0.421
             ],
             "from": "measured"
@@ -631,10 +631,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.117,
+              0.116,
               0.033,
               0.133,
-              0.104,
+              0.1,
               0.316
             ],
             "from": "measured"
@@ -748,7 +748,7 @@
               0.01,
               0,
               0.067,
-              0.021,
+              0.02,
               0
             ],
             "from": "measured"
@@ -786,10 +786,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.055,
+              0.054,
               0,
               0.067,
-              0.063,
+              0.06,
               0.211
             ],
             "from": "measured"
@@ -859,10 +859,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.055,
+              0.054,
               0.033,
               0.267,
-              0.146,
+              0.14,
               0
             ],
             "from": "measured"
@@ -1030,10 +1030,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.301,
+              0.298,
               0.1,
               0.2,
-              0.479,
+              0.46,
               0.316
             ],
             "from": "measured"
@@ -1203,10 +1203,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.126,
+              0.125,
               0,
               0.8,
-              0.125,
+              0.12,
               0.632
             ],
             "from": "measured"
@@ -1373,7 +1373,7 @@
               0.026,
               0.033,
               0.067,
-              0.021,
+              0.02,
               0.158
             ],
             "from": "measured"
@@ -1439,7 +1439,7 @@
               0.085,
               0.033,
               0.2,
-              0.104,
+              0.1,
               0.263
             ],
             "from": "measured"
@@ -1544,10 +1544,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.457,
+              0.453,
               0.033,
               0.2,
-              0.5,
+              0.48,
               1
             ],
             "from": "measured"
@@ -1665,7 +1665,7 @@
               0.03,
               0,
               0.2,
-              0.042,
+              0.04,
               0.158
             ],
             "from": "measured"
@@ -1755,10 +1755,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.107,
+              0.106,
               0.033,
               0.067,
-              0.125,
+              0.12,
               0.842
             ],
             "from": "measured"
@@ -1800,10 +1800,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.153,
+              0.152,
               0.033,
               0.133,
-              0.333,
+              0.32,
               0.474
             ],
             "from": "measured"
@@ -1860,8 +1860,8 @@
     },
     {
       "title": "view",
-      "label": "2326 lines",
-      "share": 0.5,
+      "label": "2329 lines",
+      "share": 0.499,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 10 smaller ones are not shown.",
       "kind": "folder",
@@ -1875,10 +1875,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.41,
+              0.407,
               0.133,
               0.067,
-              0.417,
+              0.4,
               0
             ],
             "from": "measured"
@@ -1922,10 +1922,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.152,
+              0.15,
               0.1,
               0.267,
-              0.188,
+              0.18,
               0.211
             ],
             "from": "measured"
@@ -2086,17 +2086,17 @@
         },
         {
           "title": "view/links.ts",
-          "label": "270 lines",
-          "share": 0.058,
+          "label": "273 lines",
+          "share": 0.059,
           "summary": "Draws the links of the card in focus, with names to follow.",
           "detail": "Only one card's links show at a time. All links at once would bury the cards.",
           "kind": "file",
           "scores": {
             "values": [
-              0.39,
+              0.391,
               0.1,
               0.067,
-              0.417,
+              0.42,
               0
             ],
             "from": "measured"
@@ -2109,8 +2109,8 @@
           "children": [
             {
               "title": "LinkLayer",
-              "label": "224 lines",
-              "share": 0.048,
+              "label": "227 lines",
+              "share": 0.049,
               "summary": "Lines along the right side, and a button for each link.",
               "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard.",
               "kind": "function",
@@ -2118,13 +2118,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.83,
-                  "label": "224 lines"
+                  "value": 0.832,
+                  "label": "227 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "270 lines"
+                  "label": "273 lines"
                 }
               ]
             }
@@ -2139,10 +2139,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.301,
+              0.298,
               0.167,
               0.067,
-              0.313,
+              0.3,
               0
             ],
             "from": "measured"
@@ -2178,17 +2178,17 @@
         },
         {
           "title": "sky.ts",
-          "label": "229 lines",
-          "share": 0.049,
+          "label": "226 lines",
+          "share": 0.048,
           "summary": "Draws what lies behind the cards of the galaxy.",
           "detail": "Lines, names of dots and the running light change on every frame, so they share one canvas.",
           "kind": "file",
           "scores": {
             "values": [
-              0.331,
+              0.324,
               0.1,
               0.067,
-              0.313,
+              0.3,
               0
             ],
             "from": "measured"
@@ -2216,14 +2216,14 @@
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "229 lines"
+                  "label": "226 lines"
                 }
               ]
             },
             {
               "title": "Sky",
-              "label": "205 lines",
-              "share": 0.044,
+              "label": "202 lines",
+              "share": 0.043,
               "summary": "The canvas behind the cards, and the light on its lines.",
               "detail": "When a card opens, a light runs along its links once, away from it.",
               "kind": "function",
@@ -2231,13 +2231,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.895,
-                  "label": "205 lines"
+                  "value": 0.894,
+                  "label": "202 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "229 lines"
+                  "label": "226 lines"
                 }
               ]
             }
@@ -2246,17 +2246,17 @@
         {
           "key": "src/view/stage.ts",
           "title": "stage.ts",
-          "label": "203 lines",
+          "label": "207 lines",
           "share": 0.044,
           "summary": "Puts every card in the page and moves it to its box.",
           "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap.",
           "kind": "file",
           "scores": {
             "values": [
-              0.293,
+              0.297,
               0.3,
               0.133,
-              0.25,
+              0.24,
               0
             ],
             "from": "measured"
@@ -2278,19 +2278,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.089,
+                  "value": 0.087,
                   "label": "18 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "203 lines"
+                  "label": "207 lines"
                 }
               ]
             },
             {
               "title": "Stage",
-              "label": "170 lines",
+              "label": "173 lines",
               "share": 0.037,
               "summary": "Draws one frame of cards from the boxes of the layout.",
               "detail": "It writes a detail level or visibility only when it changes, and lets the style sheet fade text in and out.",
@@ -2299,13 +2299,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.837,
-                  "label": "170 lines"
+                  "value": 0.836,
+                  "label": "173 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "203 lines"
+                  "label": "207 lines"
                 }
               ]
             }
@@ -2313,14 +2313,14 @@
         },
         {
           "title": "style.css",
-          "label": "646 lines",
-          "share": 0.139,
+          "label": "645 lines",
+          "share": 0.138,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
           "kind": "file",
           "scores": {
             "values": [
-              0.934,
+              0.924,
               0,
               0.067,
               0,
@@ -2332,13 +2332,13 @@
           "measures": [
             {
               "name": "This part",
-              "value": 0.278,
-              "label": "646 lines"
+              "value": 0.277,
+              "label": "645 lines"
             },
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "2326 lines"
+              "label": "2329 lines"
             }
           ]
         }

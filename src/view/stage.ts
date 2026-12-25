@@ -44,6 +44,7 @@ const OPEN_WIDTH = 330;
 const BELOW = 12;
 /** From here on a card inside another shows when the card around it has room for it, as in the list. */
 const IN_LIST = 0.85;
+const stillness = matchMedia('(prefers-reduced-motion: reduce)');
 /** What a card in the galaxy needs beside its title and label: its edges, icon and gaps. */
 const AROUND_TITLE = 74;
 
@@ -137,6 +138,10 @@ export class Stage {
       if (narrow !== view.narrow) {
         view.narrow = narrow;
         dataset.narrow = String(narrow);
+        // Now wide enough, the card wraps its lines anew. The text comes up again, so that nobody sees it jump.
+        if (!narrow && settled > 0 && !stillness.matches) {
+          view.element.querySelector('.card-body')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+        }
       }
       const { half, full } = view.openSize;
       const opened = !narrow || box.height < half - 4 ? 0 : box.height < full - 4 ? 1 : 2;

@@ -124,3 +124,22 @@ test.describe('with reduced motion', () => {
     expect(new Set(opacities)).toEqual(new Set(['1']));
   });
 });
+
+test('moving through the list, the text of a card opened before does not blink', async ({ page }) => {
+  await open(page);
+  await hover(page, '0.0');
+  await rest(page);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await rest(page);
+  const faintest = await page.evaluate(async () => {
+    const body = document.querySelector('.card[data-id="0.0"] .card-body');
+    let least = 1;
+    for (let i = 0; i < 40; i++) {
+      if (i % 10 === 0) window.dispatchEvent(new KeyboardEvent('keydown', { key: i % 20 === 0 ? 'ArrowDown' : 'ArrowUp', bubbles: true }));
+      await new Promise(requestAnimationFrame);
+      if (body) least = Math.min(least, Number(getComputedStyle(body).opacity));
+    }
+    return least;
+  });
+  expect(faintest).toBe(1);
+});

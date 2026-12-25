@@ -250,9 +250,6 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   transition: opacity 150ms, visibility 150ms, background-color 165ms, --edge 165ms, --reach 260ms var(--settle);
 }
 .card[data-shown='true'] { opacity: 1; visibility: visible; }
-/* A card that has become wide enough wraps its lines anew. The text comes up again, so that nobody sees it jump. */
-.card[data-focus='true'][data-narrow='false'] > .card-body { animation: wrapped 200ms ease-out; }
-@keyframes wrapped { from { opacity: 0; } }
 /* A book has a spine, and a movie the holes of a film strip. */
 .card[data-kind='book'] { --spine: linear-gradient(var(--text-dim) 0 0); }
 .card[data-kind='movie'] { --spine: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 7px); }
@@ -643,6 +640,8 @@ summary::-webkit-details-marker { display: none; }
   #stage { grid-row: 2; }
   /* Then the names lie in the empty lower part of the card instead of taking their own room. */
   #stage.names-inside { grid-area: 2 / 1 / 4; }
+  /* Then a short list of names lies at the bottom as well. */
+  #app:has(.names-inside) .link-tags { align-self: end; }
   #links { grid-area: 3 / 1; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg, .scale-mark { display: none; }

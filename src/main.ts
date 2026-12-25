@@ -119,7 +119,9 @@ const partners = new Map<string, string[]>();
 const MOST_PARTNERS = 4;
 /** Up to here, as on a phone, one open card already takes the whole width. As in the style sheet. */
 const NARROW = 600;
-/** Without cards inside the main cards, there is always room for the names of linked cards at the bottom. */
+/** Up to here the names of linked cards lie below their card and not beside it. */
+const NAMES_BELOW = 720;
+/** Without cards inside the main cards, the names of linked cards can lie at the bottom of their card. */
 const flat = root.children.every((card) => card.children.length === 0);
 const prepareOpening = (card: typeof root): string[] => {
   const inner = card.children.flatMap(prepareOpening);
@@ -195,6 +197,8 @@ const view = (): { places: Places; field: typeof field; height: number; anchor: 
 const waking = new Map<string, number>();
 const WAKES_AT = 0.5;
 
+const mostPartners = (): number => (field.width > NARROW ? MOST_PARTNERS : 0);
+
 /** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
 function openCard(id: string | undefined): void {
   clearTimeout(openTimer);
@@ -202,7 +206,7 @@ function openCard(id: string | undefined): void {
   opened = id;
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
-  const half = new Set(others.slice(0, field.width > NARROW ? MOST_PARTNERS : 0));
+  const half = new Set(others.slice(0, mostPartners()));
   // The light of the line wakes the card at its end.
   waking.clear();
   const from = boxes.get(id ?? '');
@@ -530,15 +534,16 @@ const collect = (card: Card): void => {
 collect(root);
 
 /** In a short window the page scrolls, so every card always has room for all it has to show. */
+const needsOf = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
+
 function reserveRoom(): void {
   host.style.setProperty('--stage-width', `${host.clientWidth}px`);
   extras = measureText(root, host);
   stage.reserve(extras);
   host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
-  const needed = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
   // In the galaxy the cards of the topic are spread out, so only what is inside them has to fit.
-  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needed));
-  needs = { list: Math.max(galaxy, needed(root)), galaxy };
+  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needsOf));
+  needs = { list: Math.max(galaxy, needsOf(root)), galaxy };
 }
 
 /** The widths the text was last wrapped for. */
@@ -554,8 +559,11 @@ function measure(): void {
   // A page that gets shorter, even for a moment, loses its place.
   const scrolled = window.scrollY;
   const heightFor = (need: number, far = true): number => {
-    host.classList.toggle('names-inside', far && flat);
     host.style.minHeight = `${need}px`;
+    host.classList.toggle('names-inside', far && flat);
+    // In a low window the names would cover the text of their card, and keep a place of their own.
+    const covers = (card: Card): boolean => needsOf(card) + links.heightOf(card.id) > host.clientHeight;
+    if (far && flat && window.innerWidth <= NAMES_BELOW && root.children.some(covers)) host.classList.remove('names-inside');
     return host.clientHeight;
   };
   heights = { list: heightFor(needs.list, false), galaxy: heightFor(needs.galaxy) };
@@ -576,6 +584,9 @@ function measure(): void {
 measure();
 const resized = (): void => {
   measure();
+  // A phone that is turned upright has room for fewer open cards.
+  const allowed = new Set((partners.get(opened ?? '') ?? []).slice(0, mostPartners()));
+  for (const [id, { open }] of opening) if (open.target === 0.5 && !allowed.has(id)) open.target = 0;
   // Open cards need room in the new window.
   aim();
 };

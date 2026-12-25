@@ -138,6 +138,11 @@ export class LinkLayer {
     return links + back;
   }
 
+  /** How high the names of a card are together. */
+  heightOf(id: string): number {
+    return this.groups.get(id)?.tags.offsetHeight ?? 0;
+  }
+
   /** Whether a point in the window is on the cards, the names, or the space between and around the names. */
   covers(x: number, y: number): boolean {
     const { left, right, top, bottom } = this.stage.getBoundingClientRect();
@@ -163,7 +168,7 @@ export class LinkLayer {
       show(group.tags, shown && !journey);
       if (shown && !journey) group.seenAt = now;
       // While it fades out it stays with its card, or the lines would hang in the air.
-      const fading = !shown && box !== undefined && now - group.seenAt < FADE_MS;
+      const fading = !(shown && !journey) && box !== undefined && now - group.seenAt < FADE_MS;
       if (shown || fading) this.move(group, box);
       const drawn: string[] = [];
       // Zooming out can close the card being left. The line then starts at the closest one around it.
@@ -179,7 +184,7 @@ export class LinkLayer {
           show(option.path, option === end);
           const target = boxes.get(option.id);
           if (!(wanted || fading) || !target) continue;
-          const start = journey
+          const start = journey && wanted
             ? edge(leaving ?? box)
             : { x: this.nameX(), y: this.endOf(group, this.top(group, box), line.middle) };
           const to = edge(target);

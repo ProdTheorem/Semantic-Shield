@@ -82,16 +82,15 @@ test('a scrolled list does not jump on the way to the galaxy, halfway back, or w
     for (const name of ['Galaxy', 'List']) {
       const before = tops();
       press(name);
-      // The very next frame may only have moved a little.
-      await new Promise(requestAnimationFrame);
+      // No time has passed yet, so nothing may have moved at all, however slow the computer is.
       const after = tops();
       jumps.push(Math.max(...after.map((y, i) => Math.abs(y - (before[i] ?? 0)))));
       for (let i = 0; i < 6; i++) await new Promise(requestAnimationFrame);
     }
     return jumps;
   });
-  expect(jumps[0], 'to the galaxy').toBeLessThan(60);
-  expect(jumps[1], 'and back halfway').toBeLessThan(60);
+  expect(jumps[0], 'to the galaxy').toBeLessThan(1.5);
+  expect(jumps[1], 'and back halfway').toBeLessThan(1.5);
   await rest(page);
   expect(await page.evaluate(() => scrollY), 'the list is where it was').toBe(400);
 });

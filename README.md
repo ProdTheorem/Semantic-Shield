@@ -4,7 +4,7 @@ A zoomable interface where you glide from a whole topic down to its details in o
 
 ![Zooming from "One second" into a heartbeat, on to its first sound, and back out](docs/images/zoom.gif)
 
-It suits anything where people need the overview and the details in one place, such as a codebase, a recipe or a film.
+It suits anything where people need the overview and the details in one place, such as a codebase or a subject with many connections.
 
 This is called semantic zoom: moving closer does not make things bigger, it makes them say more. A growing card shows its title, then a summary, then details, then the cards inside it. Its neighbours give up exactly the space it takes.
 
@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-There are four topics, all with linked cards: **One second** (what fits inside a second), **Swedish pancakes** (a recipe), **The General** (a silent film taken apart, [with its sources](docs/SOURCES-the-general.md)) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
+There are two topics, both with linked cards: **One second** (what fits inside a second) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
 
 In the galaxy the four arrows go to the closest card, Enter goes in and Esc closes the open card. In the list and inside a card:
 

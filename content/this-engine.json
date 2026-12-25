@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4461 lines",
+  "label": "4464 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -16,14 +16,14 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "623 lines",
+      "label": "626 lines",
       "share": 0.14,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
       "kind": "file",
       "scores": {
         "values": [
-          0.987,
+          0.992,
           1,
           0,
           1,
@@ -36,12 +36,12 @@
         {
           "name": "This part",
           "value": 0.14,
-          "label": "623 lines"
+          "label": "626 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4461 lines"
+          "label": "4464 lines"
         }
       ],
       "links": [
@@ -1176,7 +1176,7 @@
           "key": "src/layout/layout.ts",
           "title": "layout.ts",
           "label": "87 lines",
-          "share": 0.02,
+          "share": 0.019,
           "summary": "Works out a box for every card from the zoom and the focus.",
           "detail": "It is a pure calculation on the shape of the tree, so it can be run for where the cards are and for where they are heading. 1 smaller one is not shown.",
           "kind": "file",

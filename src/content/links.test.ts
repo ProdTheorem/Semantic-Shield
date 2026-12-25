@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import oneSecond from '../../content/one-second.json';
-import pancakes from '../../content/swedish-pancakes.json';
-import general from '../../content/the-general.json';
+import pancakes from '../../tests/topics/swedish-pancakes.json';
+import general from '../../tests/topics/the-general.json';
 import { loadContent, type Card } from './content';
 
 const text = { title: 'A', summary: 'B', detail: 'C' };

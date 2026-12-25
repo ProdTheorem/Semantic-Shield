@@ -18,7 +18,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
   },
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    command: `npm run build -- --mode e2e && npm run preview -- --port ${PORT} --strictPort`,
     port: PORT,
     reuseExistingServer: false,
   },

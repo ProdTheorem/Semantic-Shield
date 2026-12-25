@@ -73,6 +73,7 @@ export class LinkLayer {
   private readonly cards = new Map<string, Card>();
   /** For every card, its own id and those of the cards around it, innermost first. */
   private readonly around = new Map<string, string[]>();
+  private readonly sorts: readonly string[];
   private readonly drawing = svg('svg', { 'aria-hidden': 'true' });
   /** Runs along the line of the link being travelled. */
   private readonly light = svg('path', { class: 'link-light', pathLength: '100' });
@@ -110,6 +111,7 @@ export class LinkLayer {
       card.children.forEach((child) => collect(child, chain));
     };
     collect(root, []);
+    this.sorts = root.linkSorts ?? [];
     for (const card of this.cards.values()) {
       if (card.links.length + card.backlinks.length > 0) this.groups.set(card.id, this.build(card));
     }
@@ -289,7 +291,8 @@ export class LinkLayer {
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'link';
-      const why = card.reasons[target];
+      const sort = card.sorts[target];
+      const why = [sort === undefined ? undefined : this.sorts[sort], card.reasons[target]].filter(Boolean).join(': ') || undefined;
       const said = back ? `Linked from ${title}` : `Go to ${title}`;
       // The name says what is on screen, the reason included, so it can be asked for by voice.
       name.ariaLabel = why === undefined ? said : `${said}. ${why}`;
@@ -308,6 +311,7 @@ export class LinkLayer {
       const path = (dot: boolean): SVGPathElement => {
         const element = svg('path', { class: 'link-line', ...(dot ? { 'marker-end': 'url(#link-dot)' } : {}) });
         element.dataset.back = String(back);
+        if (sort !== undefined) element.dataset.sort = String(sort);
         this.drawing.append(element);
         return element;
       };

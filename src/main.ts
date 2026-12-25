@@ -126,6 +126,9 @@ let extras = new Map<string, Extra>();
 let boxes = new Map<string, GalaxyBox>();
 const debug = new DebugOverlay(byId('debug'), host, stage, zoom, () => boxes);
 let size = { width: 0, height: 0 };
+/** A long list needs more height than the window has, and the galaxy never does. */
+let heights = { list: 0, galaxy: 0 };
+let needs = { list: 0, galaxy: 0 };
 let field = { x: 0, width: 0 };
 let frame = 0;
 let lastTime = 0;
@@ -150,9 +153,9 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
     },
   };
   const part = read(galaxy);
-  const list = part < 1 ? computeLayout(input) : undefined;
+  const list = part < 1 ? computeLayout({ ...input, height: heights.list }) : undefined;
   if (part <= 0) return blend(list, undefined, part);
-  return blend(list, computeGalaxy({ ...input, places }), part);
+  return blend(list, computeGalaxy({ ...input, height: heights.galaxy, places }), part);
 }
 
 /** Whether the galaxy is what you see and steer, and not a card inside it. */
@@ -160,7 +163,7 @@ const isFar = (): boolean => galaxy.target === 1 && zoom.target < 0.5;
 const view = (): { places: Places; field: typeof field; height: number; anchor: Point } => ({
   places,
   field,
-  height: size.height,
+  height: heights.galaxy,
   anchor: { x: anchor.x.target, y: anchor.y.target },
 });
 
@@ -252,11 +255,15 @@ function aim(): void {
 /** What the lines show in the galaxy, in words: the card around this one and the cards it is linked to. */
 function around(card: Card): string {
   const parent = cards.get(card.id.split('.').slice(0, -1).join('.'));
-  const linked = [...card.links, ...card.backlinks].map((id) => cards.get(id)?.title ?? '');
-  const more = linked.length > MOST_NAMED ? ` and ${linked.length - MOST_NAMED} more` : '';
+  const linked = [...card.links, ...card.backlinks];
+  const named = (ids: readonly string[], sort: string): string[] => {
+    if (ids.length === 0) return [];
+    const more = ids.length > MOST_NAMED ? ` and ${ids.length - MOST_NAMED} more` : '';
+    return [`. ${sort} ${ids.slice(0, MOST_NAMED).map((id) => cards.get(id)?.title ?? '').join(', ')}${more}`];
+  };
   return [
     ...(parent && parent !== root ? [`. Inside ${parent.title}`] : []),
-    ...(linked.length > 0 ? [`. Linked to ${linked.slice(0, MOST_NAMED).join(', ')}${more}`] : []),
+    ...(root.linkSorts?.flatMap((sort, at) => named(linked.filter((id) => card.sorts[id] === at), `${sort}:`)) ?? named(linked, 'Linked to')),
   ].join('');
 }
 const MOST_NAMED = 4;
@@ -466,8 +473,10 @@ function reserveRoom(): void {
   extras = measureText(root, host);
   stage.reserve(extras);
   host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
-  const needed = [...cards.values()].map((card) => heightForAll(card.children.length, factRows(card), extras.get(card.id)));
-  host.style.minHeight = `${Math.max(...needed) + 2}px`;
+  const needed = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
+  // In the galaxy the cards of the topic are spread out, so only what is inside them has to fit.
+  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needed));
+  needs = { list: Math.max(galaxy, needed(root)), galaxy };
 }
 
 /** The widths the text was last wrapped for. */
@@ -480,10 +489,15 @@ function measure(): void {
     wrappedFor = wide;
     reserveRoom();
   }
-  size = { width: host.clientWidth, height: host.clientHeight };
+  const heightFor = (need: number): number => {
+    host.style.minHeight = `${need}px`;
+    return host.clientHeight;
+  };
+  heights = { list: heightFor(needs.list), galaxy: heightFor(needs.galaxy) };
+  size = { width: host.clientWidth, height: galaxy.target === 0 ? heightFor(needs.list) : heights.galaxy };
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
-  places = withRoomAbove({ places: placed, field, height: size.height }, heading.fit(field));
-  sky.resize(field, size.height);
+  places = withRoomAbove({ places: placed, field, height: heights.galaxy }, heading.fit(field));
+  sky.resize(field, heights.galaxy);
   stage.measure();
   draw();
   debug.redraw();
@@ -733,6 +747,7 @@ for (const button of viewButtons) {
     pinching = false;
     nav.zoomTo(0);
     journey.interrupt();
+    measure();
     showView();
     aim();
     speak(`${button.ariaLabel ?? ''} view`);

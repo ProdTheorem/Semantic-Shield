@@ -12,9 +12,13 @@ const TAIL = 0.16;
 const TAIL_DOTS = 10;
 const LIGHT_SPEED = 14;
 
+/** How the lines of a topic's first, second and third sort of link are drawn. The same as in the style sheet. */
+const DASHES: readonly (readonly number[])[] = [[], [8, 5], [1.5, 5]];
+
 interface Link {
   from: string;
   to: string;
+  sort: number;
 }
 
 interface Point {
@@ -28,6 +32,7 @@ export class Sky {
   private readonly pen = this.canvas.getContext('2d');
   private readonly families: { from: string; to: string; title: string; depth: number }[] = [];
   private readonly links: Link[] = [];
+  private readonly sorts: readonly string[];
   /** The lines of the open card, pointing away from it, and since when. */
   private lit: Link[] = [];
   private litAt = 0;
@@ -39,6 +44,7 @@ export class Sky {
   private empty = true;
 
   constructor(host: HTMLElement, root: Card) {
+    this.sorts = root.linkSorts ?? ['linked'];
     this.canvas.className = 'sky';
     this.canvas.ariaHidden = 'true';
     host.prepend(this.canvas);
@@ -47,7 +53,7 @@ export class Sky {
         if (depth > 0) this.families.push({ from: card.id, to: child.id, title: child.title, depth });
         collect(child, depth + 1);
       }
-      for (const to of card.links) this.links.push({ from: card.id, to });
+      for (const to of card.links) this.links.push({ from: card.id, to, sort: card.sorts[to] ?? 0 });
     };
     collect(root, 0);
     // Reading colours from the page is slow, so it happens when the palette changes and not in a frame.
@@ -74,7 +80,7 @@ export class Sky {
   shine(from: ReadonlySet<string>, to: ReadonlySet<string>): void {
     const lit = this.links.flatMap((link) => {
       if (from.has(link.from) && to.has(link.to)) return [link];
-      return from.has(link.to) && to.has(link.from) ? [{ from: link.to, to: link.from }] : [];
+      return from.has(link.to) && to.has(link.from) ? [{ ...link, from: link.to, to: link.from }] : [];
     });
     this.light.target = Number(lit.length > 0);
     // The old lines stay while their light goes out.
@@ -126,7 +132,7 @@ export class Sky {
     this.key(strength * (1 - Math.min(1, zoom / NAMES_FROM)));
   }
 
-  /** What the two sorts of lines mean. Only in the overview, where nothing else explains them. */
+  /** What the lines mean. Only in the overview, where nothing else explains them. */
   private key(strength: number): void {
     const { pen, field, colours } = this;
     if (!pen || strength <= 0 || this.families.length + this.links.length === 0) return;
@@ -137,33 +143,41 @@ export class Sky {
     let x = field.x + 12;
     const y = field.height - 12;
     const parts = [
-      { said: 'inside', drawn: this.families.length > 0, colour: colours.line, bend: 0 },
-      { said: 'linked', drawn: this.links.length > 0, colour: colours.accent, bend: 9 },
+      { said: 'inside', drawn: this.families.length > 0, colour: colours.line, bend: 0, long: 22, dash: [] as readonly number[] },
+      ...this.sorts.map((said, sort) => ({ said, drawn: this.links.some((link) => link.sort === sort), colour: colours.accent, dash: DASHES[sort] ?? [],
+        // Dashes only show on a longer and straighter line.
+        ...(this.sorts.length > 1 ? { bend: 0, long: 34 } : { bend: 9, long: 22 }) })),
     ];
-    for (const { said, drawn, colour, bend } of parts) {
+    for (const { said, drawn, colour, bend, long, dash } of parts) {
       if (!drawn) continue;
       pen.globalAlpha = strength;
       pen.strokeStyle = colour;
       pen.beginPath();
       pen.moveTo(x, y + bend / 3);
-      pen.quadraticCurveTo(x + 11, y - bend, x + 22, y + bend / 3);
+      pen.quadraticCurveTo(x + long / 2, y - bend, x + long, y + bend / 3);
+      pen.setLineDash([...dash]);
       pen.stroke();
+      pen.setLineDash([]);
       pen.fillStyle = colours.dim;
-      pen.fillText(said, x + 28, y);
-      x += 28 + pen.measureText(said).width + 16;
+      pen.fillText(said, x + long + 6, y);
+      x += long + 6 + pen.measureText(said).width + 16;
     }
   }
 
   private lines(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, links: readonly Link[]): void {
-    pen.beginPath();
-    for (const link of links) {
-      const curve = this.curve(boxes, link);
-      if (!curve) continue;
-      const [a, bend, b] = curve;
-      pen.moveTo(a.x, a.y);
-      pen.quadraticCurveTo(bend.x, bend.y, b.x, b.y);
+    for (const [sort] of this.sorts.entries()) {
+      pen.setLineDash([...(DASHES[sort] ?? [])]);
+      pen.beginPath();
+      for (const link of links) {
+        const curve = link.sort === sort ? this.curve(boxes, link) : undefined;
+        if (!curve) continue;
+        const [a, bend, b] = curve;
+        pen.moveTo(a.x, a.y);
+        pen.quadraticCurveTo(bend.x, bend.y, b.x, b.y);
+      }
+      pen.stroke();
     }
-    pen.stroke();
+    pen.setLineDash([]);
   }
 
   private pulses(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, strength: number): void {

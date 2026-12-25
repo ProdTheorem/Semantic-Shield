@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-There are two topics, both with linked cards: **One second** (what fits inside a second) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
+There are three topics, all with linked cards: **Movies and books** (which book fits which movie, [with sources](docs/SOURCES-movies-and-books.md)), **One second** (what fits inside a second) and **Semantic-Shield** (this engine's own code). It is made for a computer, not for phones.
 
 In the galaxy the four arrows go to the closest card, Enter goes in and Esc closes the open card. In the list and inside a card:
 
@@ -76,7 +76,8 @@ In the galaxy the four arrows go to the closest card, Enter goes in and Esc clos
 | `children` | optional | The cards inside this one, to any depth |
 | `key` | optional | A name other cards can link to, unique in the file |
 | `links` | optional | Up to three related cards, each a key or `{ "to": key, "why": reason }`. The reason, up to 60 characters, shows under the name when there is room. The way back is added for you |
-| `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `number`, `folder`, `file` or `function` |
+| `linkSorts` | optional | Two or three names, up to 14 characters each, for the sorts of link this topic has, such as `["Same story", "Same feeling"]`. Each gets its own line: whole, dashed or dotted. Top card only. Then every link is `{ "to", "why", "sort" }` |
+| `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `movie`, `book`, `number`, `folder`, `file` or `function` |
 | `measures` | optional | Two to five measured lines, each with a `name` (up to 20 characters), a `value` from 0 to 1 and a `label` (up to 14). Only for cards without inner cards |
 | `source` | optional | Where the facts come from, up to 60 characters. Only for cards without inner cards |
 | `dimensions` | optional | Three to six names, up to 14 characters each, to compare cards on. Top card only |

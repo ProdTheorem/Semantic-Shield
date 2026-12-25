@@ -10,6 +10,8 @@ const ICONS: Record<Kind, string> = {
   item: 'M3 5.5L8 3l5 2.5v5L8 13l-5-2.5ZM3 5.5L8 8l5-2.5M8 8v5',
   person: 'M8 2.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5M3 13.5c0-5 10-5 10 0',
   scene: 'M2.5 4h11v8h-11ZM5 4v8M11 4v8',
+  movie: 'M2.5 3.5h11v9h-11ZM6.5 6v4L10 8Z',
+  book: 'M8 4.5C6.5 3 4.5 3 2.5 3.5v9c2-.5 4-.5 5.5 1c1.5-1.5 3.5-1.5 5.5-1v-9C11.5 3 9.5 3 8 4.5v9',
   number: 'M3 13V9M6.5 13V5M10 13V7M13 13V3',
   folder: 'M2.5 12.5v-9h4l1.5 2h5.5v7Z',
   file: 'M4 2.5h5l3 3v8H4ZM9 2.5v3h3',

@@ -478,6 +478,10 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 /* On the way along a link its line is simply there: it may move on to another card at any moment. */
 [data-journey='true'] .link-line { transition: opacity 150ms; }
 .link-line[data-back='true'] { stroke-dasharray: 4 4; }
+/* Where a topic names its sorts of link, the line says which sort it is, both ways. The same as in sky.ts. */
+.link-line[data-sort='0'] { stroke-dasharray: none; }
+.link-line[data-sort='1'] { stroke-dasharray: 8 5; }
+.link-line[data-sort='2'] { stroke-dasharray: 1.5 5; }
 .link-glow { fill: none; stroke: var(--accent); stroke-width: 7px; stroke-linecap: round; opacity: 0; transition: opacity 150ms; }
 .link-glow[data-shown='true'] { opacity: 0.13; transition: opacity 400ms 350ms; }
 /* Here the names and lines lie over the cards, and a glow would only make the text under it harder to read. */

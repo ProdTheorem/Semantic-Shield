@@ -94,6 +94,8 @@ describe.each(topics)('placeCards on $file', ({ root, links, widthOf }) => {
   it('surrounds each main card with its dots, above and below as well as beside', () => {
     const { spots } = placeCards(root, links, widthOf);
     const dots = [...spots].filter(([, spot]) => spot.depth === 2);
+    // A topic without cards inside its main cards has no dots.
+    if (dots.length === 0) return;
     const rise = dots.map(([id, spot]) => spot.y - (spots.get(mainOf(id))?.y ?? 0));
     expect(rise.filter((y) => y < -40).length).toBeGreaterThan(dots.length / 5);
     expect(rise.filter((y) => y > 40).length).toBeGreaterThan(dots.length / 5);

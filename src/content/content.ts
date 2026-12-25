@@ -1,6 +1,6 @@
 import { readExtras, type Extras } from './extras';
 import { checkFields, kind } from './fields';
-import { connect, readLinks, type Wanted } from './links';
+import { connect, readLinks, readLinkSorts, type Wanted } from './links';
 import { readScored, type Scored } from './scores';
 
 /** One card. Cards can hold more cards, to any depth. */
@@ -19,6 +19,10 @@ export interface Card extends Extras, Scored {
   backlinks: string[];
   /** Why this card and another are related, by the other card's id, from whichever end wrote it. */
   reasons: Record<string, string>;
+  /** What sorts of link this topic has, by name. Only on the top card. */
+  linkSorts?: string[];
+  /** Which of those each connection is, by the other card's id. */
+  sorts: Record<string, number>;
   children: Card[];
 }
 
@@ -29,7 +33,7 @@ const MAX_LENGTH = { title: 40, label: 14, summary: 90, detail: 220 };
 export function loadContent(raw: unknown): Card {
   const wanted: Wanted[] = [];
   const root = readCard(raw, '0', wanted);
-  connect(wanted);
+  connect(wanted, root.linkSorts);
   return root;
 }
 
@@ -82,6 +86,8 @@ function readCard(raw: unknown, id: string, wanted: Wanted[], topic?: Scored): C
     links: [],
     backlinks: [],
     reasons: {},
+    sorts: {},
+    ...readLinkSorts(source, name, topic === undefined),
     children: children.map((child, index) => readCard(child, `${id}.${index}`, wanted, topic ?? scored)),
   };
   wanted.push(readLinks(source, card));

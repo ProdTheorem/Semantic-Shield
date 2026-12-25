@@ -18,7 +18,8 @@ One JSON object, which is the top card. Every card has:
 - children (optional): the cards inside this one
 - key (optional): a short name, unique in the file, so other cards can link to this one
 - links (optional): at most 3, each { "to": the key of another card, "why": at most 60 characters }. The way back is added automatically, so write each connection once, on one side only.
-- kind (optional): its icon, one of moment, step, idea, item, person, scene, number, folder, file, function
+- linkSorts (optional, top card only): 2 or 3 names, at most 14 characters each, if your links are of clearly different sorts. Then every link also needs "sort", one of those names. A name must make sense read from either end ("Same story", not "Based on").
+- kind (optional): its icon, one of moment, step, idea, item, person, scene, movie, book, number, folder, file, function
 - measures (optional, only on cards with no children): 2 to 5 lines, each { "name": at most 20 characters, "value": 0 to 1, "label": at most 14 characters }. Give the largest one the value 1 and the others their part of it.
 - source (optional, only on cards with no children): where the facts come from, at most 60 characters
 - dimensions (optional, top card only): 3 to 6 names, at most 14 characters each, to compare cards on. Use them only if several cards really are comparable.

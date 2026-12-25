@@ -487,5 +487,9 @@
   "src/layout/galaxy.ts#withRoomAbove": {
     "summary": "Makes room for the heading above the galaxy.",
     "detail": "It only adds empty space to the outline of the galaxy. The view centres on that outline, so everything moves down without a rule of its own."
+  },
+  "src/content/links.ts#readLinkSorts": {
+    "summary": "Reads the names a topic gives to its sorts of link.",
+    "detail": "Two or three short names on the top card. The first is drawn as a whole line, the second dashed and the third dotted."
   }
 }

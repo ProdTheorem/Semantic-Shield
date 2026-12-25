@@ -5,7 +5,7 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, between, blend, computeGalaxy, GROWS_FROM, overviewPoint, projection, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, between, blend, computeGalaxy, GROWS_FROM, overviewPoint, projection, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
@@ -24,6 +24,7 @@ import { buildPalettePicker } from './view/palette';
 import { showProblems } from './content/problems';
 import { Scale } from './view/scale';
 import { ScreenReader } from './view/screen-reader';
+import { buildHeading } from './view/heading';
 import { Sky } from './view/sky';
 import { Stage } from './view/stage';
 import { measureText } from './view/text-room';
@@ -65,6 +66,7 @@ const nav = new Navigator(root);
 const journey = new Journey(nav, () => Number(galaxy.target === 1));
 const stage = new Stage(host, root);
 const sky = new Sky(host, root);
+const heading = buildHeading(host, root);
 const widths = stage.titleWidths();
 const pairs: [string, string][] = [];
 const pair = (card: typeof root): void => {
@@ -73,7 +75,9 @@ const pair = (card: typeof root): void => {
 };
 pair(root);
 // Worked out once per topic, never while something moves.
-const places = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
+const placed = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
+/** With room for the heading, which goes by the size of the window. */
+let places: Places = placed;
 /** Goes by the size of the window, so it is worked out again when that changes. */
 let onTime: TimelinePlaces | undefined;
 const askedView = new URLSearchParams(location.search).get('view');
@@ -339,6 +343,7 @@ function draw(): void {
   sky.draw(boxes, zoom.value, strength, timeline.value);
   // Once a card grows into the stage it leaves its place in time, so the axis goes first.
   const axis = galaxy.value * timeline.value * (1 - Math.min(1, Math.max(0, (zoom.value - GROWS_FROM) / 0.08)));
+  heading.show(galaxy.value * (1 - timeline.value) * (1 - Math.min(1, zoom.value / 0.12)));
   if (onTime && axis > 0) {
     const project = projection({
       root, places: onTime, field, height: size.height, zoom: zoom.value,
@@ -503,6 +508,7 @@ function measure(): void {
     onTime = placeOnTimeline(root, (id) => widths.get(id) ?? 0, { width: field.width, height: size.height });
     stage.standBeside(new Set(onTime.axis.marks.map(({ id }) => id)));
   }
+  places = withRoomAbove({ places: placed, field, height: size.height }, heading.fit(field));
   sky.resize(field, size.height);
   stage.measure();
   draw();

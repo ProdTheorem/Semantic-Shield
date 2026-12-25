@@ -6,6 +6,8 @@ import type { Places } from './places';
 const SPREAD = 7;
 /** The empty edge around the overview. */
 const MARGIN = 40;
+/** On a phone the titles need the room more than the edge does. */
+const marginOf = (width: number): number => Math.min(MARGIN, width * 0.05);
 /** A topic with few cards is not spread out more than this. */
 const WIDEST = 1.7;
 /** The zoom at which the card in focus starts to grow into the stage. */
@@ -52,7 +54,8 @@ const mix = (from: number, to: number, part: number): number => from + (to - fro
 /** The scale of the overview, where everything fits. */
 export function overviewScale({ places, field, height }: Pick<GalaxyInput, 'places' | 'field' | 'height'>): number {
   const { bounds } = places;
-  const fits = Math.min((field.width - 2 * MARGIN) / bounds.width, (height - 2 * MARGIN) / bounds.height);
+  const margin = marginOf(field.width);
+  const fits = Math.min((field.width - 2 * margin) / bounds.width, (height - 2 * margin) / bounds.height);
   return clamp(fits, 0.05, WIDEST);
 }
 

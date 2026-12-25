@@ -42,9 +42,11 @@
 
 * { box-sizing: border-box; }
 
+html { overflow: hidden auto; }
 body {
   margin: 0;
-  overflow: hidden auto;
+  /* What the galaxy spreads beyond the window must not make a phone zoom out to show it all. */
+  overflow: clip visible;
   background: var(--bg);
   color: var(--text);
   font: 14px/22px var(--sans);
@@ -158,6 +160,8 @@ header > button { font: 11px/1 var(--mono); padding: 0 12px; color: inherit; cur
 footer > span { white-space: nowrap; }
 kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(--text); background: var(--surface); border: 1px solid var(--line); }
 @media (max-width: 900px) { .roomy { display: none; } }
+/* On a phone there are no keys to press. */
+@media (hover: none) and (pointer: coarse) { footer > span:has(kbd) { display: none; } }
 
 #stage {
   position: relative;
@@ -626,7 +630,9 @@ summary::-webkit-details-marker { display: none; }
   #app { grid-template-rows: 48px 1fr auto 40px; }
   header { grid-row: 1; }
   #stage { grid-row: 2; }
-  #links { grid-row: 3; position: static; display: grid; width: auto !important; height: auto !important; }
+  /* Then the names lie in the empty lower part of the card instead of taking their own room. */
+  #stage.names-inside { grid-area: 2 / 1 / 4; }
+  #links { grid-area: 3 / 1; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg, .scale-mark { display: none; }
   .card-head { right: 14px; }

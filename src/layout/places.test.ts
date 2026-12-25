@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadContent, type Card } from '../content/content';
 import type { Shape } from './layout';
-import { placeCards, type Places, type Spot } from './places';
+import { placeCards, PORTRAIT, type Places, type Spot } from './places';
 
 type Links = (readonly [string, string])[];
 
@@ -184,4 +184,17 @@ describe('placeCards on unusual topics', () => {
     const odd: Links = [['0', '0.1'], ['0.0', 'nowhere'], ['0.0.0', '0.0.1']];
     expect(placeCards(root, odd, wide)).toEqual(placeCards(root, [], wide));
   });
+});
+
+it.each([12, 28])('makes %i main cards a picture that fits an upright phone', (count) => {
+  const topic = card('0', ...Array.from({ length: count }, (_, i) => card(`0.${i}`)));
+  const { spots, bounds } = placeCards(topic, [], wide, PORTRAIT);
+  expect(bounds.width / bounds.height).toBeLessThan(1);
+  const all = [...spots.values()];
+  for (const [i, a] of all.entries()) {
+    for (const b of all.slice(i + 1)) {
+      const clear = Math.abs(a.x - b.x) >= (a.width + b.width) / 2 || Math.abs(a.y - b.y) >= (a.height + b.height) / 2;
+      expect(clear).toBe(true);
+    }
+  }
 });

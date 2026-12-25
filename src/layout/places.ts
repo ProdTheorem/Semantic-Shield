@@ -53,15 +53,22 @@ const NAME = { width: 150, height: 16, offset: 11 };
 const USUAL_DOTS = 9;
 /** Turning each group this much further than the last never repeats, so none look stamped. */
 const TURN = 2.39996;
-/** More than the card gap, so that each group reads as one thing. */
-const GROUP_GAP = 36;
-/** A laptop window: this much wider than high. */
-const LANDSCAPE = 1.6;
+/** The kind of picture the galaxy becomes. */
+export interface Picture {
+  /** How much wider than high. */
+  aspect: number;
+  /** Between groups. More than the card gap, so that each group reads as one thing. */
+  gap: number;
+  /** How far groups may sit above or below their row, so that the rows do not show. */
+  scatter: number;
+  rowStep: number;
+}
+/** For a laptop window. */
+export const LANDSCAPE: Picture = { aspect: 1.6, gap: 36, scatter: 36, rowStep: 110 };
+/** For a phone held upright. Close together, because every bit of space makes the titles smaller. */
+export const PORTRAIT: Picture = { aspect: 0.62, gap: 14, scatter: 7, rowStep: 46 };
 /** Rows of fewer groups are drawn in, which rounds the picture into a loose ring. */
 const SHORT_ROW = 0.66;
-/** How far groups may sit above or below their row, so that the rows do not show. */
-const SCATTER = 36;
-const ROW_STEP = 110;
 /** How much larger a picture may get for the sake of shorter links. */
 const SLACK = 1.25;
 /** These only limit the work: trading places and finding the width both settle quickly. */
@@ -76,9 +83,10 @@ export function placeCards(
   root: Shape,
   links: readonly (readonly [string, string])[],
   widthOf: (id: string) => number,
+  picture = LANDSCAPE,
 ): Places {
   const groups = root.children.map((card, index) => arrange(card, widthOf(card.id), index));
-  const at = settle(groups, weigh(root, links));
+  const at = settle(groups, weigh(root, links), picture);
   const spots = new Map<string, Spot>();
   for (const group of groups) {
     const centre = at.get(group) ?? { x: 0, y: 0 };
@@ -221,20 +229,20 @@ interface Arrangement {
  * linked groups then trade places, and the one with the shortest links wins. Without links the
  * groups stay in reading order.
  */
-function settle(groups: readonly Group[], weights: Weights): Map<Group, Point> {
+function settle(groups: readonly Group[], weights: Weights, picture: Picture): Map<Group, Point> {
   const total = groups.length;
   if (total === 0) return new Map();
   // From four cards on, one row would be a line, and one card in each row would be a column.
   const [fewest, most] = total < 4 ? [1, Math.min(2, total)] : [2, Math.ceil(total / 2)];
   const shapes = Array.from({ length: most - fewest + 1 }, (_, i) => rowSizes(total, fewest + i))
     .flat()
-    .map((sizes) => ({ sizes, price: setOut(groups, sizes, weights).price }))
+    .map((sizes) => ({ sizes, price: setOut(groups, sizes, weights, picture).price }))
     .sort((a, b) => a.price - b.price);
   const limit = (shapes[0]?.price ?? 0) * SLACK;
   return shapes
     .filter((shape) => shape.price <= limit)
     .slice(0, SHAPES_TRADED)
-    .map((shape) => trade(groups, shape.sizes, weights, limit))
+    .map((shape) => trade(groups, shape.sizes, weights, picture, limit))
     .reduce((a, b) => (b.stretch < a.stretch - 1e-6 ? b : a)).at;
 }
 
@@ -254,10 +262,16 @@ function rowSizes(total: number, count: number): number[][] {
 }
 
 /** Swaps two groups whenever that shortens the links and the picture stays nearly as compact. */
-function trade(groups: readonly Group[], sizes: readonly number[], weights: Weights, limit: number): Arrangement {
+function trade(
+  groups: readonly Group[],
+  sizes: readonly number[],
+  weights: Weights,
+  picture: Picture,
+  limit: number,
+): Arrangement {
   const order = [...groups];
   const linked = (i: number): boolean => (weights.get(order[i]?.id ?? '')?.size ?? 0) > 0;
-  let best = setOut(order, sizes, weights);
+  let best = setOut(order, sizes, weights, picture);
   // Counted and not timed, so that a topic looks the same on every computer.
   let tries = WORK / order.length ** 2;
   for (let pass = 0, better = true; better && pass < PASSES; pass++) {
@@ -267,7 +281,7 @@ function trade(groups: readonly Group[], sizes: readonly number[], weights: Weig
         if (!linked(i) && !linked(j)) continue;
         if (tries-- <= 0) return best;
         swap(order, i, j);
-        const tried = setOut(order, sizes, weights);
+        const tried = setOut(order, sizes, weights, picture);
         if (tried.price <= limit && tried.stretch < best.stretch - 1e-6) [best, better] = [tried, true];
         else swap(order, i, j);
       }
@@ -289,26 +303,26 @@ interface Row {
 }
 
 /** Gives every group a slot, then spreads the rows until the picture is as wide as a window. */
-function setOut(order: readonly Group[], sizes: readonly number[], weights: Weights): Arrangement {
+function setOut(order: readonly Group[], sizes: readonly number[], weights: Weights, picture: Picture): Arrangement {
   let next = 0;
-  const rows = sizes.map((size) => packRow(order.slice(next, next + size), (next += size) - size));
+  const rows = sizes.map((size) => packRow(order.slice(next, next + size), (next += size) - size, picture));
   const narrowest = Math.max(...rows.map((row) => row.width));
   const longest = Math.max(...sizes);
 
   let width = narrowest;
-  let stacked = stack(rows, width, longest);
+  let stacked = stack(rows, width, longest, picture);
   for (let fit = 1; fit < FITS; fit++) {
-    width = (width + Math.max(narrowest, LANDSCAPE * stacked.height)) / 2;
-    stacked = stack(rows, width, longest);
+    width = (width + Math.max(narrowest, picture.aspect * stacked.height)) / 2;
+    stacked = stack(rows, width, longest, picture);
   }
 
   // Still too flat: move the rows apart, which cannot make anything overlap.
-  const missing = Math.max(0, stacked.width / LANDSCAPE - stacked.height) / Math.max(1, rows.length - 1);
+  const missing = Math.max(0, stacked.width / picture.aspect - stacked.height) / Math.max(1, rows.length - 1);
   const at = new Map<Group, Point>();
   stacked.rows.forEach((row, i) => {
     for (const { group, x, y } of row) at.set(group, { x, y: y + i * missing });
   });
-  const price = Math.max(stacked.width / LANDSCAPE, stacked.height);
+  const price = Math.max(stacked.width / picture.aspect, stacked.height);
   return { at, price, stretch: stretch(at, weights) };
 }
 
@@ -324,12 +338,12 @@ function stretch(at: ReadonlyMap<Group, Point>, weights: Weights): number {
 }
 
 /** Puts groups side by side, a little up or down, as close as their dots allow. */
-function packRow(row: readonly Group[], first: number): Row {
+function packRow(row: readonly Group[], first: number, { gap, scatter }: Picture): Row {
   const places: Row['places'] = [];
   for (const [i, group] of row.entries()) {
-    const y = ((((first + i) * 0.618) % 1) - 0.5) * 2 * SCATTER;
+    const y = ((((first + i) * 0.618) % 1) - 0.5) * 2 * scatter;
     const left = places[i - 1];
-    const x = left ? left.x + clearance(left.group, group, y - left.y) : 0;
+    const x = left ? left.x + clearance(left.group, group, y - left.y, gap) : 0;
     places.push({ group, x, y });
   }
   const { left, right } = extent(places);
@@ -342,13 +356,13 @@ const extent = (places: Row['places']): { left: number; right: number } => ({
 });
 
 /** How far right of `left` the centre of `right` must be, when it sits `drop` lower. */
-function clearance(left: Group, right: Group, drop: number): number {
+function clearance(left: Group, right: Group, drop: number, gap: number): number {
   // Never closer than this, so that neighbours stay in order even if no dots are level.
   let needed = (left.box.right - right.box.left) / 2;
   for (const a of left.rects) {
     for (const b of right.rects) {
-      const level = a.top < b.bottom + drop + GROUP_GAP && b.top + drop < a.bottom + GROUP_GAP;
-      if (level) needed = Math.max(needed, a.right - b.left + GROUP_GAP);
+      const level = a.top < b.bottom + drop + gap && b.top + drop < a.bottom + gap;
+      if (level) needed = Math.max(needed, a.right - b.left + gap);
     }
   }
   return needed;
@@ -358,9 +372,9 @@ function clearance(left: Group, right: Group, drop: number): number {
  * Spreads each row over `width` and moves it up as far as it goes. A row may nest between the
  * groups above it, so the picture has no large holes.
  */
-function stack(rows: readonly Row[], width: number, longest: number) {
+function stack(rows: readonly Row[], width: number, longest: number, { gap, rowStep }: Picture) {
   const taken: Rect[] = [];
-  let level = -ROW_STEP;
+  let level = -rowStep;
   const placed = rows.map((row) => {
     const span = row.places.length === longest ? width : Math.max(row.width, width * SHORT_ROW);
     const extra = Math.max(0, span - row.width) / Math.max(1, row.places.length - 1);
@@ -368,12 +382,12 @@ function stack(rows: readonly Row[], width: number, longest: number) {
     const { left, right } = extent(spread);
     const centred = spread.map((p) => ({ ...p, x: p.x - (left + right) / 2 }));
 
-    let lowest = level + ROW_STEP;
+    let lowest = level + rowStep;
     for (const { group, x, y } of centred) {
       for (const own of group.rects) {
         for (const other of taken) {
-          if (x + own.left < other.right + GROUP_GAP && x + own.right > other.left - GROUP_GAP) {
-            lowest = Math.max(lowest, other.bottom + GROUP_GAP - own.top - y);
+          if (x + own.left < other.right + gap && x + own.right > other.left - gap) {
+            lowest = Math.max(lowest, other.bottom + gap - own.top - y);
           }
         }
       }

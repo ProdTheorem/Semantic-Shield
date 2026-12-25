@@ -148,7 +148,7 @@ export class Sky {
       { said: 'inside', drawn: this.families.length > 0, colour: colours.line, bend: 0, long: 22, dash: [] as readonly number[] },
       ...this.sorts.map((said, sort) => ({ said, drawn: this.links.some((link) => link.sort === sort), colour: colours.accent, dash: DASHES[sort] ?? [],
         // Dashes only show on a longer and straighter line.
-        ...(this.sorts.length > 1 ? { bend: 0, long: 34 } : { bend: 9, long: 22 }) })),
+        ...(this.sorts.length > 1 ? { bend: 0, long: field.width > 480 ? 34 : 20 } : { bend: 9, long: 22 }) })),
     ];
     for (const { said, drawn, colour, bend, long, dash } of parts) {
       if (!drawn) continue;
@@ -162,7 +162,7 @@ export class Sky {
       pen.setLineDash([]);
       pen.fillStyle = colours.dim;
       pen.fillText(said, x + long + 6, y);
-      x += long + 6 + pen.measureText(said).width + 16;
+      x += long + 6 + pen.measureText(said).width + (field.width > 480 ? 16 : 10);
     }
   }
 

@@ -8,7 +8,7 @@ import { anchorForDrag, anchorForZoom, blend, computeGalaxy, overviewPoint, with
 import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
-import { placeCards, type Places } from './layout/places';
+import { LANDSCAPE, placeCards, PORTRAIT, type Picture, type Places } from './layout/places';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
 import { Navigator } from './navigation/navigator';
@@ -76,10 +76,15 @@ const pair = (card: typeof root): void => {
   card.children.forEach(pair);
 };
 pair(root);
-// Worked out once per topic, never while something moves.
-const placed = placeCards(root, pairs, (id) => widths.get(id) ?? 0);
+/** Worked out once per topic and shape, never while something moves. */
+const placings = new Map<Picture, Places>();
+const placedFor = (picture: Picture): Places => {
+  const known = placings.get(picture) ?? placeCards(root, pairs, (id) => widths.get(id) ?? 0, picture);
+  placings.set(picture, known);
+  return known;
+};
 /** With room for the heading, which goes by the size of the window. */
-let places: Places = placed;
+let places: Places;
 const askedView = new URLSearchParams(location.search).get('view');
 /** 1 is the galaxy, 0 the list. In between, every card is on its way from one to the other. */
 const galaxy = spring(askedView === 'list' ? 0 : 1);
@@ -111,6 +116,10 @@ const opening = new Map<string, { open: Spring; x: Spring; y: Spring }>();
 const partners = new Map<string, string[]>();
 /** More cards than this opening at once would hide the galaxy. Their lines still light up. */
 const MOST_PARTNERS = 4;
+/** Up to here, as on a phone, one open card already takes the whole width. As in the style sheet. */
+const NARROW = 600;
+/** Without cards inside the main cards, there is always room for the names of linked cards at the bottom. */
+const flat = root.children.every((card) => card.children.length === 0);
 const prepareOpening = (card: typeof root): string[] => {
   const inner = card.children.flatMap(prepareOpening);
   const own = [...card.links, ...card.backlinks];
@@ -188,7 +197,7 @@ function openCard(id: string | undefined): void {
   opened = id;
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
-  const half = new Set(others.slice(0, MOST_PARTNERS));
+  const half = new Set(others.slice(0, field.width > NARROW ? MOST_PARTNERS : 0));
   for (const [key, springs] of opening) springs.open.target = key === id ? 1 : half.has(key) ? 0.5 : 0;
   if (id !== undefined) nav.pointAt(id.split('.').slice(0, 2).join('.'));
   aim();
@@ -352,7 +361,9 @@ function draw(): void {
   const shift = shifts().galaxy;
   host.style.setProperty('--galaxy-shift', `${shift}px`);
   sky.draw(boxes, zoom.value, strength, shift);
-  heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)));
+  // On a phone the titles that step aside for an open card need its place.
+  const covered = field.width > NARROW ? 0 : Math.max(0, ...[...opening.values()].map(({ open }) => open.value));
+  heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)) * (1 - Math.min(1, covered)));
   showCursor();
 }
 
@@ -507,17 +518,19 @@ function measure(): void {
   }
   // A page that gets shorter, even for a moment, loses its place.
   const scrolled = window.scrollY;
-  const heightFor = (need: number): number => {
+  const heightFor = (need: number, far = true): number => {
+    host.classList.toggle('names-inside', far && flat);
     host.style.minHeight = `${need}px`;
     return host.clientHeight;
   };
-  heights = { list: heightFor(needs.list), galaxy: heightFor(needs.galaxy) };
-  const height = galaxy.target === 0 ? heightFor(needs.list) : heights.galaxy;
+  heights = { list: heightFor(needs.list, false), galaxy: heightFor(needs.galaxy) };
+  const height = galaxy.target === 0 ? heightFor(needs.list, false) : heights.galaxy;
   // Last, because a page that scrolls can have a bar that takes some of the width.
   size = { width: host.clientWidth, height };
   if (window.scrollY !== scrolled) window.scrollTo({ top: scrolled, behavior: 'instant' });
   field = { x: -host.getBoundingClientRect().left, width: document.documentElement.clientWidth };
-  places = withRoomAbove({ places: placed, field, height: heights.galaxy }, heading.fit(field));
+  const upright = field.width <= NARROW && heights.galaxy > field.width;
+  places = withRoomAbove({ places: placedFor(upright ? PORTRAIT : LANDSCAPE), field, height: heights.galaxy }, heading.fit(field));
   sky.resize(field, heights.galaxy);
   stage.measure();
   draw();

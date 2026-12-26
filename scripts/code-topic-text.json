@@ -499,5 +499,9 @@
   "src/view/sky.ts#pulseTime": {
     "summary": "How long the light travels along a line of this length.",
     "detail": "A card close by is reached sooner. The linked card at the far end starts to open when the light is halfway."
+  },
+  "src/layout/galaxy.ts#unfold": {
+    "summary": "The galaxy while it unfolds, once, when the page opens.",
+    "detail": "Every card comes up a little closer to the middle than its place, the middle first and the edge last."
   }
 }

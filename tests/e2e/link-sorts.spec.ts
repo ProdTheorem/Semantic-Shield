@@ -94,3 +94,25 @@ test('a scrolled list does not jump on the way to the galaxy, halfway back, or w
   await rest(page);
   expect(await page.evaluate(() => scrollY), 'the list is where it was').toBe(400);
 });
+
+test('from a book you find movies, each with its reason', async ({ page }) => {
+  await page.goto('/?topic=movies-and-books&view=list');
+  await rest(page);
+  await page.locator('.card[data-id="0.12"]').click();
+  await rest(page);
+  await expect(page.locator('#trail [aria-current]')).toHaveText("A People's History");
+  await expect(names(page)).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Go to Parasite, movie. Same feeling: Who gets rich, and who does the work' })).toBeVisible();
+  await names(page).filter({ hasText: 'Parasite' }).click();
+  await page.waitForTimeout(150);
+  // Turned back on the way. From the list the same link leads to the row of the movie, and Enter into it.
+  await page.keyboard.press('Escape');
+  await rest(page);
+  await names(page).filter({ hasText: 'Parasite' }).click();
+  await rest(page);
+  await expect(page.locator('.card[data-focus="true"] .card-title')).toHaveText('Parasite');
+  await page.keyboard.press('Enter');
+  await rest(page);
+  await expect(page.locator('#trail [aria-current]')).toHaveText('Parasite');
+  await expect(names(page).filter({ hasText: "A People's History" })).toContainText('Same feeling: Who gets rich');
+});

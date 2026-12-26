@@ -10,6 +10,11 @@ const hover = async (page: Page, id: string): Promise<void> => {
   if (!box) throw new Error(`Card ${id} is not there`);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 };
+/** A computer this many times slower, as GitHub's is. */
+const slowDown = async (page: Page, rate: number): Promise<void> => {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate });
+};
 /** The heights of these cards on every frame, for this long. */
 const heights = (page: Page, ids: string[], ms: number): Promise<number[][]> =>
   page.evaluate(
@@ -45,17 +50,20 @@ test('a linked card opens after the one under the pointer, also when the pointer
   for (const height of after ?? []) expect(height).toBeLessThan(40);
 });
 
-test('zooming out, the lines to the names stay on their card while they fade', async ({ page }) => {
+for (const rate of [1, 20]) test(`zooming out, the lines to the names stay on their card while they fade, ${rate} times slower`, async ({ page }) => {
   await open(page);
+  await slowDown(page, rate);
   await hover(page, '0.8');
   await page.mouse.down();
   await page.mouse.up();
   await rest(page);
-  await page.keyboard.press('Escape');
   const loose = await page.evaluate(async () => {
     const card = document.querySelector('.card[data-id="0.8"]');
     const lines = [...document.querySelectorAll<SVGPathElement>('.link-line:not([marker-end])')];
     let [worst, seen] = [0, 0];
+    // As soon as the lines are there, also halfway in, and watching from the first frame.
+    while (!lines.some((line) => Number(getComputedStyle(line).opacity) > 0.5)) await new Promise(requestAnimationFrame);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     for (let i = 0; i < 40; i++) {
       await new Promise(requestAnimationFrame);
       for (const line of lines) {
@@ -91,4 +99,56 @@ test('the text above the list comes up bit by bit while the rows arrive', async 
   });
   expect(seen.at(-1)).toBe(1);
   expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
+});
+
+for (const rate of [1, 6]) test(`the galaxy unfolds from the middle, and a card can be opened on the way, ${rate} times slower`, async ({ page }) => {
+  await slowDown(page, rate);
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    const look = (): void => {
+      const card = document.querySelector('.card[data-id="0.8"]');
+      if (card) seen.push(Number(getComputedStyle(card).opacity));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.goto('/?topic=movies-and-books');
+  await hover(page, '0.8');
+  await page.waitForTimeout(1500 * Math.sqrt(rate));
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  expect(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length, 'frames in between').toBeGreaterThan(2);
+  // It only ever comes up.
+  for (const [i, opacity] of seen.entries()) expect(opacity).toBeGreaterThanOrEqual((seen[i - 1] ?? 0) - 0.01);
+  expect(seen.at(-1)).toBe(1);
+  await expect(page.locator('.card[data-narrow="true"]').first()).toBeVisible();
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test('the galaxy is simply there', async ({ page }) => {
+    await page.goto('/?topic=movies-and-books');
+    const opacities = await page.$$eval('.card[data-sky="card"]', (cards) => cards.map((card) => getComputedStyle(card).opacity));
+    expect(opacities).toHaveLength(28);
+    expect(new Set(opacities)).toEqual(new Set(['1']));
+  });
+});
+
+test('moving through the list, the text of a card opened before does not blink', async ({ page }) => {
+  await open(page);
+  await hover(page, '0.0');
+  await rest(page);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await rest(page);
+  const faintest = await page.evaluate(async () => {
+    const body = document.querySelector('.card[data-id="0.0"] .card-body');
+    let least = 1;
+    for (let i = 0; i < 40; i++) {
+      if (i % 10 === 0) window.dispatchEvent(new KeyboardEvent('keydown', { key: i % 20 === 0 ? 'ArrowDown' : 'ArrowUp', bubbles: true }));
+      await new Promise(requestAnimationFrame);
+      if (body) least = Math.min(least, Number(getComputedStyle(body).opacity));
+    }
+    return least;
+  });
+  expect(faintest).toBe(1);
 });

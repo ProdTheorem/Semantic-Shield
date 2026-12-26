@@ -26,3 +26,31 @@ test('on a phone the galaxy fills the screen, and a tap opens one card with noth
   });
   expect(covered).toBe(true);
 });
+
+for (const [width, height] of [[667, 375], [390, 844], [390, 667]] as const) {
+  test(`inside a movie the names of its books never cover its text, at ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?topic=movies-and-books');
+    await page.waitForTimeout(900);
+    // Jojo Rabbit has the most books of all.
+    await page.locator('.card[data-id="0.8"]').tap();
+    await page.waitForTimeout(900);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1200);
+    await expect(page.locator('#trail [aria-current]')).toHaveText('Jojo Rabbit');
+    const text = await page.locator('.card[data-focus="true"] .card-detail').boundingBox();
+    const names = await page.locator('.link-tags[data-shown="true"]').boundingBox();
+    expect(names?.y ?? 0).toBeGreaterThanOrEqual((text?.y ?? Infinity) + (text?.height ?? 0));
+  });
+}
+
+test('turning a phone upright closes the half-open cards', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?topic=movies-and-books');
+  await page.waitForTimeout(900);
+  await page.locator('.card[data-id="0.8"]').tap();
+  await page.waitForTimeout(250);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(1200);
+  await expect(page.locator('.card[data-narrow="true"]')).toHaveCount(1);
+});

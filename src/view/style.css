@@ -202,6 +202,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card[data-sky='dot'][data-inner='true'] { background: var(--accent) !important; }
 /* The colour of a dot goes at once when it becomes a card, or it would flash as a solid block. */
 .card[data-sky='card'], .card[data-sky='dot'] { transition: opacity 150ms, visibility 150ms, --edge 165ms, --reach 260ms var(--settle); }
+/* While the galaxy unfolds, every frame has its own strength. A second fade on top would only hold it back. */
+#stage.arriving > .card { transition: --edge 165ms, --reach 260ms var(--settle); }
 #app:has(#stage.far) #scale { opacity: 0; }
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 
@@ -553,6 +555,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
 .link-name, .link-why { display: block; }
 .link-arrow { color: var(--accent); }
+#links .link-name svg { position: static; display: inline-block; width: 12px; height: 12px; margin-left: 7px; vertical-align: -1px; fill: none; stroke: var(--accent); }
 .link-why { font-size: 11px; line-height: 16px; color: var(--text-dim); }
 /* When the names do not fit, `links.ts` lets these give way, one step at a time. */
 .link-tags:not([data-fit='full']) .link-why { display: none; }
@@ -639,6 +642,8 @@ summary::-webkit-details-marker { display: none; }
   #stage { grid-row: 2; }
   /* Then the names lie in the empty lower part of the card instead of taking their own room. */
   #stage.names-inside { grid-area: 2 / 1 / 4; }
+  /* Then a short list of names lies at the bottom as well. */
+  #app:has(.names-inside) .link-tags { align-self: end; }
   #links { grid-area: 3 / 1; position: relative; inset: auto !important; display: grid; width: auto !important; height: auto !important; }
   footer { grid-row: 4; }
   #links svg, .scale-mark { display: none; }

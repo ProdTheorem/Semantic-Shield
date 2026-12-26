@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4623 lines",
+  "label": "4667 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -16,8 +16,8 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "684 lines",
-      "share": 0.148,
+      "label": "697 lines",
+      "share": 0.149,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
       "kind": "file",
@@ -35,13 +35,13 @@
       "measures": [
         {
           "name": "This part",
-          "value": 0.148,
-          "label": "684 lines"
+          "value": 0.149,
+          "label": "697 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4623 lines"
+          "label": "4667 lines"
         }
       ],
       "links": [
@@ -53,8 +53,8 @@
     {
       "key": "src/content/",
       "title": "content",
-      "label": "664 lines",
-      "share": 0.144,
+      "label": "665 lines",
+      "share": 0.142,
       "summary": "Loads a topic file and checks it before anything is drawn.",
       "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work. 4 smaller ones are not shown.",
       "kind": "folder",
@@ -69,10 +69,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.108,
+              0.106,
               0.133,
               1,
-              0.063,
+              0.06,
               0.474
             ],
             "from": "measured"
@@ -137,10 +137,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.067,
+              0.066,
               0,
               0.133,
-              0.063,
+              0.06,
               0.158
             ],
             "from": "measured"
@@ -242,10 +242,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.171,
+              0.168,
               0,
               0.2,
-              0.063,
+              0.06,
               0.316
             ],
             "from": "measured"
@@ -298,17 +298,17 @@
         {
           "key": "src/content/links.ts",
           "title": "content/links.ts",
-          "label": "102 lines",
+          "label": "103 lines",
           "share": 0.022,
           "summary": "Reads links between cards and works out the way back.",
           "detail": "Cards form a tree for layout and a graph for travel. An author writes a link once, and the target learns who points to it.",
           "kind": "file",
           "scores": {
             "values": [
-              0.149,
+              0.148,
               0.067,
               0.067,
-              0.104,
+              0.1,
               0.789
             ],
             "from": "measured"
@@ -334,7 +334,7 @@
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "102 lines"
+                  "label": "103 lines"
                 }
               ]
             },
@@ -349,13 +349,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.137,
+                  "value": 0.136,
                   "label": "14 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "102 lines"
+                  "label": "103 lines"
                 }
               ]
             },
@@ -370,19 +370,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.137,
+                  "value": 0.136,
                   "label": "14 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "102 lines"
+                  "label": "103 lines"
                 }
               ]
             },
             {
               "title": "connect()",
-              "label": "32 lines",
+              "label": "33 lines",
               "share": 0.007,
               "summary": "Turns keys into card ids and adds the backlinks.",
               "detail": "A link to a card that does not exist stops loading. Two cards that point at each other get one connection, not two.",
@@ -391,13 +391,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.314,
-                  "label": "32 lines"
+                  "value": 0.32,
+                  "label": "33 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "102 lines"
+                  "label": "103 lines"
                 }
               ]
             }
@@ -407,16 +407,16 @@
           "key": "src/content/own-topics.ts",
           "title": "own-topics.ts",
           "label": "49 lines",
-          "share": 0.011,
+          "share": 0.01,
           "summary": "Keeps the topics a visitor added, in their own browser.",
           "detail": "Nothing is sent anywhere. A kept topic is checked again each time it is loaded.",
           "kind": "file",
           "scores": {
             "values": [
-              0.072,
+              0.07,
               0.067,
               0.133,
-              0.104,
+              0.1,
               0.316
             ],
             "from": "measured"
@@ -543,10 +543,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.129,
+              0.126,
               0.067,
               0.133,
-              0.167,
+              0.16,
               0.421
             ],
             "from": "measured"
@@ -625,16 +625,16 @@
           "key": "src/content/scores.ts",
           "title": "scores.ts",
           "label": "81 lines",
-          "share": 0.018,
+          "share": 0.017,
           "summary": "Reads the dimensions of a topic and the scores of its cards.",
           "detail": "The top card names what cards are compared on. Each score says whether it was measured or is our own judgement, so one is never taken for the other.",
           "kind": "file",
           "scores": {
             "values": [
-              0.118,
+              0.116,
               0.033,
               0.133,
-              0.104,
+              0.1,
               0.316
             ],
             "from": "measured"
@@ -739,7 +739,7 @@
         {
           "title": "ctrl-key.ts",
           "label": "7 lines",
-          "share": 0.002,
+          "share": 0.001,
           "summary": "Tells real Ctrl + scroll apart from a trackpad pinch.",
           "detail": "Browsers report both the same way, yet they should behave differently: a step of real scrolling is always meant, a tiny pinch may be a slip.",
           "kind": "file",
@@ -748,7 +748,7 @@
               0.01,
               0,
               0.067,
-              0.021,
+              0.02,
               0
             ],
             "from": "measured"
@@ -757,7 +757,7 @@
             {
               "title": "watchCtrlKey()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Tells whether the Ctrl key is really held down.",
               "detail": "Browsers also set ctrlKey on the wheel events they make up for a pinch, so the event alone cannot tell the two apart.",
               "kind": "function",
@@ -786,10 +786,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.056,
+              0.055,
               0,
               0.067,
-              0.063,
+              0.06,
               0.211
             ],
             "from": "measured"
@@ -843,8 +843,8 @@
     },
     {
       "title": "layout",
-      "label": "711 lines",
-      "share": 0.154,
+      "label": "726 lines",
+      "share": 0.156,
       "summary": "Shares the space between cards, without reading their text.",
       "detail": "Space decides detail: a card grows, its neighbours give up exactly that much, and its height says how much it may show.",
       "kind": "folder",
@@ -859,10 +859,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.056,
+              0.055,
               0.033,
               0.267,
-              0.146,
+              0.14,
               0
             ],
             "from": "measured"
@@ -916,7 +916,7 @@
             {
               "title": "detailFor()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Picks the detail that fits a height, given what is shown now.",
               "detail": "It remembers the previous level, so a card resting right on a threshold cannot flicker between two.",
               "kind": "function",
@@ -1023,17 +1023,17 @@
         {
           "key": "src/layout/galaxy.ts",
           "title": "galaxy.ts",
-          "label": "193 lines",
-          "share": 0.042,
+          "label": "208 lines",
+          "share": 0.045,
           "summary": "Gives every card its box in the galaxy, at any zoom.",
-          "detail": "The galaxy is the outermost step of the same zoom. Its boxes blend into those of the list as you go in. 7 smaller ones are not shown.",
+          "detail": "The galaxy is the outermost step of the same zoom. Its boxes blend into those of the list as you go in. 9 smaller ones are not shown.",
           "kind": "file",
           "scores": {
             "values": [
-              0.282,
+              0.298,
               0.1,
               0.2,
-              0.438,
+              0.46,
               0.316
             ],
             "from": "measured"
@@ -1055,13 +1055,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.057,
+                  "value": 0.053,
                   "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
@@ -1076,13 +1076,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.052,
+                  "value": 0.048,
                   "label": "10 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
@@ -1097,20 +1097,20 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.052,
+                  "value": 0.048,
                   "label": "10 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
             {
               "title": "projection()",
               "label": "21 lines",
-              "share": 0.005,
+              "share": 0.004,
               "summary": "Turns a place in the galaxy into one on the stage.",
               "detail": "Zooming and dragging both go through here, so everything moves together, however far you have zoomed.",
               "kind": "function",
@@ -1118,13 +1118,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.109,
+                  "value": 0.101,
                   "label": "21 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
@@ -1139,34 +1139,34 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.207,
+                  "value": 0.192,
                   "label": "40 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
             {
-              "title": "overviewPoint()",
-              "label": "8 lines",
+              "title": "unfold()",
+              "label": "11 lines",
               "share": 0.002,
-              "summary": "Where a card lies when the whole galaxy shows.",
-              "detail": "The way out of a card leads back to this point.",
+              "summary": "The galaxy while it unfolds, once, when the page opens.",
+              "detail": "Every card comes up a little closer to the middle than its place, the middle first and the edge last.",
               "kind": "function",
               "source": "src/layout/galaxy.ts",
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.041,
-                  "label": "8 lines"
+                  "value": 0.053,
+                  "label": "11 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             },
@@ -1181,13 +1181,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.187,
+                  "value": 0.173,
                   "label": "36 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "193 lines"
+                  "label": "208 lines"
                 }
               ]
             }
@@ -1203,10 +1203,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.127,
+              0.125,
               0,
               0.8,
-              0.125,
+              0.12,
               0.632
             ],
             "from": "measured"
@@ -1257,7 +1257,7 @@
             {
               "title": "Box",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Where a card lies on the stage, and how deep it sits.",
               "detail": "The one result of the layout. Cards, link lines and the debug overlay are all drawn from it.",
               "kind": "function",
@@ -1373,7 +1373,7 @@
               0.026,
               0.033,
               0.067,
-              0.021,
+              0.02,
               0.158
             ],
             "from": "measured"
@@ -1436,10 +1436,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.086,
+              0.085,
               0.033,
               0.2,
-              0.104,
+              0.1,
               0.263
             ],
             "from": "measured"
@@ -1544,10 +1544,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.462,
+              0.453,
               0.033,
               0.2,
-              0.5,
+              0.48,
               1
             ],
             "from": "measured"
@@ -1559,7 +1559,7 @@
             {
               "title": "Spot",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "The middle of a card, its size and its depth.",
               "detail": "The sizes are those in the overview, before anything opens.",
               "kind": "function",
@@ -1647,7 +1647,7 @@
     {
       "title": "motion",
       "label": "21 lines",
-      "share": 0.005,
+      "share": 0.004,
       "summary": "Smooths every movement, without knowing what a card is.",
       "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it.",
       "kind": "folder",
@@ -1656,16 +1656,16 @@
           "key": "src/motion/spring.ts",
           "title": "spring.ts",
           "label": "21 lines",
-          "share": 0.005,
+          "share": 0.004,
           "summary": "A critically damped spring that can be interrupted.",
           "detail": "Unlike a timed animation it has no start and end, only a value, a speed and a target that may change at any moment.",
           "kind": "file",
           "scores": {
             "values": [
-              0.031,
+              0.03,
               0,
               0.2,
-              0.042,
+              0.04,
               0.158
             ],
             "from": "measured"
@@ -1755,10 +1755,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.108,
+              0.106,
               0.033,
               0.067,
-              0.125,
+              0.12,
               0.842
             ],
             "from": "measured"
@@ -1800,10 +1800,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.155,
+              0.152,
               0.033,
               0.133,
-              0.333,
+              0.32,
               0.474
             ],
             "from": "measured"
@@ -1860,8 +1860,8 @@
     },
     {
       "title": "view",
-      "label": "2318 lines",
-      "share": 0.501,
+      "label": "2333 lines",
+      "share": 0.5,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 10 smaller ones are not shown.",
       "kind": "folder",
@@ -1875,10 +1875,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.415,
+              0.407,
               0.133,
               0.067,
-              0.417,
+              0.4,
               0
             ],
             "from": "measured"
@@ -1892,7 +1892,7 @@
             {
               "title": "DebugOverlay",
               "label": "258 lines",
-              "share": 0.056,
+              "share": 0.055,
               "summary": "Draws graphs and rulers on a canvas over the cards.",
               "detail": "It only reads state. While it is off there is no canvas and no history, and a frame costs one check.",
               "kind": "function",
@@ -1916,16 +1916,16 @@
           "key": "src/view/extras.ts",
           "title": "view/extras.ts",
           "label": "105 lines",
-          "share": 0.023,
+          "share": 0.022,
           "summary": "Draws icons, tiny charts, measured lines and link counts.",
           "detail": "Icons, tiny charts and link counts let a closed card say something before you open it. 1 smaller one is not shown.",
           "kind": "file",
           "scores": {
             "values": [
-              0.154,
+              0.151,
               0.1,
-              0.2,
-              0.188,
+              0.267,
+              0.18,
               0.211
             ],
             "from": "measured"
@@ -1959,7 +1959,7 @@
             {
               "title": "sparkValues()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Works out what the tiny chart in a closed card shows.",
               "detail": "A missing number stays missing. Drawn as zero, it would say something that is not true.",
               "kind": "function",
@@ -2086,30 +2086,31 @@
         },
         {
           "title": "view/links.ts",
-          "label": "268 lines",
-          "share": 0.058,
+          "label": "276 lines",
+          "share": 0.059,
           "summary": "Draws the links of the card in focus, with names to follow.",
           "detail": "Only one card's links show at a time. All links at once would bury the cards.",
           "kind": "file",
           "scores": {
             "values": [
-              0.392,
+              0.396,
+              0.1,
               0.067,
-              0.067,
-              0.417,
+              0.42,
               0
             ],
             "from": "measured"
           },
           "links": [
+            "src/view/extras.ts",
             "src/layout/layout.ts",
             "src/content/content.ts"
           ],
           "children": [
             {
               "title": "LinkLayer",
-              "label": "223 lines",
-              "share": 0.048,
+              "label": "228 lines",
+              "share": 0.049,
               "summary": "Lines along the right side, and a button for each link.",
               "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard.",
               "kind": "function",
@@ -2117,13 +2118,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.832,
-                  "label": "223 lines"
+                  "value": 0.826,
+                  "label": "228 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "268 lines"
+                  "label": "276 lines"
                 }
               ]
             }
@@ -2138,10 +2139,10 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.304,
+              0.298,
               0.167,
               0.067,
-              0.313,
+              0.3,
               0
             ],
             "from": "measured"
@@ -2155,7 +2156,7 @@
             {
               "title": "buildOwnTopic()",
               "label": "147 lines",
-              "share": 0.032,
+              "share": 0.031,
               "summary": "Adds the entry to the topic menu and builds its panel.",
               "detail": "The menu entry opens a panel for pasting or dropping a topic.",
               "kind": "function",
@@ -2178,16 +2179,16 @@
         {
           "title": "sky.ts",
           "label": "226 lines",
-          "share": 0.049,
+          "share": 0.048,
           "summary": "Draws what lies behind the cards of the galaxy.",
           "detail": "Lines, names of dots and the running light change on every frame, so they share one canvas.",
           "kind": "file",
           "scores": {
             "values": [
-              0.33,
+              0.324,
               0.1,
               0.067,
-              0.313,
+              0.3,
               0
             ],
             "from": "measured"
@@ -2222,7 +2223,7 @@
             {
               "title": "Sky",
               "label": "202 lines",
-              "share": 0.044,
+              "share": 0.043,
               "summary": "The canvas behind the cards, and the light on its lines.",
               "detail": "When a card opens, a light runs along its links once, away from it.",
               "kind": "function",
@@ -2245,7 +2246,7 @@
         {
           "key": "src/view/stage.ts",
           "title": "stage.ts",
-          "label": "203 lines",
+          "label": "207 lines",
           "share": 0.044,
           "summary": "Puts every card in the page and moves it to its box.",
           "detail": "All cards sit side by side in the page and are only moved and resized, never rebuilt, which keeps frames cheap.",
@@ -2255,7 +2256,7 @@
               0.297,
               0.3,
               0.133,
-              0.25,
+              0.24,
               0
             ],
             "from": "measured"
@@ -2277,19 +2278,19 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.089,
+                  "value": 0.087,
                   "label": "18 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "203 lines"
+                  "label": "207 lines"
                 }
               ]
             },
             {
               "title": "Stage",
-              "label": "170 lines",
+              "label": "173 lines",
               "share": 0.037,
               "summary": "Draws one frame of cards from the boxes of the layout.",
               "detail": "It writes a detail level or visibility only when it changes, and lets the style sheet fade text in and out.",
@@ -2298,13 +2299,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.837,
-                  "label": "170 lines"
+                  "value": 0.836,
+                  "label": "173 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "203 lines"
+                  "label": "207 lines"
                 }
               ]
             }
@@ -2312,14 +2313,14 @@
         },
         {
           "title": "style.css",
-          "label": "643 lines",
-          "share": 0.139,
+          "label": "646 lines",
+          "share": 0.138,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
           "kind": "file",
           "scores": {
             "values": [
-              0.94,
+              0.927,
               0,
               0.067,
               0,
@@ -2332,12 +2333,12 @@
             {
               "name": "This part",
               "value": 0.277,
-              "label": "643 lines"
+              "label": "646 lines"
             },
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "2318 lines"
+              "label": "2333 lines"
             }
           ]
         }

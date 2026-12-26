@@ -129,6 +129,8 @@ describe('sorts of link', () => {
     const [from, to] = sorted(sorts, { sort: 'Same feeling' }).children;
     expect(from?.sorts).toEqual({ '0.1': 1 });
     expect(to?.sorts).toEqual({ '0.0': 1 });
+    // The names read the same from both ends, so the link leads both ways.
+    expect([from?.links, to?.links, to?.backlinks]).toEqual([['0.1'], ['0.0'], []]);
   });
 
   it('refuses two cards that name two sorts for the same connection', () => {

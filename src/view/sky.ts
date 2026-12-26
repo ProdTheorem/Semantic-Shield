@@ -1,6 +1,6 @@
 import type { Card } from '../content/content';
 import type { GalaxyBox } from '../layout/galaxy';
-import { spring, step } from '../motion/spring';
+import { spring, step, type Spring } from '../motion/spring';
 
 /** Names of the inner cards show once there is this much more room between them than in the overview. */
 const NAMES_FROM = 0.12;
@@ -40,8 +40,7 @@ export class Sky {
   private litAt = 0;
   private readonly light = spring(0);
   /** The lines that were lit before these. Their light goes out while the new ones light up. */
-  private old: Link[] = [];
-  private readonly oldLight = spring(0);
+  private old: { links: Link[]; light: Spring }[] = [];
   private last = 0;
   private colours = { line: '', accent: '', dim: '' };
   private font = '';
@@ -58,7 +57,11 @@ export class Sky {
         if (depth > 0) this.families.push({ from: card.id, to: child.id, title: child.title, depth });
         collect(child, depth + 1);
       }
-      for (const to of card.links) this.links.push({ from: card.id, to, sort: card.sorts[to] ?? 0 });
+      for (const to of card.links) {
+        // Two cards that link to each other share one line.
+        if (this.links.some((link) => link.from === to && link.to === card.id)) continue;
+        this.links.push({ from: card.id, to, sort: card.sorts[to] ?? 0 });
+      }
     };
     collect(root, 0);
     // Reading colours from the page is slow, so it happens when the palette changes and not in a frame.
@@ -90,10 +93,7 @@ export class Sky {
     this.light.target = Number(lit.length > 0);
     // The old lines stay while their light goes out.
     if (lit.length === 0) return;
-    if (this.light.value > this.oldLight.value) {
-      this.old = this.lit;
-      this.oldLight.value = this.light.value;
-    }
+    if (this.light.value > 0) this.old.push({ links: this.lit, light: { ...this.light, target: 0 } });
     this.light.value = 0;
     this.lit = lit;
     this.litAt = performance.now();
@@ -104,7 +104,8 @@ export class Sky {
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     if (still) this.litAt = -Infinity;
-    const changing = [this.light, this.oldLight].map((light) => step(light, LIGHT_SPEED, dt)).some(Boolean);
+    const changing = [this.light, ...this.old.map(({ light }) => light)].map((light) => step(light, LIGHT_SPEED, dt)).some(Boolean);
+    this.old = this.old.filter(({ light }) => light.value > 0.001);
     return changing || now - this.litAt < PULSE_MS.most;
   }
 
@@ -134,7 +135,7 @@ export class Sky {
 
     pen.strokeStyle = colours.accent;
     // The others step back while some are lit.
-    pen.globalAlpha = (0.45 - 0.25 * Math.max(this.light.value, this.oldLight.value)) * strength;
+    pen.globalAlpha = (0.45 - 0.25 * Math.min(1, Math.max(this.light.value, ...this.old.map(({ light }) => light.value)))) * strength;
     this.lines(pen, boxes, this.links);
     this.pulses(pen, boxes, strength);
 
@@ -193,7 +194,7 @@ export class Sky {
 
   private pulses(pen: CanvasRenderingContext2D, boxes: ReadonlyMap<string, GalaxyBox>, strength: number): void {
     pen.lineWidth = 1.5;
-    for (const [links, light] of [[this.old, this.oldLight], [this.lit, this.light]] as const) {
+    for (const { links, light } of [...this.old, { links: this.lit, light: this.light }]) {
       if (light.value <= 0) continue;
       pen.globalAlpha = 0.9 * light.value * strength;
       this.lines(pen, boxes, links);

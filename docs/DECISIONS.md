@@ -18,6 +18,7 @@ From a review by a motion designer, who looked at every frame:
 - **A galaxy where a movie leads to a book and back,** so a reader finds a movie and a cinephile a book. This is a **recommendation graph**. The movies come from ProdTheorem's own favourites. Movies and books are equal cards, 12 and 16 of them.
 - **Three sorts of link:** "Same story", "In the movie" (the book is read, named or quoted there) and "Same feeling". The first two are facts with a source, the third is our own judgement, and each has its own line: whole, dashed, dotted.
 - **"Same story" and not "Based on",** because a name is read from both ends, and a novel is not based on its movie.
+- **Every link leads both ways,** as ProdTheorem asked: a book has to lead to movies as easily as a movie to books. So most books got a second or third movie, with a reason written for its reader.
 - **Any topic can have two or three sorts,** named on the top card in `linkSorts`. The engine only knows their order, never what they mean.
 - **The galaxy is as high as the window, the list as high as its rows.** They shared one height, so 28 rows pushed the galaxy out of the window.
 

@@ -4,7 +4,7 @@ import { chooseTopic, loadTopics } from './content/topics';
 import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
-import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, overviewPoint, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
+import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, arrived, overviewPoint, unfold, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
 import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
@@ -72,7 +72,8 @@ const heading = buildHeading(host, root);
 const widths = stage.titleWidths();
 const pairs: [string, string][] = [];
 const pair = (card: typeof root): void => {
-  for (const to of card.links) pairs.push([card.id, to]);
+  // Two cards that link to each other count once.
+  for (const to of card.links) if (!pairs.some(([a, b]) => a === to && b === card.id)) pairs.push([card.id, to]);
   card.children.forEach(pair);
 };
 pair(root);
@@ -118,7 +119,9 @@ const partners = new Map<string, string[]>();
 const MOST_PARTNERS = 4;
 /** Up to here, as on a phone, one open card already takes the whole width. As in the style sheet. */
 const NARROW = 600;
-/** Without cards inside the main cards, there is always room for the names of linked cards at the bottom. */
+/** Up to here the names of linked cards lie below their card and not beside it. */
+const NAMES_BELOW = 720;
+/** Without cards inside the main cards, the names of linked cards can lie at the bottom of their card. */
 const flat = root.children.every((card) => card.children.length === 0);
 const prepareOpening = (card: typeof root): string[] => {
   const inner = card.children.flatMap(prepareOpening);
@@ -194,6 +197,8 @@ const view = (): { places: Places; field: typeof field; height: number; anchor: 
 const waking = new Map<string, number>();
 const WAKES_AT = 0.5;
 
+const mostPartners = (): number => (field.width > NARROW ? MOST_PARTNERS : 0);
+
 /** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
 function openCard(id: string | undefined): void {
   clearTimeout(openTimer);
@@ -201,7 +206,7 @@ function openCard(id: string | undefined): void {
   opened = id;
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
-  const half = new Set(others.slice(0, field.width > NARROW ? MOST_PARTNERS : 0));
+  const half = new Set(others.slice(0, mostPartners()));
   // The light of the line wakes the card at its end.
   waking.clear();
   const from = boxes.get(id ?? '');
@@ -335,12 +340,21 @@ function arrive(): void {
   bringIntoView(host, layoutAt(zoom.target, (s) => s.target).get(nav.place().id), reducedMotion.matches);
 }
 
+/** The galaxy unfolds once, when the page opens. Nothing waits for it: cards can be used on the way. */
+const ARRIVAL_MS = 750;
+let arrival = galaxy.value === 1 && !reducedMotion.matches ? 0 : 1;
+
 function tick(now: number): void {
   const elapsed = now - lastTime;
   const dt = Math.min(0.05, Math.max(0, elapsed / 1000));
   lastTime = now;
   const speed = reducedMotion.matches ? REDUCED_MOTION_SPEED : feel.speed;
   let moving = step(zoom, speed, dt);
+  if (arrival < 1) {
+    // By the same steps as the springs, so that a page that starts slowly does not skip it.
+    arrival = Math.min(1, arrival + (dt * 1000) / ARRIVAL_MS);
+    moving = true;
+  }
   for (const s of [galaxy, anchor.x, anchor.y]) moving = step(s, speed, dt) || moving;
   for (const springs of attention.values()) {
     for (const s of springs) moving = step(s, speed, dt) || moving;
@@ -368,7 +382,8 @@ function tick(now: number): void {
 }
 
 function draw(): void {
-  boxes = layoutAt(zoom.value, (s) => s.value);
+  host.classList.toggle('arriving', arrival < 1);
+  boxes = unfold(layoutAt(zoom.value, (s) => s.value), arrival, size.width, size.height);
   const { id } = nav.place();
   stage.draw(boxes, isFar() ? (opened ?? id) : id);
   const visible = stage.visible();
@@ -383,7 +398,8 @@ function draw(): void {
   const strength = galaxy.value * (1 - Math.min(1, Math.max(0, (zoom.value - 0.35) / 0.4)));
   const shift = shifts().galaxy;
   host.style.setProperty('--galaxy-shift', `${shift}px`);
-  sky.draw(boxes, zoom.value, strength, shift);
+  // The lines come last, when there is something for them to join.
+  sky.draw(boxes, zoom.value, strength * arrived(arrival, 1), shift);
   // On a phone the titles that step aside for an open card need its place.
   const covered = field.width > NARROW ? 0 : Math.max(0, ...[...opening.values()].map(({ open }) => open.value));
   heading.show(galaxy.value * (1 - Math.min(1, zoom.value / 0.12)) * (1 - Math.min(1, covered)));
@@ -518,15 +534,16 @@ const collect = (card: Card): void => {
 collect(root);
 
 /** In a short window the page scrolls, so every card always has room for all it has to show. */
+const needsOf = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
+
 function reserveRoom(): void {
   host.style.setProperty('--stage-width', `${host.clientWidth}px`);
   extras = measureText(root, host);
   stage.reserve(extras);
   host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
-  const needed = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
   // In the galaxy the cards of the topic are spread out, so only what is inside them has to fit.
-  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needed));
-  needs = { list: Math.max(galaxy, needed(root)), galaxy };
+  const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needsOf));
+  needs = { list: Math.max(galaxy, needsOf(root)), galaxy };
 }
 
 /** The widths the text was last wrapped for. */
@@ -542,8 +559,11 @@ function measure(): void {
   // A page that gets shorter, even for a moment, loses its place.
   const scrolled = window.scrollY;
   const heightFor = (need: number, far = true): number => {
-    host.classList.toggle('names-inside', far && flat);
     host.style.minHeight = `${need}px`;
+    host.classList.toggle('names-inside', far && flat);
+    // In a low window the names would cover the text of their card, and keep a place of their own.
+    const covers = (card: Card): boolean => needsOf(card) + links.heightOf(card.id) > host.clientHeight;
+    if (far && flat && window.innerWidth <= NAMES_BELOW && root.children.some(covers)) host.classList.remove('names-inside');
     return host.clientHeight;
   };
   heights = { list: heightFor(needs.list, false), galaxy: heightFor(needs.galaxy) };
@@ -564,6 +584,9 @@ function measure(): void {
 measure();
 const resized = (): void => {
   measure();
+  // A phone that is turned upright has room for fewer open cards.
+  const allowed = new Set((partners.get(opened ?? '') ?? []).slice(0, mostPartners()));
+  for (const [id, { open }] of opening) if (open.target === 0.5 && !allowed.has(id)) open.target = 0;
   // Open cards need room in the new window.
   aim();
 };

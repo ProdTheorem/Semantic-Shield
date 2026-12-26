@@ -1,5 +1,6 @@
 import type { Card } from '../content/content';
 import type { Box } from '../layout/layout';
+import { icon } from './extras';
 
 /** The space between the cards and the names, where the lines bend. */
 const LANE = 56;
@@ -30,8 +31,10 @@ interface Line {
   middle: number;
 }
 
-/** As long as the style sheet takes to fade the names and lines. */
-const FADE_MS = 160;
+/** The style sheet fades names and lines in 150 ms, but on a slow computer that starts some frames late. */
+const FADE_MS = 500;
+/** On a very slow one even that is over before the fading starts, so it also gets this many frames. */
+const FADE_FRAMES = 3;
 
 interface Group {
   tags: HTMLElement;
@@ -43,6 +46,8 @@ interface Group {
   scrolled: number;
   /** When it was last the card in focus. */
   seenAt: number;
+  /** Frames drawn since then. */
+  since: number;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
@@ -137,6 +142,11 @@ export class LinkLayer {
     return links + back;
   }
 
+  /** How high the names of a card are together. */
+  heightOf(id: string): number {
+    return this.groups.get(id)?.tags.offsetHeight ?? 0;
+  }
+
   /** Whether a point in the window is on the cards, the names, or the space between and around the names. */
   covers(x: number, y: number): boolean {
     const { left, right, top, bottom } = this.stage.getBoundingClientRect();
@@ -160,9 +170,10 @@ export class LinkLayer {
       const box = boxes.get(id);
       const shown = id === active && box !== undefined;
       show(group.tags, shown && !journey);
-      if (shown && !journey) group.seenAt = now;
+      group.since++;
+      if (shown && !journey) Object.assign(group, { seenAt: now, since: 0 });
       // While it fades out it stays with its card, or the lines would hang in the air.
-      const fading = !shown && box !== undefined && now - group.seenAt < FADE_MS;
+      const fading = !(shown && !journey) && box !== undefined && (now - group.seenAt < FADE_MS || group.since <= FADE_FRAMES);
       if (shown || fading) this.move(group, box);
       const drawn: string[] = [];
       // Zooming out can close the card being left. The line then starts at the closest one around it.
@@ -178,7 +189,7 @@ export class LinkLayer {
           show(option.path, option === end);
           const target = boxes.get(option.id);
           if (!(wanted || fading) || !target) continue;
-          const start = journey
+          const start = journey && wanted
             ? edge(leaving ?? box)
             : { x: this.nameX(), y: this.endOf(group, this.top(group, box), line.middle) };
           const to = edge(target);
@@ -296,17 +307,19 @@ export class LinkLayer {
     const glow = svg('path', { class: 'link-glow' });
     this.drawing.append(glow);
     const line = (target: string, back: boolean): Line => {
-      const title = this.cards.get(target)?.title ?? '';
+      const { title = '', kind } = this.cards.get(target) ?? {};
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'link';
       const sort = card.sorts[target];
       const why = [sort === undefined ? undefined : this.sorts[sort], card.reasons[target]].filter(Boolean).join(': ') || undefined;
-      const said = back ? `Linked from ${title}` : `Go to ${title}`;
+      const said = back ? `Linked from ${title}` : `Go to ${title}${sort !== undefined && kind ? `, ${kind}` : ''}`;
       // The name says what is on screen, the reason included, so it can be asked for by voice.
       name.ariaLabel = why === undefined ? said : `${said}. ${why}`;
       const heading = part('link-name', title);
       heading.prepend(part('link-arrow', back ? '← ' : '→ '));
+      // Where links have sorts, what is at the other end matters as well: a movie and a book can share a title.
+      if (sort !== undefined && kind) heading.append(icon(kind));
       name.append(heading);
       if (why !== undefined) name.append(part('link-why', why));
       name.addEventListener('click', () => {
@@ -332,7 +345,7 @@ export class LinkLayer {
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity };
+    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity, since: Infinity };
     // Only a list that scrolls does this. Its lines have to follow their names.
     tags.addEventListener('scroll', () => {
       group.scrolled = tags.scrollTop;

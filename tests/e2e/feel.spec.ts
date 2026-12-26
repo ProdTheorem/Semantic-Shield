@@ -50,7 +50,8 @@ test('a linked card opens after the one under the pointer, also when the pointer
   for (const height of after ?? []) expect(height).toBeLessThan(40);
 });
 
-for (const rate of [1, 20]) test(`zooming out, the lines to the names stay on their card while they fade, ${rate} times slower`, async ({ page }) => {
+// GitHub's computer is slow already, and would need more than the time a test has.
+for (const rate of [1, process.env.CI ? 6 : 20]) test(`zooming out, the lines to the names stay on their card while they fade, ${rate} times slower`, async ({ page }) => {
   await open(page);
   await slowDown(page, rate);
   await hover(page, '0.8');

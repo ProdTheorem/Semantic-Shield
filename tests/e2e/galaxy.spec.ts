@@ -25,6 +25,19 @@ const picture = (page: Page) =>
     }),
   );
 
+/** Waits until no card has moved at all for ten frames. A slow computer takes longer to unfold the galaxy. */
+const still = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    const places = (): string =>
+      [...document.querySelectorAll('.card')].map((card) => Object.values(card.getBoundingClientRect().toJSON() as object).join()).join(' ');
+    for (let [before, same] = ['', 0]; same < 10; ) {
+      await new Promise(requestAnimationFrame);
+      const now = places();
+      same = now === before ? same + 1 : 0;
+      before = now;
+    }
+  });
+
 /** Pinches at a point, one event a frame, the way Chrome reports it. */
 const pinch = (page: Page, at: { x: number; y: number }, delta: number, times: number) =>
   page.evaluate(
@@ -45,6 +58,7 @@ for (const topic of topics) {
     test(`phase 3, readable: ${topic} shows whole titles that do not overlap at ${width} x ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await open(page, topic);
+      await still(page);
       const problems = await page.$$eval('.card[data-sky="card"]', (cards) => {
         const boxes = cards.map((element) => ({ name: element.querySelector('.card-title')?.textContent, box: element.getBoundingClientRect(), element }));
         return boxes.flatMap(({ name, box, element }, index) => [
@@ -62,6 +76,7 @@ for (const topic of topics) {
       const first = await picture(page);
       await page.reload();
       await rest(page);
+      await still(page);
       expect(await picture(page), 'the same every time').toEqual(first);
     });
   }

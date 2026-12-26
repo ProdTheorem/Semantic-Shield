@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4662 lines",
+  "label": "4665 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -41,7 +41,7 @@
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4662 lines"
+          "label": "4665 lines"
         }
       ],
       "links": [
@@ -1860,7 +1860,7 @@
     },
     {
       "title": "view",
-      "label": "2329 lines",
+      "label": "2332 lines",
       "share": 0.5,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 10 smaller ones are not shown.",
@@ -2086,14 +2086,14 @@
         },
         {
           "title": "view/links.ts",
-          "label": "273 lines",
+          "label": "276 lines",
           "share": 0.059,
           "summary": "Draws the links of the card in focus, with names to follow.",
           "detail": "Only one card's links show at a time. All links at once would bury the cards.",
           "kind": "file",
           "scores": {
             "values": [
-              0.392,
+              0.397,
               0.1,
               0.067,
               0.42,
@@ -2109,7 +2109,7 @@
           "children": [
             {
               "title": "LinkLayer",
-              "label": "227 lines",
+              "label": "228 lines",
               "share": 0.049,
               "summary": "Lines along the right side, and a button for each link.",
               "detail": "A line ends at the closest visible card around its target, and the name keeps a hidden card reachable by mouse and keyboard.",
@@ -2118,13 +2118,13 @@
               "measures": [
                 {
                   "name": "This part",
-                  "value": 0.832,
-                  "label": "227 lines"
+                  "value": 0.826,
+                  "label": "228 lines"
                 },
                 {
                   "name": "The whole file",
                   "value": 1,
-                  "label": "273 lines"
+                  "label": "276 lines"
                 }
               ]
             }
@@ -2338,7 +2338,7 @@
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "2329 lines"
+              "label": "2332 lines"
             }
           ]
         }

@@ -1,6 +1,6 @@
 {
   "title": "Semantic-Shield",
-  "label": "4665 lines",
+  "label": "4667 lines",
   "share": 1,
   "summary": "A zoom that says more the closer you get, shown with its own code.",
   "detail": "Cards are folders, files and exports; links are imports. Numbers are lines of code, without comments, blank lines or tests.",
@@ -16,7 +16,7 @@
   "children": [
     {
       "title": "main.ts",
-      "label": "696 lines",
+      "label": "697 lines",
       "share": 0.149,
       "summary": "Connects the parts, turns input into intentions and runs the frames.",
       "detail": "It is the one place that knows all the parts, so the others can stay apart. Each frame it moves the springs, works out the layout and draws, and it stops when nothing moves.",
@@ -36,12 +36,12 @@
         {
           "name": "This part",
           "value": 0.149,
-          "label": "696 lines"
+          "label": "697 lines"
         },
         {
           "name": "The whole folder",
           "value": 1,
-          "label": "4665 lines"
+          "label": "4667 lines"
         }
       ],
       "links": [
@@ -54,7 +54,7 @@
       "key": "src/content/",
       "title": "content",
       "label": "665 lines",
-      "share": 0.143,
+      "share": 0.142,
       "summary": "Loads a topic file and checks it before anything is drawn.",
       "detail": "Content is data, not code: a new JSON file gives a new experience. A file with a mistake is left out and named, and the other topics still work. 4 smaller ones are not shown.",
       "kind": "folder",
@@ -407,7 +407,7 @@
           "key": "src/content/own-topics.ts",
           "title": "own-topics.ts",
           "label": "49 lines",
-          "share": 0.011,
+          "share": 0.01,
           "summary": "Keeps the topics a visitor added, in their own browser.",
           "detail": "Nothing is sent anywhere. A kept topic is checked again each time it is loaded.",
           "kind": "file",
@@ -739,7 +739,7 @@
         {
           "title": "ctrl-key.ts",
           "label": "7 lines",
-          "share": 0.002,
+          "share": 0.001,
           "summary": "Tells real Ctrl + scroll apart from a trackpad pinch.",
           "detail": "Browsers report both the same way, yet they should behave differently: a step of real scrolling is always meant, a tiny pinch may be a slip.",
           "kind": "file",
@@ -757,7 +757,7 @@
             {
               "title": "watchCtrlKey()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Tells whether the Ctrl key is really held down.",
               "detail": "Browsers also set ctrlKey on the wheel events they make up for a pinch, so the event alone cannot tell the two apart.",
               "kind": "function",
@@ -916,7 +916,7 @@
             {
               "title": "detailFor()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Picks the detail that fits a height, given what is shown now.",
               "detail": "It remembers the previous level, so a card resting right on a threshold cannot flicker between two.",
               "kind": "function",
@@ -1030,7 +1030,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.299,
+              0.298,
               0.1,
               0.2,
               0.46,
@@ -1110,7 +1110,7 @@
             {
               "title": "projection()",
               "label": "21 lines",
-              "share": 0.005,
+              "share": 0.004,
               "summary": "Turns a place in the galaxy into one on the stage.",
               "detail": "Zooming and dragging both go through here, so everything moves together, however far you have zoomed.",
               "kind": "function",
@@ -1257,7 +1257,7 @@
             {
               "title": "Box",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Where a card lies on the stage, and how deep it sits.",
               "detail": "The one result of the layout. Cards, link lines and the debug overlay are all drawn from it.",
               "kind": "function",
@@ -1544,7 +1544,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.454,
+              0.453,
               0.033,
               0.2,
               0.48,
@@ -1559,7 +1559,7 @@
             {
               "title": "Spot",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "The middle of a card, its size and its depth.",
               "detail": "The sizes are those in the overview, before anything opens.",
               "kind": "function",
@@ -1647,7 +1647,7 @@
     {
       "title": "motion",
       "label": "21 lines",
-      "share": 0.005,
+      "share": 0.004,
       "summary": "Smooths every movement, without knowing what a card is.",
       "detail": "Smoothness comes first. Everything that moves follows a target on a spring, so a change of mind bends the path instead of restarting it.",
       "kind": "folder",
@@ -1656,7 +1656,7 @@
           "key": "src/motion/spring.ts",
           "title": "spring.ts",
           "label": "21 lines",
-          "share": 0.005,
+          "share": 0.004,
           "summary": "A critically damped spring that can be interrupted.",
           "detail": "Unlike a timed animation it has no start and end, only a value, a speed and a target that may change at any moment.",
           "kind": "file",
@@ -1860,7 +1860,7 @@
     },
     {
       "title": "view",
-      "label": "2332 lines",
+      "label": "2333 lines",
       "share": 0.5,
       "summary": "Draws the page: cards, links, path and controls.",
       "detail": "Plain HTML and CSS, with no framework. It draws what layout and navigation decided, and decides nothing about where to go. 10 smaller ones are not shown.",
@@ -1875,7 +1875,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.408,
+              0.407,
               0.133,
               0.067,
               0.4,
@@ -1916,7 +1916,7 @@
           "key": "src/view/extras.ts",
           "title": "view/extras.ts",
           "label": "105 lines",
-          "share": 0.023,
+          "share": 0.022,
           "summary": "Draws icons, tiny charts, measured lines and link counts.",
           "detail": "Icons, tiny charts and link counts let a closed card say something before you open it. 1 smaller one is not shown.",
           "kind": "file",
@@ -1959,7 +1959,7 @@
             {
               "title": "sparkValues()",
               "label": "7 lines",
-              "share": 0.002,
+              "share": 0.001,
               "summary": "Works out what the tiny chart in a closed card shows.",
               "detail": "A missing number stays missing. Drawn as zero, it would say something that is not true.",
               "kind": "function",
@@ -2093,7 +2093,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.397,
+              0.396,
               0.1,
               0.067,
               0.42,
@@ -2139,7 +2139,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.299,
+              0.298,
               0.167,
               0.067,
               0.3,
@@ -2156,7 +2156,7 @@
             {
               "title": "buildOwnTopic()",
               "label": "147 lines",
-              "share": 0.032,
+              "share": 0.031,
               "summary": "Adds the entry to the topic menu and builds its panel.",
               "detail": "The menu entry opens a panel for pasting or dropping a topic.",
               "kind": "function",
@@ -2185,7 +2185,7 @@
           "kind": "file",
           "scores": {
             "values": [
-              0.325,
+              0.324,
               0.1,
               0.067,
               0.3,
@@ -2313,7 +2313,7 @@
         },
         {
           "title": "style.css",
-          "label": "645 lines",
+          "label": "646 lines",
           "share": 0.138,
           "summary": "The Instrument look: dark, thin lines, technical lettering.",
           "detail": "All colours are variables, one set per palette. What a card shows at each detail level is decided here too.",
@@ -2333,12 +2333,12 @@
             {
               "name": "This part",
               "value": 0.277,
-              "label": "645 lines"
+              "label": "646 lines"
             },
             {
               "name": "The whole folder",
               "value": 1,
-              "label": "2332 lines"
+              "label": "2333 lines"
             }
           ]
         }

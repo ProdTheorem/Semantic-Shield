@@ -61,7 +61,8 @@ for (const rate of [1, 20]) test(`zooming out, the lines to the names stay on th
     const card = document.querySelector('.card[data-id="0.8"]');
     const lines = [...document.querySelectorAll<SVGPathElement>('.link-line:not([marker-end])')];
     let [worst, seen] = [0, 0];
-    // From here, so that a slow computer has not finished before anyone looks.
+    // As soon as the lines are there, also halfway in, and watching from the first frame.
+    while (!lines.some((line) => Number(getComputedStyle(line).opacity) > 0.5)) await new Promise(requestAnimationFrame);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
     for (let i = 0; i < 40; i++) {
       await new Promise(requestAnimationFrame);

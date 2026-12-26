@@ -33,6 +33,8 @@ interface Line {
 
 /** The style sheet fades names and lines in 150 ms, but on a slow computer that starts some frames late. */
 const FADE_MS = 500;
+/** On a very slow one even that is over before the fading starts, so it also gets this many frames. */
+const FADE_FRAMES = 3;
 
 interface Group {
   tags: HTMLElement;
@@ -44,6 +46,8 @@ interface Group {
   scrolled: number;
   /** When it was last the card in focus. */
   seenAt: number;
+  /** Frames drawn since then. */
+  since: number;
 }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string>) => {
@@ -166,9 +170,10 @@ export class LinkLayer {
       const box = boxes.get(id);
       const shown = id === active && box !== undefined;
       show(group.tags, shown && !journey);
-      if (shown && !journey) group.seenAt = now;
+      group.since++;
+      if (shown && !journey) Object.assign(group, { seenAt: now, since: 0 });
       // While it fades out it stays with its card, or the lines would hang in the air.
-      const fading = !(shown && !journey) && box !== undefined && now - group.seenAt < FADE_MS;
+      const fading = !(shown && !journey) && box !== undefined && (now - group.seenAt < FADE_MS || group.since <= FADE_FRAMES);
       if (shown || fading) this.move(group, box);
       const drawn: string[] = [];
       // Zooming out can close the card being left. The line then starts at the closest one around it.
@@ -340,7 +345,7 @@ export class LinkLayer {
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity };
+    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity, since: Infinity };
     // Only a list that scrolls does this. Its lines have to follow their names.
     tags.addEventListener('scroll', () => {
       group.scrolled = tags.scrollTop;

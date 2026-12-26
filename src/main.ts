@@ -382,6 +382,7 @@ function tick(now: number): void {
 }
 
 function draw(): void {
+  host.classList.toggle('arriving', arrival < 1);
   boxes = unfold(layoutAt(zoom.value, (s) => s.value), arrival, size.width, size.height);
   const { id } = nav.place();
   stage.draw(boxes, isFar() ? (opened ?? id) : id);

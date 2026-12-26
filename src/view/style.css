@@ -202,6 +202,8 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 .card[data-sky='dot'][data-inner='true'] { background: var(--accent) !important; }
 /* The colour of a dot goes at once when it becomes a card, or it would flash as a solid block. */
 .card[data-sky='card'], .card[data-sky='dot'] { transition: opacity 150ms, visibility 150ms, --edge 165ms, --reach 260ms var(--settle); }
+/* While the galaxy unfolds, every frame has its own strength. A second fade on top would only hold it back. */
+#stage.arriving > .card { transition: --edge 165ms, --reach 260ms var(--settle); }
 #app:has(#stage.far) #scale { opacity: 0; }
 .card[data-sky='dot']::before, .card[data-sky='dot']::after, #stage:not(.measuring) > .card[data-sky='dot'] > * { display: none; }
 

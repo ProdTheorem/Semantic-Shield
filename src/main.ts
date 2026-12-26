@@ -5,7 +5,7 @@ import { watchCtrlKey } from './input/ctrl-key';
 import { translateSafariPinch } from './input/safari-pinch';
 import { heightForAll } from './layout/detail';
 import { anchorForDrag, anchorForZoom, blend, computeGalaxy, GROWS_FROM, arrived, overviewPoint, unfold, withRoomAbove, type GalaxyBox, type Point } from './layout/galaxy';
-import { computeLayout, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
+import { computeLayout, HEADER, NO_EXTRA, type Box, type Extra, type Shape } from './layout/layout';
 import { nearby, type Direction } from './layout/nearby';
 import { makeRoom, type Item } from './layout/opened';
 import { LANDSCAPE, placeCards, PORTRAIT, type Picture, type Places } from './layout/places';
@@ -540,6 +540,7 @@ function reserveRoom(): void {
   host.style.setProperty('--stage-width', `${host.clientWidth}px`);
   extras = measureText(root, host);
   stage.reserve(extras);
+  links.keepClear((id) => HEADER + (extras.get(id)?.text ?? 0));
   host.style.setProperty('--title-extra', `${extras.get(root.id)?.title ?? 0}px`);
   // In the galaxy the cards of the topic are spread out, so only what is inside them has to fit.
   const galaxy = Math.max(...[...cards.values()].filter((card) => card !== root).map(needsOf));

@@ -29,14 +29,31 @@ interface Line {
   why: string | undefined;
   /** Middle of the name, measured from the top of the list of names. */
   middle: number;
+  /** Inside a card: where its line starts at the middle and ends at the name, measured from the corner of them all. */
+  inside: { from: Point; to: Point };
 }
 
 /** The style sheet fades names and lines in 150 ms, but on a slow computer that starts some frames late. */
 const FADE_MS = 500;
 /** On a very slow one even that is over before the fading starts, so it also gets this many frames. */
 const FADE_FRAMES = 3;
+/** After this they cannot be seen any more. */
+const FADED_MS = 170;
+
+/** Inside a card the names lie around its middle, this far from its edges. */
+const INSIDE = 24;
+/** The room between the names there, the best first. */
+const BETWEEN = [26, 16, 7];
+/** They do from here on, as a part of the height of the cards, and a little less on the way back. */
+const INSIDE_FROM = { going: 0.35, leaving: 0.3 };
 
 interface Group {
+  card: Card;
+  /** What the names lie around inside the card. Only for cards with nothing else inside. */
+  hub: HTMLElement | undefined;
+  /** Whether there is room for that, and whether they lie that way now. */
+  roomy: boolean;
+  around: boolean;
   tags: HTMLElement;
   /** A soft, wide line under all lines of the group. */
   glow: SVGPathElement;
@@ -90,6 +107,10 @@ export class LinkLayer {
   private lane = LANE;
   private nameWidth = NAME_WIDTH.max;
   private width = 0;
+  private height = 0;
+  /** How far down the text of each card goes. */
+  private textEnds: (id: string) => number = () => Infinity;
+  private turning = 0;
   /** The part of the cards' height that is on screen, where names can be. A short window scrolls. */
   private seen = { from: 0, to: 0 };
   /** What was drawn last, to draw again when the names have moved. */
@@ -142,6 +163,13 @@ export class LinkLayer {
     return links + back;
   }
 
+  /** Tells how far down the text of each card goes, so that the names inside it stay clear of it. */
+  keepClear(textEnds: (id: string) => number): void {
+    this.textEnds = textEnds;
+    this.fitted = '';
+    this.place();
+  }
+
   /** How high the names of a card are together. */
   heightOf(id: string): number {
     return this.groups.get(id)?.tags.offsetHeight ?? 0;
@@ -168,7 +196,7 @@ export class LinkLayer {
     const now = performance.now();
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
-      const shown = id === active && box !== undefined;
+      const shown = id === active && box !== undefined && (journey !== undefined || this.settled(group, box, now));
       show(group.tags, shown && !journey);
       group.since++;
       if (shown && !journey) Object.assign(group, { seenAt: now, since: 0 });
@@ -184,7 +212,8 @@ export class LinkLayer {
         const out = wanted && !journey && visible.has(id);
         show(line.out, out);
         if (out) drawn.push(line.out.getAttribute('d') ?? '');
-        const end = wanted ? line.ends.find((option) => visible.has(option.id)) : undefined;
+        // Inside a card there is nothing around it for the lines to go on to.
+        const end = wanted && (journey || !group.around) ? line.ends.find((option) => visible.has(option.id)) : undefined;
         for (const option of line.ends) {
           show(option.path, option === end);
           const target = boxes.get(option.id);
@@ -209,7 +238,40 @@ export class LinkLayer {
     show(this.light, travelled !== '');
   }
 
+  /**
+   * Whether the names lie the way they should: around the middle inside their card, and beside it
+   * otherwise. If not they fade out first, so that nobody sees them jump from one to the other.
+   */
+  private settled(group: Group, box: Box, now: number): boolean {
+    const from = group.around ? INSIDE_FROM.leaving : INSIDE_FROM.going;
+    const around = group.roomy && box.height > from * this.height;
+    if (around === group.around) return true;
+    if (now - group.seenAt > FADED_MS && group.since > FADE_FRAMES) {
+      group.around = around;
+      this.fit(group);
+      return true;
+    }
+    // The cards may stand still by then, and nothing else would draw the names.
+    clearTimeout(this.turning);
+    this.turning = window.setTimeout(() => this.last && this.draw(...this.last), FADED_MS / 4);
+    return false;
+  }
+
   private move(group: Group, box: Box): void {
+    if (group.around) {
+      // They grow with the card, as if they were printed on it.
+      const scale = Math.min(box.width / this.width, box.height / this.height);
+      const x = box.x + (box.width - (this.width - 2 * INSIDE) * scale) / 2;
+      const y = box.y + this.textEnds(group.card.id) * scale;
+      group.tags.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      for (const { out, inside } of group.lines) {
+        const from = { x: x + inside.from.x * scale, y: y + inside.from.y * scale };
+        const to = { x: x + inside.to.x * scale, y: y + inside.to.y * scale };
+        const half = (from.x + to.x) / 2;
+        out.setAttribute('d', `M ${from.x} ${from.y} C ${half} ${from.y} ${half} ${to.y} ${to.x} ${to.y}`);
+      }
+      return;
+    }
     const top = this.top(group, box);
     const name = this.nameX();
     group.tags.style.transform = `translate(${name}px, ${top}px)`;
@@ -229,6 +291,12 @@ export class LinkLayer {
   /** Shows as much of each name as fits in the height of the cards. */
   private fit(group: Group): void {
     const { tags } = group;
+    group.roomy = this.fitInside(group);
+    const card = this.stage.querySelector<HTMLElement>(`.card[data-id="${group.card.id}"]`);
+    if (card && group.hub) mark(card, 'hub', group.roomy);
+    if (group.roomy && group.around) return;
+    group.around = false;
+    this.layInside(group, false);
     // In a narrow window the names lie below the cards, where the page scrolls and nothing has to give way.
     const below = this.below.matches;
     const height = below ? Infinity : this.seen.to - this.seen.from;
@@ -256,6 +324,58 @@ export class LinkLayer {
     }
   }
 
+  /** Lays the names around the middle, and tells whether they have room there. */
+  private fitInside(group: Group): boolean {
+    const { tags, hub } = group;
+    const ends = this.textEnds(group.card.id);
+    if (!hub || this.below.matches || !Number.isFinite(ends)) return false;
+    this.layInside(group, true);
+    tags.style.width = `${this.width - 2 * INSIDE}px`;
+    tags.style.height = '';
+    tags.style.maxHeight = '';
+    tags.dataset.fit = 'full';
+    // What is on the screen before the page is scrolled.
+    const room = Math.min(this.height, window.innerHeight - this.stage.getBoundingClientRect().top - window.scrollY) - ends - INSIDE;
+    // Spread out if they can be, and close together if they must.
+    const fits = BETWEEN.some((between) => {
+      tags.style.setProperty('--between', `${between}px`);
+      return tags.offsetHeight <= room;
+    });
+    if (!fits || tags.scrollWidth > tags.clientWidth) return false;
+    tags.style.height = `${room}px`;
+    const y = hub.offsetTop + hub.offsetHeight / 2;
+    for (const line of group.lines) {
+      const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = line.name;
+      const left = line.out.dataset.side === 'left';
+      line.inside = {
+        from: { x: hub.offsetLeft + (left ? 0 : hub.offsetWidth), y },
+        to: { x: offsetLeft + (left ? offsetWidth : 0), y: offsetTop + offsetHeight / 2 },
+      };
+      line.name.title = '';
+    }
+    return true;
+  }
+
+  /** The first half of the names goes left of the middle and the rest right, each half centred, so Tab goes down one and then the other. */
+  private layInside({ tags, hub, lines }: Group, inside: boolean): void {
+    mark(tags, 'around', inside);
+    if (!inside) tags.style.height = '';
+    const left = Math.floor(lines.length / 2);
+    const most = lines.length - left;
+    if (hub) hub.style.gridArea = inside ? `1 / 2 / span ${2 * most}` : '';
+    lines.forEach(({ name, out }, index) => {
+      const side = index < left ? 'left' : 'right';
+      if (inside) out.dataset.side = name.dataset.side = side;
+      else {
+        delete out.dataset.side;
+        delete name.dataset.side;
+      }
+      // Two rows for each name, so that a shorter half can start half a name lower.
+      const row = side === 'left' ? 1 + most - left + 2 * index : 1 + 2 * (index - left);
+      name.style.gridArea = inside ? `${row} / ${side === 'left' ? 1 : 3} / span 2` : '';
+    });
+  }
+
   /** A curve that reaches the target from the right, whichever side it starts on. */
   private bend(from: Point, to: Point): string {
     const name = this.nameX();
@@ -276,6 +396,7 @@ export class LinkLayer {
   private place(): void {
     const { left, top, width, height } = this.stage.getBoundingClientRect();
     this.width = width;
+    this.height = height;
     const from = Math.max(0, -top);
     this.seen = { from, to: Math.max(from, Math.min(height, window.innerHeight - top)) };
     const room = window.innerWidth - (left + width) - MARGIN;
@@ -284,7 +405,7 @@ export class LinkLayer {
     // Names that lie over the cards must not cover their labels, so the title rows end before them.
     if (this.groups.size > 0) this.stage.style.setProperty('--names-over', `${Math.max(0, -this.lane)}px`);
     Object.assign(this.host.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-    const space = `${this.lane} ${this.nameWidth} ${this.seen.to - this.seen.from}`;
+    const space = `${this.lane} ${this.nameWidth} ${this.seen.to - this.seen.from} ${width} ${height}`;
     if (space !== this.fitted) {
       this.fitted = space;
       for (const group of this.groups.values()) this.fit(group);
@@ -304,6 +425,17 @@ export class LinkLayer {
   private build(card: Card): Group {
     const tags = document.createElement('div');
     tags.className = 'link-tags';
+    let hub: HTMLElement | undefined;
+    if (this.sorts.length > 0 && card.children.length === 0) {
+      hub = part('link-hub', card.label ?? '');
+      // The card itself says the same.
+      hub.ariaHidden = 'true';
+      if (card.kind) {
+        hub.dataset.kind = card.kind;
+        hub.prepend(icon(card.kind));
+      }
+      tags.append(hub);
+    }
     const glow = svg('path', { class: 'link-glow' });
     this.drawing.append(glow);
     const line = (target: string, back: boolean): Line => {
@@ -311,6 +443,7 @@ export class LinkLayer {
       const name = document.createElement('button');
       name.type = 'button';
       name.className = 'link';
+      if (kind) name.dataset.kind = kind;
       const sort = card.sorts[target];
       const why = [sort === undefined ? undefined : this.sorts[sort], card.reasons[target]].filter(Boolean).join(': ') || undefined;
       const said = back ? `Linked from ${title}` : `Go to ${title}${sort !== undefined && kind ? `, ${kind}` : ''}`;
@@ -341,11 +474,18 @@ export class LinkLayer {
       const shared = new Set(this.around.get(card.id));
       const outer = (this.around.get(target) ?? []).filter((id) => !shared.has(id));
       const ends = outer.map((id) => ({ id, path: path(true) }));
-      return { out: path(false), ends, target, name, title, why, middle: 0 };
+      const out = path(false);
+      const point = (at: boolean) => (): void => {
+        mark(out, 'lit', at);
+        mark(this.host, 'pointing', at);
+      };
+      for (const event of ['pointerenter', 'focus']) name.addEventListener(event, point(true));
+      for (const event of ['pointerleave', 'blur', 'click']) name.addEventListener(event, point(false));
+      return { out, ends, target, name, title, why, middle: 0, inside: { from: { x: 0, y: 0 }, to: { x: 0, y: 0 } } };
     };
     const lines = [...card.links.map((id) => line(id, false)), ...card.backlinks.map((id) => line(id, true))];
     this.host.append(tags);
-    const group = { tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity, since: Infinity };
+    const group: Group = { card, hub, roomy: false, around: false, tags, glow, lines, height: 0, scrolled: 0, seenAt: -Infinity, since: Infinity };
     // Only a list that scrolls does this. Its lines have to follow their names.
     tags.addEventListener('scroll', () => {
       group.scrolled = tags.scrollTop;

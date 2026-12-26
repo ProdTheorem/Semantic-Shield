@@ -7,6 +7,7 @@
   --text: #f6ead6;
   --text-dim: #b7a486;
   --accent: #ef9f27;
+  --book: #74c9c1;
 }
 [data-palette='infrared'] {
   --bg: #0d0606;
@@ -17,6 +18,7 @@
   --text: #f6e2de;
   --text-dim: #b89089;
   --accent: #ff5b4d;
+  --book: #a7b9ea;
 }
 [data-palette='bone'] {
   --bg: #0b0b0b;
@@ -27,6 +29,7 @@
   --text: #d9d7d0;
   --text-dim: #96948d;
   --accent: #ffffff;
+  --book: #8fb4d0;
 }
 
 :root {
@@ -38,6 +41,18 @@
   --frame: color-mix(in srgb, var(--accent) 26%, transparent);
   --dots: color-mix(in srgb, var(--accent) 22%, transparent);
   color-scheme: dark;
+}
+
+/* A book has a colour of its own, wherever it turns up. Its icon and spine say the same without colour. */
+[data-kind='book'] {
+  --accent: var(--book);
+  --line-active: var(--book);
+  --line: color-mix(in srgb, var(--book) 28%, var(--bg));
+  --surface: color-mix(in srgb, var(--book) 5%, var(--bg));
+  --surface-active: color-mix(in srgb, var(--book) 11%, var(--bg));
+  --glow: color-mix(in srgb, var(--book) 7%, transparent);
+  --frame: color-mix(in srgb, var(--book) 26%, transparent);
+  --dots: color-mix(in srgb, var(--book) 22%, transparent);
 }
 
 * { box-sizing: border-box; }
@@ -253,7 +268,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
 }
 .card[data-shown='true'] { opacity: 1; visibility: visible; }
 /* A book has a spine, and a movie the holes of a film strip. */
-.card[data-kind='book'] { --spine: linear-gradient(var(--text-dim) 0 0); }
+.card[data-kind='book'] { --spine: linear-gradient(var(--accent) 0 0); }
 .card[data-kind='movie'] { --spine: repeating-linear-gradient(var(--accent) 0 3px, transparent 3px 7px); }
 .card[data-focus='true'] { --edge: var(--line-active); --reach: 20px; --thick: 2px; background-color: var(--surface-active); }
 /* The cards directly inside the focused one share its fill, so they read as part of it at any depth. */
@@ -358,7 +373,7 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   stroke-width: 1.25px;
   transition: stroke 165ms;
 }
-.card:is([data-focus='true'], [data-inner='true']) .card-icon { stroke: var(--accent); }
+.card:is([data-focus='true'], [data-inner='true'], [data-kind='movie'], [data-kind='book']) .card-icon { stroke: var(--accent); }
 
 /* A tiny chart of what is inside. Once the inner cards show, they say the same thing better. */
 .card-spark {
@@ -552,6 +567,39 @@ kbd { margin-left: 10px; padding: 3px 5px; font: 11px/1 var(--mono); color: var(
   transition: transform 300ms var(--settle) 60ms;
 }
 .link-tags[data-shown='true'] .link { transform: none; }
+/* Inside a movie or a book: what it leads to lies around its middle, each with its own line. */
+.link-hub { display: none; }
+.link-tags[data-around='true'] {
+  grid-template-columns: minmax(0, 240px) minmax(170px, 1fr) minmax(0, 240px);
+  align-content: center;
+  align-items: center;
+  gap: var(--between, 22px) 0;
+  transform-origin: 0 0;
+}
+.link-tags[data-around='true'] .link { width: 100%; transform: translateX(-16px); }
+.link-tags[data-around='true'] .link[data-side='left'] { transform: translateX(16px); }
+.link-tags[data-around='true'][data-shown='true'] .link { transform: none; }
+.link-tags[data-around='true'] .link-hub {
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 104px;
+  padding: 14px 6px 10px;
+  font: 24px/28px var(--mono);
+  text-align: center;
+  color: var(--accent);
+  background: var(--surface-active);
+  border: 1px solid var(--accent);
+}
+#links .link-hub svg { position: static; grid-area: auto; width: 28px; height: 28px; fill: none; stroke: var(--accent); }
+/* Pointing at a name brings out its own line. */
+#links[data-pointing='true'] .link-line[data-side][data-shown='true'] { opacity: 0.3; transition: opacity 150ms; }
+#links[data-pointing='true'] .link-line[data-side][data-lit='true'][data-shown='true'] { opacity: 1; stroke-width: 2px; }
+.link-tags[data-around='true'] .link-why { text-wrap: pretty; }
+.card[data-hub='true'] .card-figure { visibility: hidden; }
+.link-line[data-side='left']:not([data-shown='true'], [marker-end]) { clip-path: inset(-8px -8px -8px calc(100% + 8px)); }
 .link:hover { border-color: var(--accent); background: var(--surface-active); }
 .link-name, .link-why { display: block; }
 .link-arrow { color: var(--accent); }

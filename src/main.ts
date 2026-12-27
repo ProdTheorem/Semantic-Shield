@@ -113,6 +113,8 @@ prepare(root);
 
 /** The card that is open in the galaxy, and how far every card is opened and has stepped aside. */
 let opened: string | undefined;
+/** How far it had stepped aside when it opened. It opens there, and not where the pointer has just left. */
+let openedAt: Point = { x: 0, y: 0 };
 const opening = new Map<string, { open: Spring; x: Spring; y: Spring }>();
 const partners = new Map<string, string[]>();
 /** More cards than this opening at once would hide the galaxy. Their lines still light up. */
@@ -202,8 +204,11 @@ const mostPartners = (): number => (field.width > NARROW ? MOST_PARTNERS : 0);
 /** Opens a card in the galaxy, its connected cards halfway, and lights the lines between them. */
 function openCard(id: string | undefined): void {
   clearTimeout(openTimer);
+  waiting = undefined;
   if (id === opened) return;
   opened = id;
+  const own = opening.get(id ?? '');
+  openedAt = { x: own?.x.target ?? 0, y: own?.y.target ?? 0 };
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
   const half = new Set(others.slice(0, mostPartners()));
@@ -229,7 +234,8 @@ function stepAside(): void {
   const items: Item[] = [];
   if (opened !== undefined && isFar()) {
     for (const [id, box] of layoutAt(zoom.target, (s) => s.target, false)) {
-      if (box.open > 0 || box.depth === 1) items.push({ id, box });
+      const at = id === opened ? { ...box, x: box.x + openedAt.x, y: box.y + openedAt.y } : box;
+      if (box.open > 0 || box.depth === 1) items.push({ id, box: at });
     }
   }
   // Cards outside the window stay there, instead of being pulled in to its edge.
@@ -243,19 +249,34 @@ function stepAside(): void {
   seen.sort((a, b) => rank(b.id) - rank(a.id));
   const room = makeRoom(seen, { ...field, height: size.height });
   for (const [id, { x, y }] of opening) {
-    x.target = room.get(id)?.x ?? 0;
-    y.target = room.get(id)?.y ?? 0;
+    const from = id === opened && room.has(id) ? openedAt : { x: 0, y: 0 };
+    x.target = from.x + (room.get(id)?.x ?? 0);
+    y.target = from.y + (room.get(id)?.y ?? 0);
   }
 }
 
-/** Opens what the pointer rests on. The short wait keeps cards from opening while it passes over them. */
+/** Opens what the pointer rests on or moves slowly over. The short wait keeps cards from opening while it passes over them. */
 let openTimer = 0;
+/** The card that is waiting to open. */
+let waiting: string | undefined;
 const OPEN_AFTER = 90;
 const CLOSE_AFTER = 220;
-function openUnderPointer(): void {
-  clearTimeout(openTimer);
+/** Pixels per millisecond. Slower than this someone is looking at a card, and not on the way to another. */
+const LOOKING = 0.3;
+function openUnderPointer(speed: number): void {
   const id = cardAt(false)?.id;
-  if (id !== opened) openTimer = window.setTimeout(() => openCard(id), id === undefined ? CLOSE_AFTER : OPEN_AFTER);
+  // Between two cards every move starts the wait anew, so that nothing closes on the way to a linked card.
+  if (id !== undefined && id === waiting && speed < LOOKING) return;
+  clearTimeout(openTimer);
+  waiting = undefined;
+  if (id === opened) return;
+  waiting = id;
+  openTimer = window.setTimeout(() => openCard(id), id === undefined ? CLOSE_AFTER : OPEN_AFTER);
+}
+
+function stopWaiting(): void {
+  clearTimeout(openTimer);
+  waiting = undefined;
 }
 
 function moveAnchor(to: Point, atOnce: boolean): void {
@@ -603,7 +624,7 @@ const DRAG_FROM = 4;
 host.addEventListener('pointerdown', (event) => {
   drag = undefined;
   if (event.button !== 0) return;
-  if (isFar()) clearTimeout(openTimer);
+  if (isFar()) stopWaiting();
   drag = { x: event.clientX, y: event.clientY, from: view().anchor, moved: false };
 });
 window.addEventListener('pointerup', () => {
@@ -630,18 +651,22 @@ function dragTo(event: PointerEvent): boolean {
   return true;
 }
 
+/** Where the pointer was at the last move, and when. */
+let passed = { x: 0, y: 0, at: 0 };
 host.addEventListener('pointermove', (event) => {
+  const speed = Math.hypot(event.clientX - passed.x, event.clientY - passed.y) / Math.max(1, event.timeStamp - passed.at);
+  passed = { x: event.clientX, y: event.clientY, at: event.timeStamp };
   if (dragTo(event)) return;
   pointerY = stageY(event);
   showCursor();
   // Cards passing under the pointer during a journey were not chosen by it.
   if (journey.current) return;
   nav.focusChild(childAt(nav.current(), stageY(event), boxes, false));
-  if (isFar()) openUnderPointer();
+  if (isFar()) openUnderPointer(speed);
   aim();
 });
 host.addEventListener('pointerleave', () => {
-  clearTimeout(openTimer);
+  stopWaiting();
   openTimer = window.setTimeout(() => openCard(undefined), CLOSE_AFTER);
 });
 

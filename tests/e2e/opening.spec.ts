@@ -269,3 +269,31 @@ test('the cards linked to the one you point at say why, also when you move on ha
   await expect(why('Ordinary People')).toHaveText('Same feelingA young man breaks, and his family cannot talk about it');
   expect([...seen, ...(await faults())]).toEqual([]);
 });
+
+test('a card opens under a pointer that keeps moving slowly over it, and not under one that sweeps along it', async ({ page }) => {
+  await start(page, 'movies-and-books');
+  const id = '0.0';
+  const { x, y } = await centre(page, id);
+  const height = async () => (await page.locator(`.card[data-id="${id}"]`).boundingBox())?.height ?? 0;
+  /** Sends the pointer along the card on the page's own clock, and returns when it has not stopped yet. */
+  const glide = (from: number, to: number, ms: number) =>
+    page.evaluate(
+      async ({ from, to, ms, y }) => {
+        const began = performance.now();
+        for (let part = 0; part < 1; ) {
+          part = Math.min(1, (performance.now() - began) / ms);
+          const x = from + (to - from) * part;
+          document.elementFromPoint(x, y)?.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+          await new Promise(requestAnimationFrame);
+        }
+      },
+      { from, to, ms, y },
+    );
+  await glide(x - 170, x + 170, 180);
+  await page.evaluate(() => document.getElementById('stage')?.dispatchEvent(new PointerEvent('pointerleave')));
+  await rest(page);
+  expect(await height(), 'a sweep opens nothing').toBeLessThan(HEAD);
+
+  await glide(x - 60, x + 60, 900);
+  expect(await height(), 'it is open before the pointer stops').toBeGreaterThan(HEAD);
+});

@@ -16,6 +16,7 @@ import { AddressBar } from './view/address-bar';
 import { buildControls, loadFeel } from './view/controls';
 import { DebugOverlay } from './view/debug';
 import { factRows } from './view/extras';
+import { buildFinder } from './view/finder';
 import { bringIntoView } from './view/in-view';
 import { LinkLayer } from './view/links';
 import { buildOwnTopic, OWN } from './view/own-topic';
@@ -92,13 +93,15 @@ const askedView = new URLSearchParams(location.search).get('view');
 const galaxy = spring(askedView === 'list' ? 0 : 1);
 const anchor = { x: spring(0), y: spring(0) };
 const reader = new ScreenReader(byId('status'), host);
-const links = new LinkLayer(byId('links'), host, root, (id) => {
+/** Travels to a card and remembers the way back, also when no line leads there. */
+const goAlong = (id: string): void => {
   // Going back should find the card the link is on in focus.
   address.settle(place(), journey.wayBack, { id: nav.place().id, byLink: false });
   travel(() => journey.follow(id, reducedMotion.matches), id);
   // At once, so that Back works on the way as well.
   if (journey.heading) address.settle(journey.heading, journey.wayBack);
-});
+};
+const links = new LinkLayer(byId('links'), host, root, goAlong);
 const scale = new Scale(byId('links'), root);
 const showTrail = buildTrail(byId('trail'), (level) => {
   nav.zoomTo(level);
@@ -216,6 +219,7 @@ function openCard(id: string | undefined): void {
   waiting = undefined;
   if (id === opened) return;
   opened = id;
+  found = undefined;
   const own = opening.get(id ?? '');
   openedAt = { x: own?.x.target ?? 0, y: own?.y.target ?? 0 };
   const others = id === undefined ? [] : (partners.get(id) ?? []);
@@ -268,6 +272,8 @@ function stepAside(): void {
 let openTimer = 0;
 /** The card that is waiting to open. */
 let waiting: string | undefined;
+/** The card found by its title. It stays open until the pointer comes to a card, because it is somewhere else. */
+let found: string | undefined;
 const OPEN_AFTER = 90;
 const CLOSE_AFTER = 220;
 /** Pixels per millisecond. Slower than this someone is looking at a card, and not on the way to another. */
@@ -278,7 +284,7 @@ function openUnderPointer(speed: number): void {
   if (id !== undefined && id === waiting && speed < LOOKING) return;
   clearTimeout(openTimer);
   waiting = undefined;
-  if (id === opened) return;
+  if (id === opened || (id === undefined && opened === found)) return;
   waiting = id;
   openTimer = window.setTimeout(() => openCard(id), id === undefined ? CLOSE_AFTER : OPEN_AFTER);
 }
@@ -692,6 +698,7 @@ host.addEventListener('pointermove', (event) => {
 });
 host.addEventListener('pointerleave', () => {
   stopWaiting();
+  if (opened === found) return;
   openTimer = window.setTimeout(() => openCard(undefined), CLOSE_AFTER);
 });
 
@@ -752,7 +759,10 @@ function openTowards(direction: Direction): void {
   const start = opened ?? nav.place().id;
   const first = root.children[0]?.id ?? '';
   const id = opened === undefined ? (start === root.id ? first : start) : nearby(places.spots, start, direction);
-  if (id === undefined) return;
+  if (id !== undefined) openInView(id);
+}
+
+function openInView(id: string): void {
   openCard(id);
   const box = boxes.get(id);
   // Zoomed in, the next card can lie outside the window.
@@ -896,6 +906,14 @@ for (const button of viewButtons) {
 }
 showView();
 
+buildFinder(byId('find'), root, (id) => {
+  if (id === nav.current().id) return;
+  if (isFar()) {
+    openInView(id);
+    found = id;
+  } else goAlong(id);
+  arrive();
+});
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);
 const start = address.open();

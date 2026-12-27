@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 const overlay = (page: Page) => page.locator('#debug-overlay');
 const button = (page: Page) => page.getByRole('button', { name: 'Debug' });
 
+/** Without moving the pointer, which would choose a card on the way. */
+const press = (page: Page) => button(page).dispatchEvent('click');
+
 /** Counts every drawing call on any canvas from the moment the page loads. */
 const countDrawing = (page: Page) =>
   page.addInitScript(() => {
@@ -26,9 +29,12 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/?topic=one-second&view=list');
 });
 
-test('the key and the button both switch the debug overlay', async ({ page }) => {
+test('the button switches the debug overlay, and typing does not', async ({ page }) => {
+  await page.keyboard.type('dune');
+  await expect(page.locator('#finder input')).toHaveValue('dune');
+  await page.keyboard.press('Escape');
   await expect(overlay(page)).toHaveCount(0);
-  await page.keyboard.press('d');
+  await press(page);
   await expect(overlay(page)).toBeVisible();
   await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
   await button(page).click();
@@ -58,7 +64,7 @@ test('nothing is drawn while the debug overlay is off', async ({ page }) => {
   await arrivedIn(page, '0.0');
   expect(await drawn(page)).toBe(0);
 
-  await page.keyboard.press('d');
+  await press(page);
   await page.keyboard.press('Escape');
   await expect.poll(() => drawn(page)).toBeGreaterThan(0);
 
@@ -67,7 +73,7 @@ test('nothing is drawn while the debug overlay is off', async ({ page }) => {
     const counter = window as unknown as { drawn: number; drawnAtSwitchOff: number };
     window.addEventListener('keydown', () => (counter.drawnAtSwitchOff = counter.drawn), { once: true });
   });
-  await page.keyboard.press('d');
+  await press(page);
   await expect(overlay(page)).toHaveCount(0);
   await page.keyboard.press('Enter');
   await arrivedIn(page, '0.0');
@@ -84,7 +90,7 @@ test('nothing is drawn while the debug overlay is off', async ({ page }) => {
 for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) {
   test(`pointer input reaches the cards through the debug overlay at ${size.width} px`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.keyboard.press('d');
+    await press(page);
     await expect(overlay(page)).toBeVisible();
     const box = await page.locator('[data-id="0.2"]').boundingBox();
     if (!box) throw new Error('The third card is not on screen');
@@ -111,7 +117,7 @@ for (const size of [{ width: 1280, height: 800 }, { width: 700, height: 600 }]) 
     const focused = page.locator('.card[data-focus="true"] .card-title');
     await page.setViewportSize(size);
     await page.goto('/?topic=swedish-pancakes&view=list');
-    await page.keyboard.press('d');
+    await press(page);
     await expect(overlay(page)).toBeVisible();
     for (const key of ['ArrowDown', 'Enter', ...Array<string>(5).fill('ArrowDown')]) await page.keyboard.press(key);
     await expect(focused).toHaveText('Butter');

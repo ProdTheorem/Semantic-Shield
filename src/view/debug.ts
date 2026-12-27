@@ -3,7 +3,6 @@ import type { Box } from '../layout/layout';
 import type { Spring } from '../motion/spring';
 import type { CardView, Stage } from './stage';
 
-const KEY = 'd';
 /** How many frames the graphs look back. */
 const HISTORY = 180;
 /** Criterion 1 in BRIEF.md: a frame may take this long. */
@@ -58,19 +57,12 @@ export class DebugOverlay {
   ) {
     this.canvas.id = 'debug-overlay';
     this.canvas.ariaHidden = 'true';
-    button.title = 'Show what the engine is doing (D)';
-    button.setAttribute('aria-keyshortcuts', 'D');
+    button.title = 'Show what the engine is doing';
     button.ariaPressed = 'false';
     button.addEventListener('click', (event) => {
       this.toggle();
       // After a mouse click the arrow keys should go back to moving between cards.
       if (event.detail > 0) button.blur();
-    });
-    window.addEventListener('keydown', (event) => {
-      if (event.key.toLowerCase() !== KEY || event.repeat) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.target instanceof Element && event.target.closest('input, select')) return;
-      this.toggle();
     });
   }
 

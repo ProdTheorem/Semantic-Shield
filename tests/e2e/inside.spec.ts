@@ -89,21 +89,29 @@ test('from the list, the names are gone before they come up inside the card', as
   await page.keyboard.press('ArrowDown');
   await rest(page);
   await expect(page.locator(shown)).not.toHaveAttribute('data-around', 'true');
-  const brightest = await page.evaluate(async () => {
+  const turns = await page.evaluate(async () => {
     const tags = document.querySelector('.link-tags[data-shown="true"]') as HTMLElement;
-    let most = 0;
-    let around = tags.dataset.around;
-    for (let i = 0; i < 160; i++) {
-      if (i === 0) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
-      if (i === 80) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-      const before = Number(getComputedStyle(tags).opacity);
-      await new Promise(requestAnimationFrame);
-      if (tags.dataset.around !== around) most = Math.max(most, before);
-      around = tags.dataset.around;
-    }
-    return { most, around };
+    const seen: number[] = [];
+    // Read at the moment they change places. A frame earlier says nothing on a slow computer.
+    let last = tags.dataset.around;
+    const watch = new MutationObserver(() => {
+      // Measuring whether they fit lays them both ways and back, before anything is drawn.
+      if (tags.dataset.around !== last) seen.push(Number(getComputedStyle(tags).opacity));
+      last = tags.dataset.around;
+    });
+    watch.observe(tags, { attributeFilter: ['data-around'] });
+    const until = async (around: string): Promise<void> => {
+      for (let i = 0; i < 600 && tags.dataset.around !== around; i++) await new Promise(requestAnimationFrame);
+    };
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    await until('true');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await until('false');
+    watch.disconnect();
+    return seen;
   });
-  expect(brightest.most).toBeLessThan(0.1);
+  expect(turns, 'they change places once each way').toHaveLength(2);
+  expect(Math.max(...turns)).toBeLessThan(0.1);
   await rest(page);
   await expect(page.locator(shown)).toHaveAttribute('data-around', 'false');
 });
@@ -113,7 +121,10 @@ test('pointing at a book brings out its line, and Tab goes through all of them',
   await enter(page);
   await rest(page);
   const names = page.locator(`${shown} .link`);
-  await names.nth(4).hover();
+  // Not `hover`: when that has to wait for a slow computer, it also moves the place where Tab starts.
+  const book = await names.nth(4).boundingBox();
+  if (!book) throw new Error('The fifth book is not there');
+  await page.mouse.move(book.x + book.width / 2, book.y + book.height / 2);
   await expect(page.locator('.link-line[data-lit="true"]')).toHaveCount(1);
   await page.mouse.move(5, 5);
   await expect(page.locator('.link-line[data-lit="true"]')).toHaveCount(0);

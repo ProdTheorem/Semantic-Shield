@@ -37,8 +37,9 @@ interface Line {
 const FADE_MS = 500;
 /** On a very slow one even that is over before the fading starts, so it also gets this many frames. */
 const FADE_FRAMES = 3;
-/** After this they cannot be seen any more. */
-const FADED_MS = 170;
+/** Below this they cannot be seen any more, and how often to look. */
+const FADED = 0.05;
+const LOOK_AGAIN_MS = 40;
 
 /** Inside a card the names lie around its middle, this far from its edges. */
 const INSIDE = 24;
@@ -196,7 +197,7 @@ export class LinkLayer {
     const now = performance.now();
     for (const [id, group] of this.groups) {
       const box = boxes.get(id);
-      const shown = id === active && box !== undefined && (journey !== undefined || this.settled(group, box, now));
+      const shown = id === active && box !== undefined && (journey !== undefined || this.settled(group, box));
       show(group.tags, shown && !journey);
       group.since++;
       if (shown && !journey) Object.assign(group, { seenAt: now, since: 0 });
@@ -242,18 +243,19 @@ export class LinkLayer {
    * Whether the names lie the way they should: around the middle inside their card, and beside it
    * otherwise. If not they fade out first, so that nobody sees them jump from one to the other.
    */
-  private settled(group: Group, box: Box, now: number): boolean {
+  private settled(group: Group, box: Box): boolean {
     const from = group.around ? INSIDE_FROM.leaving : INSIDE_FROM.going;
     const around = group.roomy && box.height > from * this.height;
     if (around === group.around) return true;
-    if (now - group.seenAt > FADED_MS && group.since > FADE_FRAMES) {
+    // Asked and not timed, because a busy browser can start the fade late. The frame it starts in does not count.
+    if (group.since > 1 && Number(getComputedStyle(group.tags).opacity) < FADED) {
       group.around = around;
       this.fit(group);
       return true;
     }
     // The cards may stand still by then, and nothing else would draw the names.
     clearTimeout(this.turning);
-    this.turning = window.setTimeout(() => this.last && this.draw(...this.last), FADED_MS / 4);
+    this.turning = window.setTimeout(() => this.last && this.draw(...this.last), LOOK_AGAIN_MS);
     return false;
   }
 

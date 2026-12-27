@@ -32,6 +32,8 @@ export interface CardView {
   tight: boolean;
   /** Below 1 its title is drawn smaller, because the galaxy only fits the window with smaller cards. */
   headScale: number;
+  /** The place for why it is linked to the card that is open, if it has any reasons. */
+  why: HTMLElement | undefined;
 }
 
 /** In a narrower window the text wraps into the place of the chart, so there is no room for it. */
@@ -47,6 +49,10 @@ const IN_LIST = 0.85;
 const stillness = matchMedia('(prefers-reduced-motion: reduce)');
 /** What a card in the galaxy needs beside its title and label: its edges, icon and gaps. */
 const AROUND_TITLE = 74;
+
+/** The card for which its reason is the longest. */
+const longestReason = ({ reasons }: Card): string =>
+  Object.keys(reasons).reduce((longest, id) => ((reasons[id]?.length ?? 0) > (reasons[longest]?.length ?? 0) ? id : longest), '');
 
 /** Draws the cards. All cards sit side by side in the page and are only moved and resized. */
 export class Stage {
@@ -89,6 +95,9 @@ export class Stage {
     this.lineWidth = body ? body.offsetWidth + 2 * body.offsetLeft : 0;
     // All at once: one change of style, then only reading, so the page is laid out a single time.
     this.host.classList.add('narrow');
+    // Room for the longest of its reasons, so that its size stays the same whichever card asks.
+    const said = this.views.map(({ why }) => why?.cloneNode(true));
+    for (const { card, why } of this.views) if (why) this.say(why, card, longestReason(card));
     // At 400% browser zoom the window is narrower than an open card would be.
     const widest = document.documentElement.clientWidth - 24;
     this.host.style.setProperty('--open-width', `${Math.min(OPEN_WIDTH, widest)}px`);
@@ -98,9 +107,28 @@ export class Stage {
         const [element, around] = [view.element.querySelector<HTMLElement>(part), view.element.querySelector<HTMLElement>('.card-body')];
         return element && around ? around.offsetTop + element.offsetTop + element.offsetHeight : 0;
       };
-      view.openSize = { width: Math.min(widest, Math.max(OPEN_WIDTH, view.titleWidth)), half: end('.card-summary') + BELOW, full: end('.card-detail') + BELOW };
+      view.openSize = { width: Math.min(widest, Math.max(OPEN_WIDTH, view.titleWidth)), half: Math.max(end('.card-summary'), end('.card-why')) + BELOW, full: end('.card-detail') + BELOW };
     }
+    this.views.forEach(({ why }, index) => why?.replaceChildren(...(said[index]?.childNodes ?? [])));
     this.host.classList.remove('measuring', 'narrow');
+  }
+
+  /**
+   * Has the cards linked to `from` say why they are, instead of what they are about. A card that is closing
+   * keeps its words until another one opens, so that nobody sees them change.
+   */
+  explain(from: Card): void {
+    for (const { card, element, why } of this.views) {
+      const reasoned = why !== undefined && card.reasons[from.id] !== undefined;
+      if (reasoned) this.say(why, card, from.id);
+      const value = String(reasoned);
+      if (why && element.dataset.why !== value) element.dataset.why = value;
+    }
+  }
+
+  private say(why: HTMLElement, card: Card, other: string): void {
+    const sort = this.root.linkSorts?.[card.sorts[other] ?? -1];
+    why.replaceChildren(...(sort === undefined ? [] : [make('card-why-sort', sort)]), card.reasons[other] ?? '');
   }
 
   openSize(id: string): OpenSize | undefined {
@@ -227,6 +255,8 @@ export class Stage {
     head.append(make('card-label', card.label));
     const body = make('card-body');
     body.append(make('card-summary', card.summary), make('card-detail', card.detail));
+    const why = Object.keys(card.reasons).length > 0 ? make('card-why') : undefined;
+    if (why) body.append(why);
     const rows = factRows(card);
     if (rows > 0) body.append(facts(card));
     if (card.children.length === 0) {
@@ -250,7 +280,7 @@ export class Stage {
       element.append(bar);
     }
 
-    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, chartNeeds: needs, chartShown: false, extra: NO_EXTRA, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false };
+    const view: CardView = { card, parent, element, detail: 0, rows, factsShown: false, chartNeeds: needs, chartShown: false, extra: NO_EXTRA, shown: false, sky: '', titleWidth: 0, headScale: 1, openSize: { width: 0, half: 0, full: 0 }, narrow: false, tight: false, why };
     this.views.push(view);
     this.byId.set(card.id, view);
     this.host.append(element);

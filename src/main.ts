@@ -207,6 +207,8 @@ function openCard(id: string | undefined): void {
   const others = id === undefined ? [] : (partners.get(id) ?? []);
   sky.shine(new Set(id === undefined ? [] : [...opening.keys()].filter((key) => key === id || key.startsWith(`${id}.`))), new Set(others));
   const half = new Set(others.slice(0, mostPartners()));
+  const asking = cards.get(id ?? '');
+  if (asking) stage.explain(asking);
   // The light of the line wakes the card at its end.
   waking.clear();
   const from = boxes.get(id ?? '');

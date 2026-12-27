@@ -2,6 +2,14 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-27 · Find a title by typing (ProdTheorem, after the review)
+- **Typing a letter anywhere opens a field with the titles that match.** "Start with a movie or a book you love" failed at its first step for someone who had one in mind. A magnifying glass in the header does the same, for the mouse and for phones. This is called **type-ahead**.
+- **A title that is missing is said to be missing,** with how many there are. Nobody should have to wonder whether the app is broken.
+- **Words in the summary count too, after the titles,** because that is where the author of a book is named.
+- **In the galaxy the found card opens in its place,** with the cards it is linked to, and stays open until the pointer comes to another. From inside a card you travel to it, and Escape returns.
+- **The D key no longer switches Debug,** because it is a letter now, and "walden" ended in the debug overlay. The button in the header is left.
+- **`BRIEF.md` still lists search as out of scope.** Only ProdTheorem changes that file.
+
 ## 2026-12-27 · Your place is in the web address (ProdTheorem, after the review)
 An address names the topic and the card, such as `?topic=movies-and-books#interstellar`. This is called **deep linking**. Built on 2026-12-24 on a branch of its own, before the galaxy, and now fitted to it.
 - **Names, not positions.** A card is named by its `key`, or else its title without accents and symbols. A second card with the same name in the same list gets a number.

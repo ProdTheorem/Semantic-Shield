@@ -28,11 +28,12 @@ In the galaxy the four arrows go to the closest card, Enter goes in and Esc clos
 | Move closer | Pinch on a trackpad, Ctrl + scroll, click, Enter or → |
 | Move out | Pinch or scroll the other way, ←, or click the path at the top |
 | Choose a card | Move the pointer, or ↑ and ↓ |
+| Find a title | Start to type, or use the magnifying glass. An author works too |
 | Follow a link to another card | Click its name beside the cards, or Tab and Enter |
 | Go back after a link | Esc. Without a link to return from, Esc moves out |
 | Share where you are | Copy the web address. The browser's Back and Forward work too |
 | Tune the movement | **Feel**, top right |
-| See the engine at work | **Debug**, or the D key |
+| See the engine at work | **Debug**, top right |
 
 ## Add your own topic
 

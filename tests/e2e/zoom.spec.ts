@@ -93,7 +93,7 @@ test.describe('criterion 1: smooth, at least 95% of frames take 20 ms or less', 
   test('as people see it', ({ page }, info) => expectSmooth(page, info));
 
   test('with the debug overlay on', async ({ page }, info) => {
-    await page.keyboard.press('d');
+    await page.locator('#debug').dispatchEvent('click');
     await expect(page.locator('#debug-overlay')).toBeVisible();
     await expectSmooth(page, info);
   });

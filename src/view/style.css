@@ -742,6 +742,24 @@ summary::-webkit-details-marker { display: none; }
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
 
+/* ---- Find a title ---- */
+header > #find { width: 28px; padding: 0 5px; }
+#find svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; }
+#finder { width: min(440px, 100vw - 32px); margin: 56px auto auto; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--line-active); }
+#finder::backdrop { background: rgb(0 0 0 / 35%); }
+/* 16 px, or an iPhone zooms the whole page in on it. */
+#finder input { box-sizing: border-box; display: block; width: 100%; padding: 12px 14px; font: 16px/22px var(--mono); color: var(--text); background: none; border: 0; outline: none; }
+#finder ::placeholder { color: var(--text-dim); opacity: 1; }
+#found { max-height: calc(100vh - 160px); overflow-y: auto; }
+.found-row { display: grid; grid-template-columns: 16px 1fr auto; gap: 0 10px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+.found-row[aria-selected='true'] { background: var(--surface-active); box-shadow: inset 2px 0 var(--accent); }
+.found-row svg { grid-column: 1; width: 16px; height: 16px; fill: none; stroke: var(--accent); }
+.found-title { grid-column: 2; overflow-wrap: anywhere; }
+.found-label { font: 12px/22px var(--mono); color: var(--text-dim); }
+.found-summary { grid-column: 2 / -1; color: var(--text-dim); font-size: 12px; line-height: 18px; }
+.found-none { padding: 0 14px 12px; color: var(--text-dim); overflow-wrap: anywhere; }
+.found-none:empty { display: none; }
+
 /* ---- Broken content files (for the author) ---- */
 #problems {
   position: fixed;

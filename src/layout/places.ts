@@ -75,8 +75,11 @@ const SLACK = 1.25;
 const PASSES = 3;
 const SHAPES_TRADED = 3;
 const FITS = 5;
-/** The work for one shape: tries times the square of the number of groups. All 16 groups get every try. */
-const WORK = 92_000;
+/**
+ * The work for one shape: tries times the square of the number of groups. Up to 28 groups get
+ * every try, which is what Movies and books has. With 117 tries instead of 1134 it was a tangle.
+ */
+const WORK = 1_000_000;
 
 /** `links` are pairs of card ids. `widthOf` is how wide a main card must be to show its whole title. */
 export function placeCards(
@@ -327,11 +330,13 @@ function setOut(order: readonly Group[], sizes: readonly number[], weights: Weig
 }
 
 function stretch(at: ReadonlyMap<Group, Point>, weights: Weights): number {
+  const places = new Map([...at].map(([group, point]) => [group.id, point]));
   let sum = 0;
-  for (const [a, from] of at) {
-    for (const [b, to] of at) {
+  for (const [id, from] of places) {
+    for (const [other, weight] of weights.get(id) ?? []) {
+      const to = places.get(other);
       // Every pair is met twice, so each time counts half.
-      sum += ((weights.get(a.id)?.get(b.id) ?? 0) / 2) * Math.hypot(from.x - to.x, from.y - to.y);
+      if (to) sum += (weight / 2) * Math.hypot(from.x - to.x, from.y - to.y);
     }
   }
   return sum;

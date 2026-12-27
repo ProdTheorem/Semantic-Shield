@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-27 · Cards open under a moving pointer (ProdTheorem, after the review)
+- **A card opens once the pointer has been on it for 90 ms, moving slowly or not at all.** Before, every movement started the wait anew, so browsing felt dead until you held still. A fast sweep still opens nothing. This is called **hover intent**.
+- **Between two cards the wait to close does start anew with every movement,** so that linked cards do not slide away while you are on your way to one.
+- **A linked card opens where it has stepped aside to,** and not where it lies at rest. It used to slide out from under the pointer.
+
 ## 2026-12-27 · Linked cards say why (ProdTheorem, after a review by twelve agents)
 - **A half-open card shows the reason for its link instead of its summary.** Eight of the twelve asked for this: the reasons are what makes someone want the book, and they only showed after going in. A link without a reason still shows the summary.
 - **Every card keeps one half-open size,** with room for its longest reason, so nothing jumps when you move from one card to another that shares a partner.

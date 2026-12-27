@@ -231,3 +231,41 @@ test.describe('criterion 1 of phase 3: at least 95% of frames take 20 ms or less
     });
   }
 });
+
+test('the cards linked to the one you point at say why, also when you move on halfway', async ({ page }) => {
+  await start(page, 'movies-and-books');
+  const why = (title: string) => page.locator('.card', { has: page.getByText(title, { exact: true }) }).last().locator('.card-why');
+  /** Every half-open card whose text is cut off by its edge, or that shows its reason and its summary at once. */
+  const faults = () =>
+    page.$$eval('.card[data-narrow="true"][data-why="true"]:not([data-detail="0"])', (all) =>
+      all.flatMap((element) => {
+        const text = element.querySelector('.card-why') as HTMLElement;
+        const summary = Number(getComputedStyle(element.querySelector('.card-summary') as Element).opacity);
+        const name = element.querySelector('.card-title')?.textContent;
+        return [
+          ...(text.getBoundingClientRect().bottom > element.getBoundingClientRect().bottom + 1 ? [`${name} is cut off`] : []),
+          ...(summary + Number(getComputedStyle(text).opacity) > 1.1 ? [`${name} says two things`] : []),
+        ];
+      }),
+    );
+  const at = async (title: string) => centre(page, (await page.locator('.card', { has: page.getByText(title, { exact: true }) }).first().getAttribute('data-id')) ?? '');
+
+  const first = await at('Good Will Hunting');
+  await page.mouse.move(first.x, first.y);
+  await rest(page);
+  await expect(why('Ordinary People')).toHaveText('Same feelingA therapist slowly gets through to a hurt young man');
+  await expect(why('Ordinary People')).toBeVisible();
+  expect(await faults()).toEqual([]);
+
+  // On to another card that shares a book with the first, and look at every frame of the change.
+  const second = await at('Dead Poets Society');
+  await page.mouse.move(second.x, second.y);
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    seen.push(...(await faults()));
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
+  await rest(page);
+  await expect(why('Ordinary People')).toHaveText('Same feelingA young man breaks, and his family cannot talk about it');
+  expect([...seen, ...(await faults())]).toEqual([]);
+});

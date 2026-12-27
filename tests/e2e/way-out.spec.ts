@@ -4,7 +4,7 @@ const atRest = (page: Page) => page.waitForTimeout(900);
 const depth = async (page: Page) => (await page.locator('#trail').textContent())?.split('/').length ?? 0;
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await page.mouse.move(640, 400);
   await atRest(page);
 });

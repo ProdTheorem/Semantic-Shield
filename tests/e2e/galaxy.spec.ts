@@ -99,7 +99,7 @@ test('phase 3, one zoom: a pinch goes from the whole galaxy to furthest inside a
 
 test('phase 3, one zoom: nothing jumps on the way in, or when it turns back halfway', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/?view=galaxy');
+  await page.goto('/?topic=one-second&view=galaxy');
   await page.clock.runFor(1000);
   const { x, y } = await place(page, 'Wingbeat');
   await page.mouse.move(x, y);
@@ -199,7 +199,7 @@ test('a click between the cards opens nothing', async ({ page }) => {
 });
 
 test('the cards glide between galaxy and list, also when switched back halfway', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await rest(page);
   const list = await picture(page);
   await page.getByRole('button', { name: 'Galaxy' }).click();
@@ -218,7 +218,7 @@ test('the galaxy is the first screen, and another topic opens in the view you ar
   await page.goto('/');
   await rest(page);
   await expect(page.getByRole('button', { name: 'Galaxy' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(card(page, 'Heartbeat')).toBeVisible();
+  await expect(card(page, 'Good Will Hunting')).toBeVisible();
   await page.locator('#topic').selectOption('swedish-pancakes');
   await expect(here(page)).toHaveText('Swedish pancakes');
   await expect(page.getByRole('button', { name: 'Galaxy' })).toHaveAttribute('aria-pressed', 'true');

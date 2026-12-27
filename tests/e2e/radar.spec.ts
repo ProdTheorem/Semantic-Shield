@@ -95,6 +95,6 @@ test('the chart reads out every dimension, and a topic without them has none', a
     'aria-label',
     /Length \d+%, Imports \d+%, Used by \d+%, Functions \d+%, Tests \d+%\..*Most similar, .*Measured/,
   );
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await expect(page.locator('.card-radar')).toHaveCount(0);
 });

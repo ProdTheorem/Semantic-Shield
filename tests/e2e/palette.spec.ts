@@ -30,14 +30,14 @@ const lowestContrast = (page: Page) =>
   });
 
 test('amber is the default palette', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await expect(page.getByRole('radio', { name: 'Amber' })).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-palette', 'amber');
 });
 
 for (const name of ['Amber', 'Infrared', 'Bone']) {
   test(`${name} can be chosen, is remembered and is readable`, async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     const swatch = page.getByRole('radio', { name });
     await swatch.click();
     await page.reload();
@@ -52,7 +52,7 @@ for (const name of ['Amber', 'Infrared', 'Bone']) {
 }
 
 test('arrow keys move between cards again after clicking a palette', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await page.getByRole('radio', { name: 'Bone' }).click();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.card[data-focus="true"]')).not.toHaveAttribute('data-id', '0');

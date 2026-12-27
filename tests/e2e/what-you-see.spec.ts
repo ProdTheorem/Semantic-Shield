@@ -94,7 +94,7 @@ test.describe('at rest', () => {
   };
 
   test('the cursor promises a zoom only where a click gives one', async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     const stage = await middleOf(page, '#stage');
     const first = await middleOf(page, '[data-id="0.0"]');
     // Above the first inner card is the text of the card you are in.
@@ -103,7 +103,7 @@ test.describe('at rest', () => {
   });
 
   test('the deepest card has no zoom cursor, also when the pointer rests', async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     const stage = await middleOf(page, '#stage');
     const cursor = await cursorAt(page, stage.x, stage.y);
     await press(page, 'Enter', 'Enter');
@@ -142,7 +142,7 @@ test.describe('the large number', () => {
     test(`never lies on text, whatever the height of its card, at ${width} x ${height} px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height });
-      await page.goto('/?view=list');
+      await page.goto('/?topic=one-second&view=list');
       await press(page, 'Enter', 'Enter');
       await expect(page.locator('.card[data-focus="true"]')).toHaveAttribute('data-detail', '3');
       const worst = await page.evaluate((source) => {
@@ -164,7 +164,7 @@ test.describe('the large number', () => {
   }
 
   test('never lies on text during a fast zoom out', async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     await press(page, 'Enter', 'Enter');
     const leaf = page.locator('.card[data-focus="true"]');
     await expect(leaf).toHaveAttribute('data-detail', '3');

@@ -26,7 +26,7 @@ for (const { what, to, says } of cases) {
     const logged: string[] = [];
     page.on('console', (message) => message.type() === 'error' && logged.push(message.text()));
     const broke = await breakFile(page, PANCAKES, to);
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     expect(broke()).toBe(true);
 
     const problems = page.getByRole('alert');
@@ -54,6 +54,6 @@ test('asking for the broken topic says so', async ({ page }) => {
 });
 
 test('with sound files there is no notice', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await expect(page.locator('#problems')).toBeHidden();
 });

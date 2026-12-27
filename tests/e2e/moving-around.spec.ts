@@ -29,7 +29,7 @@ const middleOf = async (page: Page, id: string): Promise<[number, number]> => {
 };
 
 test('a pinch opens the card under the pointer, not one visited earlier', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   // Visit "The heart refills", the third card inside Heartbeat, and leave again.
   await press(page, 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown');
   await atRest(page);
@@ -45,7 +45,7 @@ test('a pinch opens the card under the pointer, not one visited earlier', async 
 });
 
 test('a pinch goes by the pointer, also after the arrow keys chose another card', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await press(page, 'ArrowDown', 'Enter');
   await atRest(page);
   const [x, y] = await middleOf(page, '0.0.0');
@@ -65,7 +65,7 @@ test('a pinch goes by the pointer, also after the arrow keys chose another card'
 });
 
 test('pinching in, halfway out and in again keeps the card you were in', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await press(page, 'ArrowDown', 'Enter');
   await atRest(page);
   const [x, y] = await middleOf(page, '0.0.1');
@@ -105,7 +105,7 @@ const controls: Record<string, (page: Page) => Promise<void>> = {
 };
 for (const [name, use] of Object.entries(controls)) {
   test(`the arrow keys and Escape still move the cards after ${name}`, async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     await press(page, 'ArrowDown', 'Enter');
     await atRest(page);
     await use(page);
@@ -118,7 +118,7 @@ for (const [name, use] of Object.entries(controls)) {
 
 for (const name of ['opening Feel with the mouse', 'dragging a slider in Feel', 'Debug with the mouse']) {
   test(`Enter still opens a card after ${name}`, async ({ page }) => {
-    await page.goto('/?view=list');
+    await page.goto('/?topic=one-second&view=list');
     await controls[name]?.(page);
     await press(page, 'ArrowDown', 'Enter');
     await expect(trail(page)).toHaveText(/Heartbeat$/);
@@ -126,7 +126,7 @@ for (const name of ['opening Feel with the mouse', 'dragging a slider in Feel', 
 }
 
 test('a slider still listens to the arrow keys when it was reached with the keyboard', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await page.locator('summary').click();
   const slider = page.locator('#controls input').first();
   await slider.focus();
@@ -136,7 +136,7 @@ test('a slider still listens to the arrow keys when it was reached with the keyb
 });
 
 test('clicking the title of the card you are in opens nothing', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await press(page, 'ArrowDown', 'Enter');
   await atRest(page);
   await page.locator('[data-id="0.0"] .card-title').first().click();
@@ -145,7 +145,7 @@ test('clicking the title of the card you are in opens nothing', async ({ page })
 });
 
 test('Enter right after loading opens the first card', async ({ page }) => {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await press(page, 'Enter');
   await expect(trail(page)).toHaveText(/Heartbeat$/);
 });

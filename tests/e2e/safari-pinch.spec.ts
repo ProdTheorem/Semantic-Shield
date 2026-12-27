@@ -53,7 +53,7 @@ const atRest = (page: Page) => page.waitForTimeout(900);
 
 /** Opens a fresh page with no pull, so it rests exactly where the pinch left it instead of on a level. */
 async function open(page: Page, feel: Record<string, number>): Promise<void> {
-  await page.goto('/?view=list');
+  await page.goto('/?topic=one-second&view=list');
   await page.evaluate((value) => localStorage.setItem('semantic-shield.feel.3', JSON.stringify(value)), feel);
   await page.reload();
   await page.mouse.move(640, 400);

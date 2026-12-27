@@ -2,6 +2,9 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-25 · Movies and books opens first (ProdTheorem)
+It is the topic people can use right away, starting from something they already like. One second and this engine's own code stay in the menu.
+
 ## 2026-12-25 · The light wakes the book
 From a review by a motion designer, who looked at every frame:
 - **A linked card opens when the light on its line is halfway there,** not together with the card you point at. So you see where to look, and why. A card close by is reached sooner. With reduced motion everything opens at once.

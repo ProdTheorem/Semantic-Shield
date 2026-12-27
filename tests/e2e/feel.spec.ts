@@ -72,13 +72,15 @@ for (const rate of [1, process.env.CI ? 6 : 20]) test(`zooming out, the lines to
         if (Number(getComputedStyle(line).opacity) < 0.05 || start === undefined || !card) continue;
         seen++;
         const stage = document.querySelector('#stage')?.getBoundingClientRect().left ?? 0;
-        worst = Math.max(worst, Math.abs(Number(start) + stage - card.getBoundingClientRect().right));
+        // Inside a movie the lines start at the frame in its middle, which is 104 px wide.
+        const { left, right } = card.getBoundingClientRect();
+        worst = Math.max(worst, Math.abs(Number(start) + stage - (left + right) / 2) - 52);
       }
     }
     return { worst, seen };
   });
   expect(loose.seen).toBeGreaterThan(0);
-  expect(loose.worst).toBeLessThan(40);
+  expect(loose.worst).toBeLessThan(2);
 });
 
 test('the text above the list comes up bit by bit while the rows arrive', async ({ page }) => {

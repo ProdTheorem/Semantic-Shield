@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-26 · The inside of a movie shows where to go next (ProdTheorem)
+- **A small constellation:** the movie in the middle, its books around it, each with its reason and its line. The inside was almost empty and the names stood in a queue outside it. It grows with the card, so it opens up as you zoom in. Where it does not fit, as on a phone or in a low window, the names stay where they were.
+- **A book has a colour of its own,** one for each palette, against the colour of the movies. Everything else about a book follows from that one value. The icon and the spine say the same, so colour is never the only sign.
+
 ## 2026-12-25 · Movies and books opens first (ProdTheorem)
 It is the topic people can use right away, starting from something they already like. One second and this engine's own code stay in the menu.
 

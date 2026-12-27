@@ -11,7 +11,8 @@ import { makeRoom, type Item } from './layout/opened';
 import { LANDSCAPE, placeCards, PORTRAIT, type Picture, type Places } from './layout/places';
 import { spring, step, type Spring } from './motion/spring';
 import { Journey } from './navigation/journey';
-import { Navigator } from './navigation/navigator';
+import { Navigator, type Place } from './navigation/navigator';
+import { AddressBar } from './view/address-bar';
 import { buildControls, loadFeel } from './view/controls';
 import { DebugOverlay } from './view/debug';
 import { factRows } from './view/extras';
@@ -91,7 +92,13 @@ const askedView = new URLSearchParams(location.search).get('view');
 const galaxy = spring(askedView === 'list' ? 0 : 1);
 const anchor = { x: spring(0), y: spring(0) };
 const reader = new ScreenReader(byId('status'), host);
-const links = new LinkLayer(byId('links'), host, root, (id) => travel(() => journey.follow(id, reducedMotion.matches)));
+const links = new LinkLayer(byId('links'), host, root, (id) => {
+  // Going back should find the card the link is on in focus.
+  address.settle(place(), journey.wayBack, { id: nav.place().id, byLink: false });
+  travel(() => journey.follow(id, reducedMotion.matches), id);
+  // At once, so that Back works on the way as well.
+  if (journey.heading) address.settle(journey.heading, journey.wayBack);
+});
 const scale = new Scale(byId('links'), root);
 const showTrail = buildTrail(byId('trail'), (level) => {
   nav.zoomTo(level);
@@ -188,6 +195,8 @@ function layoutAt(at: number, read: (s: Spring) => number, aside = true): Map<st
 
 /** Whether the galaxy is what you see and steer, and not a card inside it. */
 const isFar = (): boolean => galaxy.target === 1 && zoom.target < 0.5;
+/** Where you are, for the web address. In the galaxy no card has been chosen yet, whatever the pointer is on. */
+const place = (): Place => (isFar() ? { id: root.id, level: 0 } : nav.place());
 const view = (): { places: Places; field: typeof field; height: number; anchor: Point } => ({
   places,
   field,
@@ -400,6 +409,7 @@ function tick(now: number): void {
     arrive();
     moving = true;
   }
+  if (!moving && !pinching) address.settle(place(), journey.wayBack);
   debug.frame(elapsed, moving);
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
@@ -450,8 +460,9 @@ function distanceLeft(): number {
   return Math.max(...all.map((s) => Math.abs(s.target - s.value)));
 }
 
-/** Starts a journey along a link and moves. */
-function travel(start: () => void): void {
+/** Starts a journey and moves. `along` is the card at the other end, when it goes along a link. */
+function travel(start: () => void, along?: string): void {
+  if (along !== undefined) address.choose({ id: along, byLink: true });
   clearTimeout(releaseTimer);
   pinching = false;
   start();
@@ -555,6 +566,20 @@ const collect = (card: Card): void => {
   card.children.forEach(collect);
 };
 collect(root);
+
+/** Where the web address says you are. Back and Forward move there, along the same springs. */
+const address = new AddressBar(topic, root, topic === asked, () => shownView(), (to, cameFrom) => {
+  clearTimeout(releaseTimer);
+  pinching = false;
+  journey.visit(to, cameFrom, reducedMotion.matches);
+  aim();
+}, (at, cameFrom) => {
+  if (journey.current) return;
+  journey.remember(at, cameFrom);
+  aim();
+  // Only now is it known where Escape returns to.
+  speak();
+});
 
 /** In a short window the page scrolls, so every card always has room for all it has to show. */
 const needsOf = (card: Card): number => heightForAll(card.children.length, factRows(card), extras.get(card.id)) + 2;
@@ -716,6 +741,8 @@ function enter(id: string, level = Math.max(1, id.split('.').length - 2)): void 
     nav.goTo({ id, level });
     journey.interrupt();
   });
+  // At once, so that the browser's Back works while the card is still growing.
+  address.settle(place(), journey.wayBack, { id, byLink: false });
 }
 
 const ARROWS: Partial<Record<string, Direction>> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -796,6 +823,7 @@ window.addEventListener('keydown', (event) => {
     case 'ArrowDown':
     case 'ArrowUp':
       nav.moveFocus(event.key === 'ArrowDown' ? 1 : -1);
+      address.choose({ id: nav.place().id, byLink: false });
       journey.stop();
       aim();
       break;
@@ -819,7 +847,7 @@ window.addEventListener('keydown', (event) => {
       }
       nav.settle();
       if (event.key === 'Escape' && journey.returnsTo !== undefined) {
-        travel(() => journey.back(reducedMotion.matches));
+        travel(() => journey.back(reducedMotion.matches), journey.returnsTo);
         break;
       }
       zoomBy(-1, first);
@@ -861,6 +889,7 @@ for (const button of viewButtons) {
     measure();
     if (galaxy.target === 0 && before === 1) window.scrollTo({ top: listScroll, behavior: 'instant' });
     showView();
+    address.viewChanged();
     aim();
     speak(`${button.ariaLabel ?? ''} view`);
   });
@@ -869,5 +898,13 @@ showView();
 
 buildPalettePicker(byId('palette'));
 buildControls(byId('controls'), feel, aim);
+const start = address.open();
+nav.goTo(start.at);
+journey.remember(start.at, start.cameFrom);
 aim();
+if (start.at.id !== root.id) {
+  // Where the address says, without moving there.
+  arrival = 1;
+  for (const s of [zoom, ...[...attention.values()].flat()]) s.value = s.target;
+}
 speak();

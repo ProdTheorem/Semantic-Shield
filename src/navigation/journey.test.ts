@@ -148,6 +148,46 @@ it('knows whether it is on the way there or back', () => {
   expect(journey.returning).toBe(false);
 });
 
+const [from, to] = [{ id: '0.0.1', level: 1 }, { id: '0.1.0', level: 1 }];
+
+it('visits a place in the history the same way, without adding a way back', () => {
+  journey.visit(to, undefined);
+  expect(finish()).toEqual(['0 0.0', '0 0.1', '1 0.1.0']);
+  expect(journey.returnsTo).toBeUndefined();
+});
+
+it('forgets the link when the history goes back over it, and knows it again going forward', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit(from, undefined);
+  finish();
+  expect(journey.returnsTo).toBeUndefined();
+  journey.visit(to, from);
+  finish();
+  expect(journey.wayBack).toEqual(from);
+  journey.back();
+  finish();
+  expect(nav.place()).toEqual(from);
+});
+
+it('knows the way back again after leaving the place a link led to', () => {
+  journey.follow(to.id);
+  finish();
+  nav.zoomBy(-1, () => 0);
+  journey.interrupt();
+  journey.visit(to, from);
+  finish();
+  expect(journey.wayBack).toEqual(from);
+});
+
+it('has no way back where the history says there was none', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit({ id: '0.0.0', level: 1 }, undefined);
+  finish();
+  expect(journey.returnsTo).toBeUndefined();
+});
+
 it('still returns to the right card when an Escape is broken off before leaving', () => {
   journey.follow('0.1.0');
   finish();
@@ -158,4 +198,22 @@ it('still returns to the right card when an Escape is broken off before leaving'
   journey.interrupt();
   expect(nav.place()).toEqual({ id: '0.0.0', level: 1 });
   expect(journey.returnsTo).toBe('0.1.0');
+});
+
+it('does not take a visit from the history for a link when it is broken off', () => {
+  journey.visit(to, undefined);
+  while (nav.place().id !== to.id || nav.place().level !== to.level) journey.advance(0);
+  journey.interrupt();
+  expect(nav.place()).toEqual(to);
+  expect(journey.returnsTo).toBeUndefined();
+});
+
+it('still returns to the right card when going back in the history is broken off before leaving', () => {
+  journey.follow(to.id);
+  finish();
+  journey.visit(from, undefined);
+  nav.holdAt(0.9, 0);
+  journey.interrupt();
+  expect(nav.place()).toEqual(to);
+  expect(journey.returnsTo).toBe(from.id);
 });

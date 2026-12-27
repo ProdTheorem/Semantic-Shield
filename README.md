@@ -30,6 +30,7 @@ In the galaxy the four arrows go to the closest card, Enter goes in and Esc clos
 | Choose a card | Move the pointer, or ↑ and ↓ |
 | Follow a link to another card | Click its name beside the cards, or Tab and Enter |
 | Go back after a link | Esc. Without a link to return from, Esc moves out |
+| Share where you are | Copy the web address. The browser's Back and Forward work too |
 | Tune the movement | **Feel**, top right |
 | See the engine at work | **Debug**, or the D key |
 
@@ -74,7 +75,7 @@ In the galaxy the four arrows go to the closest card, Enter goes in and Esc clos
 | `label` | optional | A short measure beside the title, up to 14 characters |
 | `share` | optional | Part of the whole topic, from 0 to 1, drawn as a bar |
 | `children` | optional | The cards inside this one, to any depth |
-| `key` | optional | A name other cards can link to, unique in the file |
+| `key` | optional | A name for links and the web address, unique in the file |
 | `links` | optional | Up to three related cards, each a key or `{ "to": key, "why": reason }`. The reason, up to 60 characters, shows under the name when there is room. The way back is added for you |
 | `linkSorts` | optional | Two or three names, up to 14 characters each, for the sorts of link this topic has, such as `["Same story", "Same feeling"]`. Each gets its own line: whole, dashed or dotted. Top card only. Then every link is `{ "to", "why", "sort" }` |
 | `kind` | optional | Its icon: `moment`, `step`, `idea`, `item`, `person`, `scene`, `movie`, `book`, `number`, `folder`, `file` or `function` |

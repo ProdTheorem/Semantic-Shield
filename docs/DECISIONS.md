@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-27 · Your place is in the web address (ProdTheorem, after the review)
+An address names the topic and the card, such as `?topic=movies-and-books#interstellar`. This is called **deep linking**. Built on 2026-12-24 on a branch of its own, before the galaxy, and now fitted to it.
+- **Names, not positions.** A card is named by its `key`, or else its title without accents and symbols. A second card with the same name in the same list gets a number.
+- **An old address goes as far as it can.** A name that is not found is skipped, and you end in the closest card around it.
+- **`~` before the last name** means "in focus, seen from the list around it". The galaxy never has one.
+- **Going into a card from the galaxy and following a link are written at once,** so Back also turns you around on the way. Everything else is written when the cards are at rest, and pointing or pinching never changes the address before that.
+- **Following a link and entering or leaving a level add a history entry.** The arrow keys in a list only replace the current one.
+- **Going back the way you came uses the entry that is already there,** so Escape and Back agree, and going in and out of twenty cards adds one entry, not forty.
+- **Each entry remembers where Escape returns to,** so that also works after Back, Forward or a reload.
+- **The list is in the address too (`&view=list`),** but switching the view is no place to go back to: Back keeps the view you are using.
+- **Nothing else goes in it.** Colours and feel stay in the browser, and anything unknown in an address is dropped.
+
 ## 2026-12-27 · Linked cards lie closer together (ProdTheorem, after the review)
 - **The galaxy tries every trade of places for up to 28 cards.** The limit on its work was set when 16 was the most, so Movies and books stopped after a tenth of the way. The average link became 40% shorter.
 - **It costs about 0.15 seconds, once, when that topic opens** on the laptop this was built on, up from 0.05. Only linked pairs are added up now, which took a third off. Topics with up to 16 cards look the same as before. The other way was to work places out beforehand and save them, which would not help a topic of your own.

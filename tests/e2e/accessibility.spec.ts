@@ -345,7 +345,7 @@ test.describe('the keyboard in the path', () => {
     // The card it was on is no longer in the path.
     expect(await held(page)).toBe('One second');
     await press(page, 'd');
-    await expect(page.locator('#debug-overlay')).toBeVisible();
+    await expect(page.locator('#finder input')).toHaveValue('d');
   });
 
   test('Tab is only suggested where it leads to the linked cards', async ({ page }) => {

@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what was decided and why. Do not rewrite old entries; add a new one that replaces them.
 
+## 2026-12-27 · Linked cards lie closer together (ProdTheorem, after the review)
+- **The galaxy tries every trade of places for up to 28 cards.** The limit on its work was set when 16 was the most, so Movies and books stopped after a tenth of the way. The average link became 40% shorter.
+- **It costs about 0.15 seconds, once, when that topic opens** on the laptop this was built on, up from 0.05. Only linked pairs are added up now, which took a third off. Topics with up to 16 cards look the same as before. The other way was to work places out beforehand and save them, which would not help a topic of your own.
+
 ## 2026-12-27 · Cards open under a moving pointer (ProdTheorem, after the review)
 - **A card opens once the pointer has been on it for 90 ms, moving slowly or not at all.** Before, every movement started the wait anew, so browsing felt dead until you held still. A fast sweep still opens nothing. This is called **hover intent**.
 - **Between two cards the wait to close does start anew with every movement,** so that linked cards do not slide away while you are on your way to one.

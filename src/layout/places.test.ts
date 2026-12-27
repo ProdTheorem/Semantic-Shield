@@ -198,3 +198,18 @@ it.each([12, 28])('makes %i main cards a picture that fits an upright phone', (c
     }
   }
 });
+
+it('puts linked cards beside each other, also in a topic with many cards', () => {
+  const topic = topics.find(({ file }) => file === 'movies-and-books.json');
+  if (!topic) throw new Error('Movies and books is gone');
+  const { spots } = placeCards(topic.root, topic.links, topic.widthOf);
+  const linked = new Set(topic.links.flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
+  const beside = [...spots].filter(([id, from]) => {
+    const [nearest] = [...spots]
+      .filter(([other]) => other !== id)
+      .sort(([, a], [, b]) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y));
+    return nearest !== undefined && linked.has(`${id} ${nearest[0]}`);
+  });
+  // For at least half of them the closest card is a linked one. It was 5 when the layout stopped trying too early, and is 17.
+  expect(beside.length).toBeGreaterThanOrEqual(topic.root.children.length / 2);
+});
